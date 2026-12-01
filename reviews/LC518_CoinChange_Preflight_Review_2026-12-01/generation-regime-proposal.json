@@ -1,6 +1,6 @@
 {
-  "status": "FROZEN FOR GEMINI REVIEW; NO COLLECTION UNTIL GEMINI PASS",
-  "authorization_basis": "Owner instruction dated 2026-12-01 designates Gemini as Project Repo Master and review/sign-off authority for this repository workflow. The 2026-11-30 natural-solver exploratory authorization covers Stage 1 generation only. This record does not authorize bank generation, candidate execution, protected-data access, fitting, or confirmatory analysis.",
+  "status": "FROZEN FOR CLAUDE REVIEW; NO COLLECTION UNTIL CLAUDE PASS AND GPT ADJUDICATION",
+  "authorization_basis": "The owner's 2026-11-30 exploratory authorization covers Stage 1 natural-solver generation only. Stage 1 collection remains blocked pending Claude's review of the exact committed files and GPT adjudication. This authorization does not cover bank generation, candidate execution, protected-data access, fitting, or confirmatory analysis.",
   "model_id": "gemini-3.5-flash-lite",
   "api_method": "generateContent",
   "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",

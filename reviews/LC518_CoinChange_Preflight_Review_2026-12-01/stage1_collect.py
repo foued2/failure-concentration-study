@@ -51,6 +51,22 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def classify_minimum_diversity_gate(
+    collection_status: str,
+    distinct_valid_normalized_asts: int,
+) -> str:
+    """Evaluate AST diversity only after all 30 requests complete."""
+    if type(distinct_valid_normalized_asts) is not int or distinct_valid_normalized_asts < 0:
+        raise ValueError("distinct_valid_normalized_asts must be a nonnegative integer")
+    if collection_status == "STOPPED":
+        return "NOT_EVALUATED_COLLECTION_STOPPED"
+    if collection_status != "COMPLETED_30_REQUESTS":
+        raise ValueError("collection_status must be STOPPED or COMPLETED_30_REQUESTS")
+    if distinct_valid_normalized_asts < 2:
+        return "INSUFFICIENT_DIVERSITY"
+    return "MINIMUM_SCREEN_CLEAR"
+
+
 def request_once(request_bytes: bytes, api_key: str) -> tuple[int | None, bytes, str | None]:
     """Make one request and serialize timeout/protocol failures into the ledger."""
     req = urllib.request.Request(
@@ -161,16 +177,23 @@ def main() -> int:
 
     ast_root = args.output_dir / "ast-screen" / "raw-responses"
     ast_report = audit_submissions(raw_submissions, ast_root)
-    ast_report["minimum_diversity_gate"] = (
-        "MINIMUM_SCREEN_CLEAR" if ast_report["distinct_valid_normalized_asts"] >= 2
-        else "STOP_INSUFFICIENT_VALID_AST_DIVERSITY"
+    collection_completed = (
+        stop_reason is None
+        and not ledger.stopped
+        and len(attempt_summaries) == ATTEMPT_COUNT
+    )
+    collection_status = "COMPLETED_30_REQUESTS" if collection_completed else "STOPPED"
+    ast_report["collection_status"] = collection_status
+    ast_report["minimum_diversity_gate"] = classify_minimum_diversity_gate(
+        collection_status,
+        ast_report["distinct_valid_normalized_asts"],
     )
     write_json(args.output_dir / "ast-screen" / "summary.json", ast_report)
 
     (args.output_dir / "candidate_prompt.txt").write_bytes(prompt_bytes)
     (args.output_dir / "generation-regime-proposal.json").write_bytes(regime_bytes)
     run_manifest = {
-        "status": "STOPPED" if stop_reason else "COMPLETED_30_REQUESTS",
+        "status": collection_status,
         "stop_reason": stop_reason,
         "model_id": MODEL_ID,
         "endpoint": ENDPOINT,
@@ -186,6 +209,7 @@ def main() -> int:
         "bank_inputs_read": False,
         "protected_data_accessed": False,
         "pinned_modelVersion": ledger.pinned_model_version,
+        "minimum_diversity_gate": ast_report["minimum_diversity_gate"],
         "attempts": attempt_summaries,
         "candidate_prompt_sha256": hashlib.sha256(prompt_bytes).hexdigest(),
         "generation_regime_sha256": hashlib.sha256(regime_bytes).hexdigest(),
@@ -214,7 +238,7 @@ def main() -> int:
         "candidate_execution": False,
         "output_dir": str(args.output_dir),
     }, indent=2))
-    return 0 if not stop_reason and run_manifest["actual_requests"] == ATTEMPT_COUNT else 2
+    return 0 if collection_status == "COMPLETED_30_REQUESTS" else 2
 
 
 if __name__ == "__main__":
