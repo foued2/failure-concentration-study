@@ -153,3 +153,9 @@ def run_self_tests() -> list[str]:
         "non-STOP finish reasons and malformed/API-error responses cannot become valid ASTs",
         "all raw attempts are preserved and SHA-256 recorded",
     ]
+
+if __name__ == "__main__":
+    print(json.dumps({
+        "fixture_tests": run_self_tests(),
+        "network_requests": 0,
+    }, indent=2))

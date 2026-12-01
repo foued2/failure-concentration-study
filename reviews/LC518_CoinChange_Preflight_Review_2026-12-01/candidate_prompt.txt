@@ -17,4 +17,6 @@ The answer fits in a signed 32-bit integer.
 
 Return only the complete Python function.
 Do not provide explanations, tests, alternatives, or examples.
+Do not use Markdown code fences, top-level imports, or top-level
+helper functions. Use only Python built-ins inside change.
 Do not execute the function.

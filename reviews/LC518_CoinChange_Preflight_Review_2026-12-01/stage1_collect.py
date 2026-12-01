@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
+import socket
 import sys
 import urllib.error
 import urllib.request
@@ -50,19 +52,25 @@ def sha256_file(path: Path) -> str:
 
 
 def request_once(request_bytes: bytes, api_key: str) -> tuple[int | None, bytes, str | None]:
+    """Make one request and serialize timeout/protocol failures into the ledger."""
     req = urllib.request.Request(
         ENDPOINT,
         data=request_bytes,
         headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
+    http_status: int | None = None
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as response:
-            return response.status, response.read(), None
+            http_status = response.status
+            return http_status, response.read(), None
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read(), None
+    except (TimeoutError, socket.timeout, http.client.HTTPException) as exc:
+        return http_status, b"", f"{type(exc).__name__}: {exc}"
     except urllib.error.URLError as exc:
-        return None, b"", str(exc.reason)
+        reason = exc.reason
+        return http_status, b"", f"URLError[{type(reason).__name__}]: {reason}"
 
 
 def main() -> int:

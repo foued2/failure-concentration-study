@@ -1,6 +1,6 @@
 {
-  "status": "FROZEN FOR CLAUDE REVIEW; NO COLLECTION UNTIL CLAUDE PASS",
-  "authorization_basis": "Owner instruction in this conversation states that the 2026-11-30 natural-solver exploratory authorization covers Stage 1 generation only. This record does not authorize bank generation, candidate execution, protected-data access, fitting, or confirmatory analysis.",
+  "status": "FROZEN FOR GEMINI REVIEW; NO COLLECTION UNTIL GEMINI PASS",
+  "authorization_basis": "Owner instruction dated 2026-12-01 designates Gemini as Project Repo Master and review/sign-off authority for this repository workflow. The 2026-11-30 natural-solver exploratory authorization covers Stage 1 generation only. This record does not authorize bank generation, candidate execution, protected-data access, fitting, or confirmatory analysis.",
   "model_id": "gemini-3.5-flash-lite",
   "api_method": "generateContent",
   "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -16,7 +16,7 @@
     "interpretation": "Provider defaults; no overrides."
   },
   "prompt_file": "candidate_prompt.txt",
-  "prompt_sha256": "1cedfc524867c379b2215995e1721fb893a743875c94dcc39aad5c0bec376047",
+  "prompt_sha256": "073706df2af789efd804a3c00574add68843afff637374952b42493fcbc38ec1",
   "requests": 30,
   "conversation_state": "independent stateless requests",
   "timeout_seconds": 120,

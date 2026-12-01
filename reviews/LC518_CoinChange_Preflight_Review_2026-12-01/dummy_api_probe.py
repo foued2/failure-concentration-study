@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
+import socket
 import sys
 import urllib.error
 import urllib.request
@@ -97,6 +99,30 @@ def parse_response(raw: bytes, http_status: int | None, transport_error: str | N
     return result
 
 
+def request_once(
+    request_bytes: bytes, api_key: str
+) -> tuple[int | None, bytes, str | None]:
+    """Make exactly one request; return transport/protocol failures as data."""
+    req = urllib.request.Request(
+        ENDPOINT,
+        data=request_bytes,
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        method="POST",
+    )
+    http_status: int | None = None
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as response:
+            http_status = response.status
+            return http_status, response.read(), None
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read(), None
+    except (TimeoutError, socket.timeout, http.client.HTTPException) as exc:
+        return http_status, b"", f"{type(exc).__name__}: {exc}"
+    except urllib.error.URLError as exc:
+        reason = exc.reason
+        return http_status, b"", f"URLError[{type(reason).__name__}]: {reason}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--execute", action="store_true", help="send exactly one dummy API request")
@@ -123,18 +149,7 @@ def main() -> int:
         headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
-    http_status: int | None = None
-    raw = b""
-    transport_error: str | None = None
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as response:
-            http_status = response.status
-            raw = response.read()
-    except urllib.error.HTTPError as exc:
-        http_status = exc.code
-        raw = exc.read()
-    except urllib.error.URLError as exc:
-        transport_error = str(exc.reason)
+    http_status, raw, transport_error = request_once(request_bytes, api_key)
     completed = utc_now()
 
     (args.output_dir / "response.body.bin").write_bytes(raw)
