@@ -11,8 +11,8 @@ from source_identity import audit_submissions
 from stage1_collect import classify_minimum_diversity_gate
 
 
-CODE_A = "def change(amount: int, coins: list[int]) -> int:\\n    return amount\\n"
-CODE_B = "def change(amount: int, coins: list[int]) -> int:\\n    return amount + 1\\n"
+CODE_A = "def change(amount: int, coins: list[int]) -> int:\n    return amount\n"
+CODE_B = "def change(amount: int, coins: list[int]) -> int:\n    return amount + 1\n"
 
 
 def response(version: str, source: str | None) -> bytes:
@@ -22,10 +22,6 @@ def response(version: str, source: str | None) -> bytes:
         "responseId": f"fixture-{version}",
         "candidates": [{"finishReason": "STOP", "content": {"parts": parts}}],
     }).encode("utf-8")
-
-
-def audit_rows(rows: list[dict], root: Path) -> dict:
-    return audit_submissions(rows, root)
 
 
 def run_self_tests() -> dict:
@@ -53,10 +49,11 @@ def run_self_tests() -> dict:
         else:
             raise AssertionError("modelVersion drift after two valid ASTs did not stop")
         assert ledger.stopped
-        audit = audit_rows([
+        audit = audit_submissions([
             {"attempt_id": "LC518-001", "raw_response": first},
             {"attempt_id": "LC518-002", "raw_response": second},
         ], Path(temp) / "ast-raw")
+        assert audit["parsed_attempt_count"] == 2
         assert audit["distinct_valid_normalized_asts"] == 2
         gate = classify_minimum_diversity_gate("STOPPED", audit["distinct_valid_normalized_asts"])
         assert gate == "NOT_EVALUATED_COLLECTION_STOPPED"
@@ -70,7 +67,7 @@ def run_self_tests() -> dict:
             pass
         else:
             raise AssertionError("first-call HTTP error did not stop")
-        audit = audit_rows([
+        audit = audit_submissions([
             {"attempt_id": "LC518-001", "raw_response": first},
         ], Path(temp) / "ast-raw")
         assert audit["distinct_valid_normalized_asts"] == 0
@@ -88,7 +85,7 @@ def run_self_tests() -> dict:
             pass
         else:
             raise AssertionError("modelVersion drift after one valid AST did not stop")
-        audit = audit_rows([
+        audit = audit_submissions([
             {"attempt_id": "LC518-001", "raw_response": first},
             {"attempt_id": "LC518-002", "raw_response": second},
         ], Path(temp) / "ast-raw")
