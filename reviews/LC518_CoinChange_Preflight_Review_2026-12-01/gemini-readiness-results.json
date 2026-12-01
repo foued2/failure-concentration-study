@@ -15,5 +15,11 @@
   "api_key_recorded": false,
   "generation_model_version": null,
   "generation_model_version_note": "Not available from the metadata GET; no generateContent request has been made.",
-  "request_configuration_note": "Proposed generation requests omit temperature, topP, topK, and thinkingConfig; MINIMAL is the model default."
+  "request_configuration_note": "Historical metadata-only GET. It stated that thinkingConfig was omitted from the then-proposed request and did not exercise generateContent. The current runner and dummy probe explicitly send thinkingConfig.thinkingLevel=MINIMAL; that exact generation request has not been tested.",
+  "generation_probe_status": "NOT RUN",
+  "generation_probe_required_configuration": {
+    "thinkingConfig": {
+      "thinkingLevel": "MINIMAL"
+    }
+  }
 }

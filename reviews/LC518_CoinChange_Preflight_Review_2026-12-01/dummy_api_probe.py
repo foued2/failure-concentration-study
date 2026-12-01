@@ -115,12 +115,17 @@ def request_once(
             http_status = response.status
             return http_status, response.read(), None
     except urllib.error.HTTPError as exc:
-        return exc.code, exc.read(), None
+        try:
+            return exc.code, exc.read(), None
+        except OSError as read_exc:
+            return exc.code, b"", f"{type(read_exc).__name__}: {read_exc}"
     except (TimeoutError, socket.timeout, http.client.HTTPException) as exc:
         return http_status, b"", f"{type(exc).__name__}: {exc}"
     except urllib.error.URLError as exc:
         reason = exc.reason
         return http_status, b"", f"URLError[{type(reason).__name__}]: {reason}"
+    except OSError as exc:
+        return http_status, b"", f"{type(exc).__name__}: {exc}"
 
 
 def main() -> int:

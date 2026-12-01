@@ -49,7 +49,10 @@
     "first_lc518_call_must_pin_modelVersion": true,
     "hard_stop_on_missing_modelVersion": true,
     "hard_stop_on_modelVersion_change": true,
-    "hard_stop_if_first_call_cannot_pin_version": true
+    "hard_stop_if_first_call_cannot_pin_version": true,
+    "stop_on_any_http_error": true,
+    "stop_on_any_transport_error": true,
+    "valid_completed_response_definition": "HTTP 2xx JSON object; pinned matching modelVersion; finishReason STOP; exactly one candidate; exactly one nonempty non-thought text part."
   },
   "stage1_screen": {
     "candidate_source": "exactly one complete top-level change function",
@@ -57,8 +60,22 @@
     "merge_policy": "identical normalized AST only; no semantic equivalence inference",
     "preserve_every_attempt": true,
     "minimum_distinct_valid_asts": 2,
-    "meaning_of_threshold": "necessary minimum diversity screen only; not evidence of fault yield, correctness, or B1 support"
+    "meaning_of_threshold": "necessary minimum diversity screen only; not evidence of fault yield, correctness, or B1 support",
+    "minimum_valid_completed_responses": 2,
+    "valid_response_floor_meaning": "At least two complete, version-consistent model responses with one nonempty candidate text part are required before AST diversity is evaluated. This is a response-adequacy gate, not a scientific fault-yield criterion."
   },
   "official_model_docs": "https://ai.google.dev/gemini-api/docs/thinking",
-  "official_api_docs": "https://ai.google.dev/api/generate-content"
+  "official_api_docs": "https://ai.google.dev/api/generate-content",
+  "request_pacing": {
+    "minimum_interval_seconds": 2,
+    "policy": "Sleep at least 2.0 seconds after each response before starting the next request. The start-to-start interval is the prior response duration plus at least 2.0 seconds; no retries, backoff or replacements."
+  },
+  "first_lc518_attempt_restart_policy": {
+    "eligibility": "Only when LC518-001 is the sole attempted request, a ledgered record explicitly shows no nonempty candidate text, and the cause has been resolved. An unrecorded or unknown first response is not restart-eligible.",
+    "action": "After the cause is resolved, a fresh run may start at LC518-001 in a new output directory.",
+    "classification": "This is a new run, not a retry or replacement within the preserved prior run.",
+    "preservation": "The terminated run and its manifest/raw response remain immutable and must be retained.",
+    "later_attempts": "No restart from scratch is permitted after any later attempt or after candidate text has been observed."
+  },
+  "generation_probe_status": "NOT RUN. The metadata-only readiness artifact predates the current explicit MINIMAL setting. A one-shot dummy generateContent probe using the exact current generationConfig remains required before the 30-call collection and requires separate owner authorization."
 }

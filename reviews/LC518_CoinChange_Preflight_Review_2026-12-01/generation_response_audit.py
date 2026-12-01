@@ -48,6 +48,21 @@ def _token_audit(document: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
+def count_valid_completed_responses(records: list[dict[str, Any]]) -> int:
+    """Count complete, version-consistent model responses usable for AST screening."""
+    accepted_versions = {
+        "PINNED_BY_LC518_CALL_001",
+        "MATCHES_LC518_CALL_001",
+    }
+    return sum(
+        record.get("response_status") == "SUCCESS_STOP"
+        and record.get("version_disposition") in accepted_versions
+        and record.get("candidate_count") == 1
+        and record.get("candidate_text_nonempty") is True
+        for record in records
+    )
+
+
 class GenerationVersionLedger:
     """Pin modelVersion on LC518 call 001 and stop on unverifiable drift."""
 
@@ -107,15 +122,16 @@ class GenerationVersionLedger:
             "api_error": None,
             "response_status": None,
             "version_disposition": "NOT_CHECKED",
+            "candidate_count": 0,
+            "visible_text_part_count": 0,
+            "candidate_text_nonempty": False,
             **_token_audit(None),
         }
 
         if transport_error is not None:
             record["response_status"] = "TRANSPORT_ERROR"
             self.records.append(record)
-            if attempt_id == "LC518-001":
-                self._stop("LC518-001 had no HTTP response; modelVersion could not be pinned")
-            return record
+            self._stop(f"{attempt_id} transport failure; collection aborted")
 
         if http_status is None:
             record["response_status"] = "MISSING_HTTP_AND_TRANSPORT_STATUS"
@@ -128,9 +144,7 @@ class GenerationVersionLedger:
             record["response_status"] = "HTTP_ERROR"
             record["version_disposition"] = "NO_VERSION_IN_HTTP_ERROR"
             self.records.append(record)
-            if attempt_id == "LC518-001":
-                self._stop("LC518-001 was not successful; no served modelVersion was pinned")
-            return record
+            self._stop(f"{attempt_id} returned HTTP {http_status}; collection stopped")
 
         document = _object_bytes(raw_body)
         if document is None:
@@ -145,9 +159,25 @@ class GenerationVersionLedger:
             record["api_error"] = error
 
         candidates = document.get("candidates")
-        candidate = candidates[0] if isinstance(candidates, list) and candidates else None
+        candidate_list = candidates if isinstance(candidates, list) else []
+        record["candidate_count"] = len(candidate_list)
+        candidate = candidate_list[0] if len(candidate_list) == 1 else None
+        visible_text: list[str] = []
         if isinstance(candidate, dict):
             record["finishReason"] = candidate.get("finishReason")
+            content = candidate.get("content")
+            parts = content.get("parts") if isinstance(content, dict) else None
+            if isinstance(parts, list):
+                visible_text = [
+                    part.get("text") for part in parts
+                    if isinstance(part, dict)
+                    and part.get("thought") is not True
+                    and isinstance(part.get("text"), str)
+                ]
+        record["visible_text_part_count"] = len(visible_text)
+        record["candidate_text_nonempty"] = (
+            len(visible_text) == 1 and bool(visible_text[0].strip())
+        )
         prompt_feedback = document.get("promptFeedback")
         if isinstance(prompt_feedback, dict):
             record["prompt_block_reason"] = prompt_feedback.get("blockReason")
@@ -180,8 +210,13 @@ class GenerationVersionLedger:
 
         if error is not None:
             record["response_status"] = "API_ERROR_IN_SUCCESS_HTTP_RESPONSE"
+            self.records.append(record)
+            self._stop(f"{attempt_id} returned an API error in a success HTTP response")
         elif record["finishReason"] == "STOP":
-            record["response_status"] = "SUCCESS_STOP"
+            if record["candidate_count"] == 1 and record["candidate_text_nonempty"]:
+                record["response_status"] = "SUCCESS_STOP"
+            else:
+                record["response_status"] = "INVALID_CANDIDATE_CONTENT"
         elif record["finishReason"] in NONCOMPLETION_REASONS:
             record["response_status"] = "NONCOMPLETION_FINISH_REASON"
         elif record["finishReason"] is None:
@@ -246,24 +281,31 @@ def run_self_tests() -> list[str]:
 
     with TemporaryDirectory(prefix="lc518-response-http-") as temp:
         ledger = GenerationVersionLedger(Path(temp) / "raw")
+        first = ledger.record("LC518-001", 200, stable)
         with_error = json.dumps({"error": {"code": 429, "status": "RESOURCE_EXHAUSTED"}}).encode()
         try:
-            ledger.record("LC518-001", 429, with_error)
+            ledger.record("LC518-002", 429, with_error)
         except CollectionStop:
             pass
         else:
-            raise AssertionError("first-call HTTP error did not stop collection")
-        assert ledger.records[0]["response_status"] == "HTTP_ERROR"
-        assert ledger.records[0]["api_error"]["code"] == 429
-        assert (ledger.raw_root / "LC518-001.response.bin").read_bytes() == with_error
+            raise AssertionError("HTTP 429 after a pinned version did not stop collection")
+        assert len(ledger.records) == 2
+        assert ledger.records[-1]["response_status"] == "HTTP_ERROR"
+        assert ledger.records[-1]["api_error"]["code"] == 429
+        assert (ledger.raw_root / "LC518-002.response.bin").read_bytes() == with_error
+        assert count_valid_completed_responses(ledger.records) == 1
 
     return [
         "LC518-001 pins modelVersion and captures finishReason plus thinking-token usage",
         "MAX_TOKENS, SAFETY and RECITATION are preserved as non-completions without retry",
         "modelVersion drift is preserved and stops further collection",
-        "first-call HTTP/API error is preserved and stops because no version can be pinned",
+        "HTTP errors after modelVersion pinning are preserved and stop the run immediately",
+        "valid completed responses require one nonempty visible candidate text part",
     ]
 
 
 if __name__ == "__main__":
-    print(json.dumps({"fixture_tests": run_self_tests(), "network_requests": 0}, indent=2))
+    print(json.dumps({
+        "fixture_tests": run_self_tests(),
+        "network_access": "not used; this response-ledger module accepts supplied bytes and has no network client",
+    }, indent=2))
