@@ -1,27 +1,64 @@
 {
-  "status": "PROPOSED; NOT APPROVED FOR COLLECTION",
+  "status": "FROZEN FOR CLAUDE REVIEW; NO COLLECTION UNTIL CLAUDE PASS",
+  "authorization_basis": "Owner instruction in this conversation states that the 2026-11-30 natural-solver exploratory authorization covers Stage 1 generation only. This record does not authorize bank generation, candidate execution, protected-data access, fitting, or confirmatory analysis.",
   "model_id": "gemini-3.5-flash-lite",
   "api_method": "generateContent",
-  "thinking_level": "MINIMAL (model default; thinkingConfig omitted)",
-  "request_sampling_controls": {
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+  "generation_config": {
+    "thinkingConfig": {
+      "thinkingLevel": "MINIMAL"
+    }
+  },
+  "sampling_controls": {
     "temperature": "omitted",
     "topP": "omitted",
-    "topK": "omitted"
+    "topK": "omitted",
+    "interpretation": "Provider defaults; no overrides."
   },
   "prompt_file": "candidate_prompt.txt",
+  "prompt_sha256": "1cedfc524867c379b2215995e1721fb893a743875c94dcc39aad5c0bec376047",
   "requests": 30,
   "conversation_state": "independent stateless requests",
+  "timeout_seconds": 120,
   "retries": 0,
+  "replacements": 0,
   "candidate_selection_before_execution": "none",
-  "candidate_generation_performed": false,
-  "response_model_version_policy": {
-    "record_for_each_generation_response": true,
-    "required_on_successful_generation_response": true,
-    "pin_first_successful_modelVersion": true,
-    "stop_on_version_change": true,
-    "preserve_raw_response_bytes": true
+  "candidate_execution": false,
+  "sandbox_execution": false,
+  "response_policy": {
+    "preserve_raw_http_body_bytes": true,
+    "preserve_http_status_and_api_error": true,
+    "record_finishReason": true,
+    "record_modelVersion": true,
+    "record_responseId": true,
+    "record_usageMetadata": true,
+    "token_fields": [
+      "promptTokenCount",
+      "candidatesTokenCount",
+      "thoughtsTokenCount",
+      "totalTokenCount"
+    ],
+    "preserve_missing_thoughtsTokenCount_as_missing": true,
+    "noncompletion_finish_reasons": [
+      "MAX_TOKENS",
+      "SAFETY",
+      "RECITATION"
+    ],
+    "retry_on_http_or_api_error": false,
+    "replacements": false,
+    "first_lc518_call_must_pin_modelVersion": true,
+    "hard_stop_on_missing_modelVersion": true,
+    "hard_stop_on_modelVersion_change": true,
+    "hard_stop_if_first_call_cannot_pin_version": true
   },
-  "blocking_note": "No generateContent request has been made. Synthetic response fixtures exercise modelVersion recording and drift-stop behavior; the served modelVersion is unknown until an authorized first generation response.",
-  "official_model_docs": "https://ai.google.dev/gemini-api/docs/gemini-3",
-  "official_thinking_docs": "https://ai.google.dev/gemini-api/docs/thinking"
+  "stage1_screen": {
+    "candidate_source": "exactly one complete top-level change function",
+    "ast_normalization": "ast.dump with source-location attributes omitted",
+    "merge_policy": "identical normalized AST only; no semantic equivalence inference",
+    "preserve_every_attempt": true,
+    "minimum_distinct_valid_asts": 2,
+    "meaning_of_threshold": "necessary minimum diversity screen only; not evidence of fault yield, correctness, or B1 support"
+  },
+  "official_model_docs": "https://ai.google.dev/gemini-api/docs/thinking",
+  "official_api_docs": "https://ai.google.dev/api/generate-content"
 }

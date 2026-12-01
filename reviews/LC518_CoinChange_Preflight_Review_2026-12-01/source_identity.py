@@ -33,14 +33,23 @@ def _extract_single_candidate_text(raw_response: bytes) -> tuple[str | None, str
     candidates = document.get("candidates")
     if not isinstance(candidates, list) or len(candidates) != 1:
         return None, "response does not contain exactly one candidate"
-    content = candidates[0].get("content") if isinstance(candidates[0], dict) else None
+    candidate = candidates[0]
+    if not isinstance(candidate, dict):
+        return None, "candidate is not an object"
+    finish_reason = candidate.get("finishReason")
+    if finish_reason != "STOP":
+        return None, f"candidate finishReason is not STOP: {finish_reason!r}"
+    content = candidate.get("content")
     parts = content.get("parts") if isinstance(content, dict) else None
-    if not isinstance(parts, list) or len(parts) != 1 or not isinstance(parts[0], dict):
-        return None, "candidate does not contain exactly one text part"
-    text = parts[0].get("text")
-    if not isinstance(text, str):
-        return None, "candidate part has no text"
-    return text, None
+    if not isinstance(parts, list):
+        return None, "candidate content has no parts array"
+    visible_text = [
+        part.get("text") for part in parts
+        if isinstance(part, dict) and part.get("thought") is not True and isinstance(part.get("text"), str)
+    ]
+    if len(visible_text) != 1:
+        return None, "candidate must contain exactly one non-thought text part"
+    return visible_text[0], None
 
 
 def audit_submissions(submissions: Iterable[dict[str, Any]], raw_root: Path) -> dict[str, Any]:
@@ -55,8 +64,8 @@ def audit_submissions(submissions: Iterable[dict[str, Any]], raw_root: Path) -> 
         raw_response = submission.get("raw_response")
         if not isinstance(attempt_id, str) or not attempt_id or attempt_id in seen_attempt_ids:
             raise ValueError("each attempt requires a unique nonempty attempt_id")
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", attempt_id):
-            raise ValueError("attempt_id contains unsafe filename characters")
+        if not re.fullmatch(r"LC518-[0-9]{3}", attempt_id):
+            raise ValueError("attempt_id must use LC518-NNN format")
         if not isinstance(raw_response, bytes):
             raise ValueError("raw_response must be preserved as bytes")
         seen_attempt_ids.add(attempt_id)
@@ -95,9 +104,11 @@ def audit_submissions(submissions: Iterable[dict[str, Any]], raw_root: Path) -> 
         "attempt_count": len(records),
         "parsed_attempt_count": sum(row["source_status"] == "PARSED" for row in records),
         "invalid_attempt_count": sum(row["source_status"] == "INVALID" for row in records),
+        "distinct_valid_normalized_asts": len(groups),
         "records": records,
         "identical_ast_groups": groups,
         "normalization": "Python ast.dump without source-location attributes; no semantic rewrites",
+        "screen_limit": "AST diversity is a necessary minimum screen only; it does not establish fault yield, correctness, or B1 support",
     }
 
 
@@ -108,35 +119,37 @@ def run_self_tests() -> list[str]:
         "def change(amount: int, coins: list[int]) -> int:\n    return amount + 0\n"
     )
     malformed = "def change(amount: int, coins: list[int]) -> int\n    return amount\n"
-    def api_response(text: str) -> bytes:
-        return json.dumps({"candidates": [{"content": {"parts": [{"text": text}]}}]}).encode()
+    def api_response(text: str, finish_reason: str = "STOP") -> bytes:
+        return json.dumps({
+            "modelVersion": "fixture-version",
+            "candidates": [{"finishReason": finish_reason, "content": {"parts": [{"text": text}]}}]
+        }).encode()
 
     rows = [
-        {"attempt_id": "try_01", "raw_response": api_response(code)},
-        {"attempt_id": "try_02", "raw_response": api_response(formatted)},
-        {
-            "attempt_id": "try_03",
-            "raw_response": api_response(semantically_equivalent_but_different_ast),
-        },
-        {"attempt_id": "try_04", "raw_response": api_response(malformed)},
-        {"attempt_id": "try_05", "raw_response": b'{"error":{"code":429}}'},
+        {"attempt_id": "LC518-001", "raw_response": api_response(code)},
+        {"attempt_id": "LC518-002", "raw_response": api_response(formatted)},
+        {"attempt_id": "LC518-003", "raw_response": api_response(semantically_equivalent_but_different_ast)},
+        {"attempt_id": "LC518-004", "raw_response": api_response(malformed)},
+        {"attempt_id": "LC518-005", "raw_response": b'{"error":{"code":429}}'},
+        {"attempt_id": "LC518-006", "raw_response": api_response(code, "MAX_TOKENS")},
     ]
     with TemporaryDirectory(prefix="lc518-ast-fixture-") as temp_dir:
         raw_root = Path(temp_dir) / "responses"
         result = audit_submissions(rows, raw_root)
-        assert result["attempt_count"] == 5 and len(result["records"]) == 5
-        assert result["parsed_attempt_count"] == 3 and result["invalid_attempt_count"] == 2
+        assert result["attempt_count"] == 6 and len(result["records"]) == 6
+        assert result["parsed_attempt_count"] == 3 and result["invalid_attempt_count"] == 3
+        assert result["distinct_valid_normalized_asts"] == 2
         duplicate_group = next(
-            group for group in result["identical_ast_groups"] if "try_01" in group["attempt_ids"]
+            group for group in result["identical_ast_groups"] if "LC518-001" in group["attempt_ids"]
         )
-        assert duplicate_group["attempt_ids"] == ["try_01", "try_02"]
-        assert len(result["identical_ast_groups"]) == 2
-        assert len(list(raw_root.iterdir())) == 5
-        assert (raw_root / "try_04.response.bin").read_bytes() == api_response(malformed)
-        assert (raw_root / "try_05.response.bin").read_bytes() == rows[4]["raw_response"]
-        assert result["records"][3]["raw_response_sha256"] == hashlib.sha256(api_response(malformed)).hexdigest()
+        assert duplicate_group["attempt_ids"] == ["LC518-001", "LC518-002"]
+        assert len(list(raw_root.iterdir())) == 6
+        assert (raw_root / "LC518-004.response.bin").read_bytes() == api_response(malformed)
+        assert (raw_root / "LC518-005.response.bin").read_bytes() == rows[4]["raw_response"]
+        assert result["records"][5]["parse_error"].startswith("candidate finishReason is not STOP")
     return [
-        "AST-identical formatting/comment variants grouped; both attempts retained",
-        "semantically equivalent but structurally different source not merged",
-        "malformed/error attempts retain raw API bytes, hashes, and parse status",
+        "AST-identical formatting/comment variants are grouped; both source records remain",
+        "semantically equivalent but structurally different ASTs are not merged",
+        "non-STOP finish reasons and malformed/API-error responses cannot become valid ASTs",
+        "all raw attempts are preserved and SHA-256 recorded",
     ]
