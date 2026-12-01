@@ -270,7 +270,8 @@ def run_self_tests() -> dict:
         "first-call-rate-limit",
         [rate_limit_reply()],
     )
-    assert first_call_rate_limit_run["manifest"]["fresh_run_restart_permitted"] is True
+    assert first_call_rate_limit_run["manifest"]["fresh_run_restart_permitted"] is False
+    assert first_call_rate_limit_run["manifest"]["attempts"][0]["raw_response_bytes"] > 0
 
     rate_limit_run = run_main_scenario(
         "rate-limit",
@@ -319,6 +320,7 @@ def run_self_tests() -> dict:
     )
     assert connection_reset_run["manifest"]["status"] == "ABORTED"
     assert connection_reset_run["manifest"]["fresh_run_restart_permitted"] is True
+    assert connection_reset_run["manifest"]["attempts"][0]["raw_response_bytes"] == 0
     assert connection_reset_run["manifest"]["minimum_diversity_gate"] == "NOT_EVALUATED_COLLECTION_ABORTED"
 
     mocked_urlopen_invocations = test_request_once_connection_reset()
@@ -357,7 +359,8 @@ def run_self_tests() -> dict:
             "main() preserves two distinct valid ASTs, then records and excludes LC518-003 on modelVersion drift; it exits 2 without evaluating diversity",
             "main() stops at the first HTTP 429 after LC518-001; later calls are not attempted",
             "main() completes 30 HTTP 2xx responses with one valid output and 29 noncompletions, then reports INSUFFICIENT_VALID_RESPONSES",
-            "a first-call rate limit with no candidate output permits only a fresh run in a new output directory",
+            "a first-call rate limit with a nonempty HTTP error body is not restart-eligible",
+            "a first-call connection reset with zero response bytes and no candidate text is restart-eligible as a fresh run",
             "main() applies the two-AST gate only after 30 valid completed responses",
             "request_once converts ConnectionResetError during response.read into a transport error",
             "transport abort and unexpected exceptions write ABORTED manifests from finally",

@@ -213,6 +213,7 @@ def main() -> int:
                 "modelVersion": record.get("modelVersion"),
                 "version_disposition": record.get("version_disposition"),
                 "candidate_count": record.get("candidate_count"),
+                "raw_response_bytes": record.get("raw_response_bytes"),
                 "candidate_text_nonempty": record.get("candidate_text_nonempty"),
             })
             if record.get("version_disposition") == "STOP_VERSION_CHANGED":
@@ -262,11 +263,12 @@ def main() -> int:
             "ABORTED" if active_exception is not None or transport_abort else collection_status
         )
         attempt_one = attempt_summaries[0] if attempt_summaries else None
-        first_attempt_no_output = (
+        first_attempt_restart_eligible = (
             actual_requests_started == 1
             and len(attempt_summaries) == 1
             and attempt_one is not None
             and attempt_one.get("attempt_id") == "LC518-001"
+            and attempt_one.get("raw_response_bytes") == 0
             and attempt_one.get("candidate_text_nonempty") is False
         )
         manifest = {
@@ -303,10 +305,12 @@ def main() -> int:
             "attempts": attempt_summaries,
             "candidate_prompt_sha256": hashlib.sha256(prompt_bytes).hexdigest(),
             "generation_regime_sha256": hashlib.sha256(regime_bytes).hexdigest(),
-            "fresh_run_restart_permitted": first_attempt_no_output,
+            "fresh_run_restart_permitted": first_attempt_restart_eligible,
             "fresh_run_restart_policy": (
-                "Only a failed LC518-001 with no candidate text may be restarted as a new run "
-                "after its cause is resolved. Preserve this run, use a new output directory, "
+                "A fresh run is permitted only when LC518-001 is the sole attempted request, "
+                "its ledgered raw_response_bytes is exactly 0, candidate_text_nonempty is false, "
+                "and the cause has been resolved. Any nonempty response body, including an HTTP "
+                "error body, disqualifies restart. Preserve this run, use a new output directory, "
                 "and start again at LC518-001. This is not a retry or replacement within this run."
             ),
             "process_exit_code": (

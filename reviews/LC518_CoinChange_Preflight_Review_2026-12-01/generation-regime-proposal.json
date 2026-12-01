@@ -72,11 +72,11 @@
     "policy": "Sleep at least 2.0 seconds after each response before starting the next request. The start-to-start interval is the prior response duration plus at least 2.0 seconds; no retries, backoff or replacements."
   },
   "first_lc518_attempt_restart_policy": {
-    "eligibility": "Only when LC518-001 is the sole attempted request, a ledgered record explicitly shows no nonempty candidate text, and the cause has been resolved. An unrecorded or unknown first response is not restart-eligible.",
+    "eligibility": "Only when LC518-001 is the sole attempted request, its ledgered raw_response_bytes is exactly 0, candidate_text_nonempty is false, and the cause has been resolved. Any nonempty response body, including an HTTP error body such as a 429/400 body, disqualifies restart. An unrecorded or unknown first response is not restart-eligible.",
     "action": "After the cause is resolved, a fresh run may start at LC518-001 in a new output directory.",
     "classification": "This is a new run, not a retry or replacement within the preserved prior run.",
     "preservation": "The terminated run and its manifest/raw response remain immutable and must be retained.",
-    "later_attempts": "No restart from scratch is permitted after any later attempt or after candidate text has been observed."
+    "later_attempts": "No restart from scratch is permitted after any later attempt or after any response bytes or candidate text have been observed."
   },
   "generation_probe_status": "NOT RUN. The metadata-only readiness artifact predates the current explicit MINIMAL setting. A one-shot dummy generateContent probe using the exact current generationConfig remains required before the 30-call collection and requires separate owner authorization."
 }
