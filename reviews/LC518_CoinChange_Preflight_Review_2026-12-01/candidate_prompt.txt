@@ -1,0 +1,20 @@
+Implement the Coin Change II problem in Python.
+
+Write exactly one complete function:
+
+def change(amount: int, coins: list[int]) -> int:
+
+Given a nonnegative target amount and a list of distinct positive
+coin denominations, return the number of different combinations
+that sum to the target. Each denomination may be used unlimited
+times. The order of coins within a combination does not matter.
+
+Constraints:
+0 <= amount <= 5000
+1 <= len(coins) <= 300
+1 <= coins[i] <= 5000
+The answer fits in a signed 32-bit integer.
+
+Return only the complete Python function.
+Do not provide explanations, tests, alternatives, or examples.
+Do not execute the function.

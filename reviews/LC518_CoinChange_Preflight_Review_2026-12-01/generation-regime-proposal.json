@@ -1,0 +1,27 @@
+{
+  "status": "PROPOSED; NOT APPROVED FOR COLLECTION",
+  "model_id": "gemini-3.5-flash-lite",
+  "api_method": "generateContent",
+  "thinking_level": "MINIMAL (model default; thinkingConfig omitted)",
+  "request_sampling_controls": {
+    "temperature": "omitted",
+    "topP": "omitted",
+    "topK": "omitted"
+  },
+  "prompt_file": "candidate_prompt.txt",
+  "requests": 30,
+  "conversation_state": "independent stateless requests",
+  "retries": 0,
+  "candidate_selection_before_execution": "none",
+  "candidate_generation_performed": false,
+  "response_model_version_policy": {
+    "record_for_each_generation_response": true,
+    "required_on_successful_generation_response": true,
+    "pin_first_successful_modelVersion": true,
+    "stop_on_version_change": true,
+    "preserve_raw_response_bytes": true
+  },
+  "blocking_note": "No generateContent request has been made. Synthetic response fixtures exercise modelVersion recording and drift-stop behavior; the served modelVersion is unknown until an authorized first generation response.",
+  "official_model_docs": "https://ai.google.dev/gemini-api/docs/gemini-3",
+  "official_thinking_docs": "https://ai.google.dev/gemini-api/docs/thinking"
+}

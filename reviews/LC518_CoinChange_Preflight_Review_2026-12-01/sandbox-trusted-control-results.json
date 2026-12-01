@@ -1,0 +1,13 @@
+{
+  "scope": "latest completion-port instrumentation attempt only",
+  "command": "py -3.14 sandbox-validation\\coinchange-runner-scratch\\sandbox_fixture.py --trusted-controls-only",
+  "host_process_exit_code": 1,
+  "host_outcome": "TimeoutError: guest report did not arrive within 180 seconds",
+  "sandbox_state_at_timeout": "reported as still running; temporary mapped files preserved",
+  "temporary_run_directory": "C:\\Users\\pakla\\AppData\\Local\\Temp\\lc518-cc-sandbox-ilq5uejm",
+  "guest_report_received": false,
+  "candidate_code_present_or_executed": false,
+  "completion_port_memory_event": null,
+  "memory_peak_or_limit_from_this_attempt": null,
+  "interpretation": "No guest measurements were produced. This is not a pass or a new memory result. The previously captured pre-completion-port memory failure remains in sandbox-fixture-results.json."
+}

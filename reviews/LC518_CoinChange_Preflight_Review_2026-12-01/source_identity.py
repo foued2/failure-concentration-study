@@ -1,0 +1,142 @@
+"""Preserve every raw attempt while grouping only structurally identical ASTs."""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import re
+from collections import defaultdict
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any, Iterable
+
+
+def _normalized_ast_digest(source_text: str) -> str:
+    tree = ast.parse(source_text, mode="exec", type_comments=True)
+    if len(tree.body) != 1 or not isinstance(tree.body[0], ast.FunctionDef):
+        raise ValueError("response must contain exactly one top-level function")
+    function = tree.body[0]
+    if function.name != "change" or function.decorator_list:
+        raise ValueError("response must define undecorated change function")
+    canonical = ast.dump(tree, annotate_fields=True, include_attributes=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _extract_single_candidate_text(raw_response: bytes) -> tuple[str | None, str | None]:
+    try:
+        document = json.loads(raw_response)
+    except (UnicodeDecodeError, ValueError):
+        return None, "response is not valid JSON"
+    if not isinstance(document, dict):
+        return None, "response root is not an object"
+    candidates = document.get("candidates")
+    if not isinstance(candidates, list) or len(candidates) != 1:
+        return None, "response does not contain exactly one candidate"
+    content = candidates[0].get("content") if isinstance(candidates[0], dict) else None
+    parts = content.get("parts") if isinstance(content, dict) else None
+    if not isinstance(parts, list) or len(parts) != 1 or not isinstance(parts[0], dict):
+        return None, "candidate does not contain exactly one text part"
+    text = parts[0].get("text")
+    if not isinstance(text, str):
+        return None, "candidate part has no text"
+    return text, None
+
+
+def audit_submissions(submissions: Iterable[dict[str, Any]], raw_root: Path) -> dict[str, Any]:
+    """Return one audit row per attempt; group IDs never replace source records."""
+    raw_root.mkdir(parents=True, exist_ok=True)
+    records: list[dict[str, Any]] = []
+    seen_attempt_ids: set[str] = set()
+    grouped: dict[str, list[str]] = defaultdict(list)
+
+    for submission in submissions:
+        attempt_id = submission.get("attempt_id")
+        raw_response = submission.get("raw_response")
+        if not isinstance(attempt_id, str) or not attempt_id or attempt_id in seen_attempt_ids:
+            raise ValueError("each attempt requires a unique nonempty attempt_id")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", attempt_id):
+            raise ValueError("attempt_id contains unsafe filename characters")
+        if not isinstance(raw_response, bytes):
+            raise ValueError("raw_response must be preserved as bytes")
+        seen_attempt_ids.add(attempt_id)
+        raw_name = f"{attempt_id}.response.bin"
+        with (raw_root / raw_name).open("xb") as response_file:
+            response_file.write(raw_response)
+        row: dict[str, Any] = {
+            "attempt_id": attempt_id,
+            "raw_response_file": raw_name,
+            "raw_response_sha256": hashlib.sha256(raw_response).hexdigest(),
+            "source_status": "INVALID",
+            "source_sha256": None,
+            "normalized_ast_sha256": None,
+            "parse_error": None,
+        }
+        source_text, extraction_error = _extract_single_candidate_text(raw_response)
+        if extraction_error:
+            row["parse_error"] = extraction_error
+        elif isinstance(source_text, str):
+            row["source_sha256"] = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
+            try:
+                digest = _normalized_ast_digest(source_text)
+            except (SyntaxError, ValueError) as exc:
+                row["parse_error"] = exc.msg if isinstance(exc, SyntaxError) else str(exc)
+            else:
+                row["source_status"] = "PARSED"
+                row["normalized_ast_sha256"] = digest
+                grouped[digest].append(attempt_id)
+        records.append(row)
+
+    groups = [
+        {"normalized_ast_sha256": digest, "attempt_ids": attempt_ids, "attempt_count": len(attempt_ids)}
+        for digest, attempt_ids in sorted(grouped.items())
+    ]
+    return {
+        "attempt_count": len(records),
+        "parsed_attempt_count": sum(row["source_status"] == "PARSED" for row in records),
+        "invalid_attempt_count": sum(row["source_status"] == "INVALID" for row in records),
+        "records": records,
+        "identical_ast_groups": groups,
+        "normalization": "Python ast.dump without source-location attributes; no semantic rewrites",
+    }
+
+
+def run_self_tests() -> list[str]:
+    code = "def change(amount: int, coins: list[int]) -> int:\n    return amount\n"
+    formatted = "# same AST\n\ndef change(amount:int,coins:list[int])->int:\n\treturn amount  # comment\n"
+    semantically_equivalent_but_different_ast = (
+        "def change(amount: int, coins: list[int]) -> int:\n    return amount + 0\n"
+    )
+    malformed = "def change(amount: int, coins: list[int]) -> int\n    return amount\n"
+    def api_response(text: str) -> bytes:
+        return json.dumps({"candidates": [{"content": {"parts": [{"text": text}]}}]}).encode()
+
+    rows = [
+        {"attempt_id": "try_01", "raw_response": api_response(code)},
+        {"attempt_id": "try_02", "raw_response": api_response(formatted)},
+        {
+            "attempt_id": "try_03",
+            "raw_response": api_response(semantically_equivalent_but_different_ast),
+        },
+        {"attempt_id": "try_04", "raw_response": api_response(malformed)},
+        {"attempt_id": "try_05", "raw_response": b'{"error":{"code":429}}'},
+    ]
+    with TemporaryDirectory(prefix="lc518-ast-fixture-") as temp_dir:
+        raw_root = Path(temp_dir) / "responses"
+        result = audit_submissions(rows, raw_root)
+        assert result["attempt_count"] == 5 and len(result["records"]) == 5
+        assert result["parsed_attempt_count"] == 3 and result["invalid_attempt_count"] == 2
+        duplicate_group = next(
+            group for group in result["identical_ast_groups"] if "try_01" in group["attempt_ids"]
+        )
+        assert duplicate_group["attempt_ids"] == ["try_01", "try_02"]
+        assert len(result["identical_ast_groups"]) == 2
+        assert len(list(raw_root.iterdir())) == 5
+        assert (raw_root / "try_04.response.bin").read_bytes() == api_response(malformed)
+        assert (raw_root / "try_05.response.bin").read_bytes() == rows[4]["raw_response"]
+        assert result["records"][3]["raw_response_sha256"] == hashlib.sha256(api_response(malformed)).hexdigest()
+    return [
+        "AST-identical formatting/comment variants grouped; both attempts retained",
+        "semantically equivalent but structurally different source not merged",
+        "malformed/error attempts retain raw API bytes, hashes, and parse status",
+    ]
