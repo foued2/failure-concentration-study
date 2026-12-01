@@ -52,7 +52,8 @@
     "hard_stop_if_first_call_cannot_pin_version": true,
     "stop_on_any_http_error": true,
     "stop_on_any_transport_error": true,
-    "valid_completed_response_definition": "HTTP 2xx JSON object; pinned matching modelVersion; finishReason STOP; exactly one candidate; exactly one nonempty non-thought text part."
+    "valid_completed_response_definition": "HTTP 2xx JSON object; pinned matching modelVersion; finishReason STOP; exactly one candidate; exactly one nonempty non-thought text part.",
+    "one_visible_text_part_policy": "Intentional conservative rule: exactly one nonempty non-thought text part is required. A STOP response with zero or multiple visible non-thought text parts is invalid and excluded from valid completed-response counts and AST screening."
   },
   "stage1_screen": {
     "candidate_source": "exactly one complete top-level change function",

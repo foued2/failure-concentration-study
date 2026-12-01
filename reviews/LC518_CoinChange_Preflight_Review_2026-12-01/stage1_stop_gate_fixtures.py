@@ -103,9 +103,18 @@ def run_main_scenario(name: str, replies: list[tuple[int | None, bytes, str | No
             (output_dir / "ast-screen" / "summary.json").read_text(encoding="utf-8")
         )
         assert sum(network_calls.values()) == 0
+        raw_api_third_response = output_dir / "raw-api-responses" / "LC518-003.response.bin"
+        raw_api_third_response_exists = raw_api_third_response.is_file()
+        raw_api_third_response_matches_input = (
+            len(replies) >= 3
+            and raw_api_third_response_exists
+            and raw_api_third_response.read_bytes() == replies[2][1]
+        )
         return {
             "exit_code": exit_code,
             "request_calls": request_mock.call_count,
+            "raw_api_third_response_exists": raw_api_third_response_exists,
+            "raw_api_third_response_matches_input": raw_api_third_response_matches_input,
             "sleep_calls": len(sleep_mock.call_args_list),
             "sleep_values": [call.args[0] for call in sleep_mock.call_args_list],
             "network_calls": network_calls,
@@ -230,6 +239,33 @@ def run_self_tests() -> dict:
         "LC518-002"
     ]
 
+    two_valid_then_drift_run = run_main_scenario(
+        "two-valid-then-version-drift",
+        [
+            valid_reply(CODE_A),
+            valid_reply(CODE_B),
+            valid_reply(CODE_A, "fixture-model-version-2"),
+        ],
+    )
+    assert two_valid_then_drift_run["exit_code"] == 2
+    assert two_valid_then_drift_run["request_calls"] == 3
+    assert two_valid_then_drift_run["manifest"]["status"] == "STOPPED"
+    assert two_valid_then_drift_run["manifest"]["minimum_diversity_gate"] == (
+        "NOT_EVALUATED_COLLECTION_STOPPED"
+    )
+    assert two_valid_then_drift_run["manifest"]["valid_completed_responses"] == 2
+    assert two_valid_then_drift_run["manifest"]["excluded_from_ast_screen_due_to_model_version_drift"] == [
+        "LC518-003"
+    ]
+    assert two_valid_then_drift_run["ast_report"]["parsed_attempt_count"] == 2
+    assert two_valid_then_drift_run["ast_report"]["distinct_valid_normalized_asts"] == 2
+    assert two_valid_then_drift_run["ast_report"]["attempts_included_in_ast_screen"] == 2
+    assert two_valid_then_drift_run["ast_report"]["excluded_from_ast_screen_due_to_model_version_drift"] == [
+        "LC518-003"
+    ]
+    assert two_valid_then_drift_run["raw_api_third_response_exists"] is True
+    assert two_valid_then_drift_run["raw_api_third_response_matches_input"] is True
+
     first_call_rate_limit_run = run_main_scenario(
         "first-call-rate-limit",
         [rate_limit_reply()],
@@ -292,6 +328,7 @@ def run_self_tests() -> dict:
         sum(scenario["network_calls"].values())
         for scenario in (
             drift_run,
+            two_valid_then_drift_run,
             first_call_rate_limit_run,
             rate_limit_run,
             noncompletion_run,
@@ -317,6 +354,7 @@ def run_self_tests() -> dict:
         ],
         "integration_cases": [
             "main() derives STOPPED after modelVersion drift and excludes the drift response from AST counts while preserving its ledger row",
+            "main() preserves two distinct valid ASTs, then records and excludes LC518-003 on modelVersion drift; it exits 2 without evaluating diversity",
             "main() stops at the first HTTP 429 after LC518-001; later calls are not attempted",
             "main() completes 30 HTTP 2xx responses with one valid output and 29 noncompletions, then reports INSUFFICIENT_VALID_RESPONSES",
             "a first-call rate limit with no candidate output permits only a fresh run in a new output directory",
