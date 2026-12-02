@@ -2,7 +2,7 @@
 
 **Status: DRAFT. NOT ADOPTED. NOT LOCKED. THIS DRAFT AUTHORIZES NO DRAW.**  
 **Date:** 2026-11-27  
-**Supersedes for review:** `LC518_R2_C2_SELECTION_PROTOCOL_v0.6_2026-11-27.md` (SHA-256: `fde02cef7bd0da7339f79772f138ed126cf648e524c389c4bb20f6594f083cc3`), contained at the repository root inside `LC518_C2_V06_REVIEW_TRANSFER_2026-11-27.zip` on branch `foued2-patch-6`.  
+**Supersedes for review:** `reviews/LC518_R2_C2_SELECTION_PROTOCOL_v0.6_2026-11-27.md`  
 **Purpose:** prospective protocol for selecting two distinct mechanism pairs as the extra C2 repetitions under frozen Rev11.  
 **Owner workflow disposition:** technical review first; owner adoption and a prospective lock only after a scoped Claude PASS. A separate per-draw preregistration and separate draw authorization are not required under the owner's 2026-11-27 decision. This draft is not that adoption or lock.
 
@@ -22,9 +22,9 @@ The two-stage algorithm below is **owner-confirmed as of 2026-11-27** and is res
 
 - v0.5 §1 incorrectly described v0.3 as locked despite acknowledging that its source identity was unauthenticated. This successor corrects that claim.
 - v0.5 §1 also said the selection vectors were unavailable and not reproduced. The later v0.5 verifier and `run-evidence.json` do contain the fixed synthetic selection-conformance vectors and report them passing. This successor makes those vectors an explicit part of the selection specification.
-- The v0.5 author-side run used Windows x64 with Node v24.17.0. Claude's independent reproduction used Linux with Node v24.22.1; both environments are recorded here to distinguish the runs and avoid treating their platform/runtime details as identical.
+- The v0.5 author-side run used Windows x64 with Node `v24.17.0`. Claude's independent reproduction used Linux with Node `v24.22.1`; both environments are recorded here to distinguish the runs and avoid treating their platform/runtime details as identical.
 - The independent reproduction was performed in a disposable copy of the v0.5 evidence bundle: clean `npm ci`, `npm ls`, `node --check`, and the verifier completed successfully. The verifier reported 53 checks passing and 0 failing. Regenerated `run-evidence.json` matched the recorded evidence on every field except timestamps and runtime. This reproduces the v0.5 verification package; it does not mean that Claude executed a production selection.
-- The v0.5 review-transfer ZIP is preserved on branch `review/lc518-c2-v05-transfer-2026-11-27`, distinct from `foued2-patch-6`, which carries the v0.6 transfer ZIP. Comparison with `master` shows that the v0.5 branch is one commit ahead, zero behind, and has exactly one added file: the ZIP. Therefore, the v0.5 ZIP is not on `master`; it remains unmerged and is not an adoption artifact. Its SHA-256 is `dde7fea941bcacd510900fae53a2d0a2f2c148cbc939db5e29e6123331a83be1`.
+- The v0.5 review-transfer ZIP is preserved on the dedicated review branch, not outside the repository. It remains unmerged and is not an adoption artifact. Its SHA-256 is `dde7fea941bcacd510900fae53a2d0a2f2c148cbc939db5e29e6123331a83be1`.
 - Claude's scoped technical PASS applies to v0.6 as a review draft, not to this v0.7 successor. This v0.7 corrects the documentary conditions identified in that review and is submitted for a final narrow review; it remains unadopted and unlocked.
 
 ## 2. Frozen C2 requirement and limits
@@ -166,13 +166,10 @@ The retained v0.5 verification artifacts are the exact inputs/evidence for this 
 | `RUN_OUTPUT.txt` | `c01b493285b4de82fe5aa1a61bab54168c0caea8bd90ff5ed9c57a09af701bf6` |
 | `npm-metadata.json` | `c39a7bc2b282e6e513a50f5ce9a8e41d7cdfc4f5276d28a35acd69565c8aa5af` |
 | v0.5 evidence `README.md` | `84ecee40d76c483f1a67e0a875079b7c4112666725759367cd7916d95bc21d28` |
-| v0.5 review-transfer ZIP (branch `review/lc518-c2-v05-transfer-2026-11-27`; not on `master`; unmerged) | `dde7fea941bcacd510900fae53a2d0a2f2c148cbc939db5e29e6123331a83be1` |
-| v0.6 review-transfer ZIP (branch `foued2-patch-6`; not on `master`; unmerged) | `2ab9e0dcbac19d44c8d60af045132cfdcd56d072559fbae11a70158f7c1ee79f` |
-| predecessor v0.6 protocol (inside the v0.6 ZIP on `foued2-patch-6`) | `fde02cef7bd0da7339f79772f138ed126cf648e524c389c4bb20f6594f083cc3` |
+| v0.5 review-transfer ZIP on the review branch | `dde7fea941bcacd510900fae53a2d0a2f2c148cbc939db5e29e6123331a83be1` |
+| predecessor v0.6 protocol | `fde02cef7bd0da7339f79772f138ed126cf648e524c389c4bb20f6594f083cc3` |
 
-The v0.5 review-transfer ZIP is on branch `review/lc518-c2-v05-transfer-2026-11-27`. The branch comparison against `master` reports one commit ahead, zero behind, and exactly one added file, the ZIP. It is therefore not on `master` and remains unmerged. The v0.6 review-transfer ZIP is on the distinct branch `foued2-patch-6`; its comparison against `master` likewise reports one commit ahead, zero behind, and exactly one added file, the v0.6 ZIP. Neither transfer branch modifies `master`.
-
-The original author-side run used Windows x64 with Node v24.17.0; its `npm ci`, `npm ls`, `node --check`, and verifier were reported successful. Claude's independent reproduction used Linux with Node v24.22.1 in a disposable copy of the v0.5 evidence bundle. Its clean `npm ci`, `npm ls`, `node --check`, and verifier completed successfully; the verifier reported 53 checks passing and 0 failing. The regenerated `run-evidence.json` matched the recorded evidence on every field except timestamps and runtime. The platform and runtime difference is intentional to preserve the provenance of each run, not to imply identical environments.
+The original author-side run used Windows x64 with Node `v24.17.0`; its `npm ci`, `npm ls`, `node --check`, and verifier were reported successful. Claude's independent reproduction used Linux with Node `v24.22.1` in a disposable copy of the v0.5 evidence bundle. Its clean `npm ci`, `npm ls`, `node --check`, and verifier completed successfully; the verifier reported 53 checks passing and 0 failing. The regenerated run evidence matched the recorded evidence on every field except timestamps and runtime. The platform and runtime difference is intentional to preserve the provenance of each run, not to imply identical environments.
 
 Claude's technical PASS applies to v0.6 as a review draft, not to v0.7. This v0.7 is submitted for a final narrow review of the corrected transfer-location statement, the two-platform record, and consistency with the previously reviewed evidence. The review should identify its scope and issue an explicit `PASS` or `NOT PASS`; it does not imply owner adoption.
 
@@ -195,7 +192,7 @@ A successful pair selection authorizes no R2 adoption, allocation acceptance, pa
 ## 8. Required review sequence and decision record
 
 1. Preserve v0.5, v0.6, and all existing staged, unstaged, and untracked work; do not overwrite or clean them.
-2. Review this exact v0.7 draft and its cited evidence, focusing on the two documentary corrections and the consistency of the revised status statements. The independent v0.5 verifier reproduction is recorded in §6; do not rerun it absent a specific review-identified issue.
+2. Review this exact v0.7 draft and its cited evidence, focusing on the two documentary corrections and the consistency of the revised status statements. The independent v0.5 verifier reproduction is already recorded in §6; do not rerun it absent a specific review-identified issue.
 3. Claude issues an explicit scoped `PASS` or `NOT PASS` on this exact v0.7 text, transfer identity/location, consistency with the reviewed evidence, and remaining limitations. That technical verdict does not imply owner adoption.
 4. After a scoped `PASS`, the owner decides whether to adopt. Adoption must be an explicit dated record naming the exact final protocol SHA-256, reviewer verdict, and whole-second UTC lock timestamp from a trusted clock. Until that separate owner action, v0.7 remains a draft and no production draw is authorized.
 5. If adopted and locked, the lock itself authorizes only the one production selection defined in §7. It does not authorize any downstream construction or experiment.

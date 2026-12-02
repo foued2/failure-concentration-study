@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "drand-client": "1.4.2"
+  },
+  "devDependencies": {
+    "@noble/curves": "1.9.7"
+  }
+}
