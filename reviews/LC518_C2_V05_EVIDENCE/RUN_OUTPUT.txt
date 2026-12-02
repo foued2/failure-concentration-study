@@ -1,0 +1,481 @@
+{
+  "status": "BOUNDED_HISTORICAL_AND_FIXTURE_CHECKS_ONLY; NO_DRAW",
+  "packageVersion": "1.4.2",
+  "nativeClients": [
+    {
+      "relay": "relayA_api_drand_sh_v1",
+      "nativeClientVerified": true,
+      "round": 1,
+      "signatureHex": "b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b",
+      "locallyDerivedSeed": "1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a",
+      "metadataUrl": "https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/info",
+      "beaconUrl": "https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/1",
+      "chainIdentity": {
+        "checks": [
+          {
+            "field": "chainHash",
+            "expected": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+            "actual": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+            "pass": true
+          },
+          {
+            "field": "publicKey",
+            "expected": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+            "actual": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+            "pass": true
+          },
+          {
+            "field": "scheme",
+            "expected": "bls-unchained-g1-rfc9380",
+            "actual": "bls-unchained-g1-rfc9380",
+            "pass": true
+          },
+          {
+            "field": "genesisTime",
+            "expected": 1692803367,
+            "actual": 1692803367,
+            "pass": true
+          },
+          {
+            "field": "period",
+            "expected": 3,
+            "actual": 3,
+            "pass": true
+          },
+          {
+            "field": "beaconId",
+            "expected": "quicknet",
+            "actual": "quicknet",
+            "pass": true
+          }
+        ],
+        "allPassed": true
+      }
+    },
+    {
+      "relay": "relayB_cloudflare_v1",
+      "nativeClientVerified": true,
+      "round": 1,
+      "signatureHex": "b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b",
+      "locallyDerivedSeed": "1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a",
+      "metadataUrl": "https://drand.cloudflare.com/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/info",
+      "beaconUrl": "https://drand.cloudflare.com/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/1",
+      "chainIdentity": {
+        "checks": [
+          {
+            "field": "chainHash",
+            "expected": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+            "actual": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+            "pass": true
+          },
+          {
+            "field": "publicKey",
+            "expected": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+            "actual": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+            "pass": true
+          },
+          {
+            "field": "scheme",
+            "expected": "bls-unchained-g1-rfc9380",
+            "actual": "bls-unchained-g1-rfc9380",
+            "pass": true
+          },
+          {
+            "field": "genesisTime",
+            "expected": 1692803367,
+            "actual": 1692803367,
+            "pass": true
+          },
+          {
+            "field": "period",
+            "expected": 3,
+            "actual": 3,
+            "pass": true
+          },
+          {
+            "field": "beaconId",
+            "expected": "quicknet",
+            "actual": "quicknet",
+            "pass": true
+          }
+        ],
+        "allPassed": true
+      }
+    }
+  ],
+  "chainIdentityChecks": [
+    {
+      "relay": "relayA_api_drand_sh_v1",
+      "checks": [
+        {
+          "field": "chainHash",
+          "expected": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "actual": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "pass": true
+        },
+        {
+          "field": "publicKey",
+          "expected": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+          "actual": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+          "pass": true
+        },
+        {
+          "field": "scheme",
+          "expected": "bls-unchained-g1-rfc9380",
+          "actual": "bls-unchained-g1-rfc9380",
+          "pass": true
+        },
+        {
+          "field": "genesisTime",
+          "expected": 1692803367,
+          "actual": 1692803367,
+          "pass": true
+        },
+        {
+          "field": "period",
+          "expected": 3,
+          "actual": 3,
+          "pass": true
+        },
+        {
+          "field": "beaconId",
+          "expected": "quicknet",
+          "actual": "quicknet",
+          "pass": true
+        }
+      ],
+      "allPassed": true
+    },
+    {
+      "relay": "relayB_cloudflare_v1",
+      "checks": [
+        {
+          "field": "chainHash",
+          "expected": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "actual": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+          "pass": true
+        },
+        {
+          "field": "publicKey",
+          "expected": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+          "actual": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+          "pass": true
+        },
+        {
+          "field": "scheme",
+          "expected": "bls-unchained-g1-rfc9380",
+          "actual": "bls-unchained-g1-rfc9380",
+          "pass": true
+        },
+        {
+          "field": "genesisTime",
+          "expected": 1692803367,
+          "actual": 1692803367,
+          "pass": true
+        },
+        {
+          "field": "period",
+          "expected": 3,
+          "actual": 3,
+          "pass": true
+        },
+        {
+          "field": "beaconId",
+          "expected": "quicknet",
+          "actual": "quicknet",
+          "pass": true
+        }
+      ],
+      "allPassed": true
+    }
+  ],
+  "relayAgreement": {
+    "sameRound": true,
+    "sameSignatureBytes": true,
+    "sameLocallyDerivedSeed": true,
+    "bothNativeClientsVerified": true,
+    "passed": true
+  },
+  "negativeTestStages": [
+    {
+      "name": "HTTP non-2xx",
+      "expectedStage": "HTTP_AND_JSON",
+      "actualStage": "HTTP_AND_JSON",
+      "pass": true
+    },
+    {
+      "name": "Malformed JSON",
+      "expectedStage": "HTTP_AND_JSON",
+      "actualStage": "HTTP_AND_JSON",
+      "pass": true
+    },
+    {
+      "name": "Wrong chain hash",
+      "expectedStage": "CHAIN_IDENTITY",
+      "actualStage": "CHAIN_IDENTITY",
+      "pass": true
+    },
+    {
+      "name": "Wrong public key",
+      "expectedStage": "CHAIN_IDENTITY",
+      "actualStage": "CHAIN_IDENTITY",
+      "pass": true
+    },
+    {
+      "name": "Wrong scheme",
+      "expectedStage": "CHAIN_IDENTITY",
+      "actualStage": "CHAIN_IDENTITY",
+      "pass": true
+    },
+    {
+      "name": "Wrong genesis time",
+      "expectedStage": "CHAIN_IDENTITY",
+      "actualStage": "CHAIN_IDENTITY",
+      "pass": true
+    },
+    {
+      "name": "Wrong period",
+      "expectedStage": "CHAIN_IDENTITY",
+      "actualStage": "CHAIN_IDENTITY",
+      "pass": true
+    },
+    {
+      "name": "Wrong beacon ID",
+      "expectedStage": "CHAIN_IDENTITY",
+      "actualStage": "CHAIN_IDENTITY",
+      "pass": true
+    },
+    {
+      "name": "Wrong round",
+      "expectedStage": "ROUND_IDENTITY",
+      "actualStage": "ROUND_IDENTITY",
+      "pass": true
+    },
+    {
+      "name": "Malformed signature hex",
+      "expectedStage": "SIGNATURE_HEX",
+      "actualStage": "SIGNATURE_HEX",
+      "pass": true
+    },
+    {
+      "name": "Decodable wrong signature length",
+      "expectedStage": "SIGNATURE_FORMAT",
+      "actualStage": "SIGNATURE_FORMAT",
+      "pass": true
+    },
+    {
+      "name": "Tampered signature with recomputed randomness",
+      "expectedStage": "BLS_VERIFICATION",
+      "actualStage": "BLS_VERIFICATION",
+      "pass": true
+    },
+    {
+      "name": "Valid signature with wrong v1 randomness",
+      "expectedStage": "RANDOMNESS_CONSISTENCY",
+      "actualStage": "RANDOMNESS_CONSISTENCY",
+      "pass": true
+    }
+  ],
+  "D1": {
+    "pass": true,
+    "actualStage": "BLS_VERIFICATION",
+    "error": "Pinned client rejected the signature: The beacon retrieved was not valid!"
+  },
+  "D2": {
+    "pass": true,
+    "actualStage": "RELAY_AGREEMENT",
+    "error": "Verified relay results differ in round, signature bytes, or derived seed"
+  },
+  "pairUniverseSha256": "d5e54cd8a071fde1fd06a897b611fb9d39bfa28f5aeecb06e46537a2f93149bd",
+  "digestVectors": [
+    {
+      "name": "empty byte string",
+      "input": "",
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pass": true
+    },
+    {
+      "name": "abc",
+      "input": "abc",
+      "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "actual": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "pass": true
+    },
+    {
+      "name": "hello",
+      "input": "hello",
+      "expected": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "actual": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+      "pass": true
+    },
+    {
+      "name": "quick brown fox",
+      "input": "The quick brown fox jumps over the lazy dog",
+      "expected": "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+      "actual": "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+      "pass": true
+    }
+  ],
+  "syntheticSelectionConformance": {
+    "seedHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "digestDomain": "LC518-REV11-C2-v1",
+    "counterEncoding": "uint64 big-endian",
+    "digestVectors": [
+      {
+        "label": "repeat-1",
+        "counter": 0,
+        "universeSize": 28,
+        "expectedIndex": 5,
+        "prefix": "996627683d5bd28b",
+        "suffix": "f659",
+        "digestHex": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a9970f659",
+        "index": 5,
+        "pass": true
+      },
+      {
+        "label": "repeat-1",
+        "counter": 1,
+        "universeSize": 28,
+        "expectedIndex": 23,
+        "prefix": "c59aff206cf93ecd",
+        "suffix": "0ddb",
+        "digestHex": "c59aff206cf93ecd342e7b6a70af095a0e40ff1d3cfffe38e13b74ec70fd0ddb",
+        "index": 23,
+        "pass": true
+      },
+      {
+        "label": "repeat-2",
+        "counter": 0,
+        "universeSize": 27,
+        "expectedIndex": 19,
+        "prefix": "bce13a787bba4cf2",
+        "suffix": "4881",
+        "digestHex": "bce13a787bba4cf2849ecc7f9291e17459543545a9162f34b0f37a7256474881",
+        "index": 19,
+        "pass": true
+      },
+      {
+        "label": "repeat-2",
+        "counter": 1,
+        "universeSize": 27,
+        "expectedIndex": 13,
+        "prefix": "8f096ae539624f40",
+        "suffix": "3561",
+        "digestHex": "8f096ae539624f40ea1ad9a5bf6272e0673c0e85d33f48971d7719edb55f3561",
+        "index": 13,
+        "pass": true
+      }
+    ],
+    "selectedPairs": [
+      "M01/M07",
+      "M04/M07"
+    ],
+    "drawDetails": [
+      {
+        "label": "repeat-1",
+        "universeSize": 28,
+        "counter": "0",
+        "digestHex": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a9970f659",
+        "index": 5,
+        "rejected": [],
+        "pair": "M01/M07"
+      },
+      {
+        "label": "repeat-2",
+        "universeSize": 27,
+        "counter": "0",
+        "digestHex": "bce13a787bba4cf2849ecc7f9291e17459543545a9162f34b0f37a7256474881",
+        "index": 19,
+        "rejected": [],
+        "pair": "M04/M07"
+      }
+    ],
+    "expectedPairs": [
+      "M01/M07",
+      "M04/M07"
+    ],
+    "passed": true,
+    "scope": "synthetic conformance fixture only; not a drand draw or production selection"
+  },
+  "injectedRejectionTests": [
+    {
+      "label": "repeat-1",
+      "universeSize": 28,
+      "expectedIndex": 23,
+      "injectedCounterZeroDigest": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0",
+      "requestedCounters": [
+        "0",
+        "1"
+      ],
+      "actualCounter": "1",
+      "actualDigestHex": "c59aff206cf93ecd342e7b6a70af095a0e40ff1d3cfffe38e13b74ec70fd0ddb",
+      "actualIndex": 23,
+      "rejectionCount": 1,
+      "pass": true
+    },
+    {
+      "label": "repeat-2",
+      "universeSize": 27,
+      "expectedIndex": 13,
+      "injectedCounterZeroDigest": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0",
+      "requestedCounters": [
+        "0",
+        "1"
+      ],
+      "actualCounter": "1",
+      "actualDigestHex": "8f096ae539624f40ea1ad9a5bf6272e0673c0e85d33f48971d7719edb55f3561",
+      "actualIndex": 13,
+      "rejectionCount": 1,
+      "pass": true
+    }
+  ],
+  "selectionBoundaryTests": [
+    {
+      "name": "n=28 maximum accepted digest",
+      "expected": "ACCEPTED_BELOW_BOUNDARY",
+      "actual": "ACCEPTED_BELOW_BOUNDARY"
+    },
+    {
+      "name": "n=28 digest equal to first rejected value",
+      "expectedStage": "SELECTION_REJECTION",
+      "actualStage": "SELECTION_REJECTION",
+      "error": "Digest is at or above the rejection boundary for n=28",
+      "pass": true
+    },
+    {
+      "name": "n=28 maximum 256-bit digest",
+      "expectedStage": "SELECTION_REJECTION",
+      "actualStage": "SELECTION_REJECTION",
+      "error": "Digest is at or above the rejection boundary for n=28",
+      "pass": true
+    },
+    {
+      "name": "n=27 maximum accepted digest",
+      "expected": "ACCEPTED_BELOW_BOUNDARY",
+      "actual": "ACCEPTED_BELOW_BOUNDARY"
+    },
+    {
+      "name": "n=27 digest equal to first rejected value",
+      "expectedStage": "SELECTION_REJECTION",
+      "actualStage": "SELECTION_REJECTION",
+      "error": "Digest is at or above the rejection boundary for n=27",
+      "pass": true
+    },
+    {
+      "name": "n=27 maximum 256-bit digest",
+      "expectedStage": "SELECTION_REJECTION",
+      "actualStage": "SELECTION_REJECTION",
+      "error": "Digest is at or above the rejection boundary for n=27",
+      "pass": true
+    }
+  ],
+  "artifactHashes": {
+    "protocolSha256": "3fe16b05d31f1f45fa32afa7a5dc6f888055cc8f5e7bd4407dbf91d19a1d7d57",
+    "verifierSha256": "2483027442339db0cc5cdd246f160c24a38bf86ab57842a88c4b598b6304068f",
+    "packageJsonSha256": "52776a256bc14ab214603d0956ffd1604aad724fdf120ea5bea801309006d147",
+    "packageLockSha256": "e32581489563ea4fcacf8779164e1c4bc53dc4e24a5bbb309ff9fb25a913d827",
+    "tarballSha256": "81de34afba38520b461152bf032cfb5139bb6ced205bf9f50bc8216fdc394eef"
+  },
+  "evidenceFile": "reviews/LC518_C2_V05_EVIDENCE/run-evidence.json"
+}

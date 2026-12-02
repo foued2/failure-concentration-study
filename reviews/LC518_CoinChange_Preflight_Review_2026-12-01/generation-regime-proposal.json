@@ -1,5 +1,22 @@
 {
   "status": "DUMMY PREFLIGHT PASS; STAGE 1 TERMINATED EARLY; SCREEN NOT EVALUATED; RAW RUN EVIDENCE UNINSPECTED",
+  "partial_run_report": {
+    "evidence_status": "REPORTED; raw artifacts and execution proof not independently inspected by GPT or Claude",
+    "attempts_started": 17,
+    "terminal_event": "Attempt 17 reportedly received HTTP 429; collection stopped",
+    "valid_completions_reported": 15,
+    "normalized_ast_diversity_reported": "One distinct normalized AST across 15 valid completions (15/15 identical)",
+    "attempt_16_reported": "Invalid candidate content; extraction cause not yet inspected",
+    "formal_screen_status": "NOT_EVALUATED_COLLECTION_STOPPED",
+    "restart_or_replacement": "None; no restart or replacement is permitted for this terminal partial run; preserve it unchanged",
+    "raw_artifacts": "Archive, raw responses, attempt records, run manifest, AST summary and execution proof remain local and have not been independently inspected",
+    "api_key_leak_scan": {
+      "status": "REPORTED_NOT_VERIFIED",
+      "files_scanned_reported": 94,
+      "zip_entries_scanned_reported": 89,
+      "proof_inspected": false
+    }
+  },
   "authorization_basis": "The owner's 2026-11-30 exploratory authorization is recorded in this review package as covering Stage 1 natural-solver generation only. The frozen Stage 1 protocol specifies 30 independent, stateless generation requests and no candidate execution. The one-shot dummy readiness probe was a preflight within this Stage 1 scope and consumed zero LC518 attempts. The recorded release conditions are now met: the probe returned HTTP 200, finishReason STOP, modelVersion gemini-3.5-flash-lite, and ready=true; Claude reviewed the four committed artifacts and returned PASS; GPT independently reviewed the artifacts and concurs. No second owner GO is required. This authorization does not cover bank generation, candidate execution, Sandbox execution, protected-data access, fitting, confirmatory analysis, or Stage 2 work. The original 2026-11-30 owner message is not reproduced verbatim in the materials inspected for this amendment; this sentence is an attributed summary, not a quotation.",
   "model_id": "gemini-3.5-flash-lite",
   "api_method": "generateContent",
@@ -91,22 +108,5 @@
       "These mixed thought/answer and absent-thoughtsTokenCount edge cases lack dedicated regression fixtures; retain them as a Stage 2 follow-up, not as newly tested cases."
     ],
     "byte_integrity": "Hash exact stored bytes. dummy_api_probe.py hashes the exact request and raw response byte sequences; verify_bundle.py hashes files with Path.read_bytes(). Do not reserialize or normalize JSON before hash verification."
-  },
-  "partial_run_report": {
-    "evidence_status": "REPORTED; raw artifacts and execution proof not independently inspected by GPT or Claude",
-    "attempts_started": 17,
-    "terminal_event": "Attempt 17 reportedly received HTTP 429; collection stopped",
-    "valid_completions_reported": 15,
-    "normalized_ast_diversity_reported": "One distinct normalized AST across 15 valid completions (15/15 identical)",
-    "attempt_16_reported": "Invalid candidate content; extraction cause not yet inspected",
-    "formal_screen_status": "NOT_EVALUATED_COLLECTION_STOPPED",
-    "restart_or_replacement": "None; no restart or replacement is permitted for this terminal partial run; preserve it unchanged",
-    "raw_artifacts": "Archive, raw responses, attempt records, run manifest, AST summary and execution proof remain local and have not been independently inspected",
-    "api_key_leak_scan": {
-      "status": "REPORTED_NOT_VERIFIED",
-      "files_scanned_reported": 94,
-      "zip_entries_scanned_reported": 89,
-      "proof_inspected": false
-    }
   }
 }

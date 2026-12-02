@@ -1,0 +1,234 @@
+A1 package - publication and validation procedure
+=================================================
+
+Branch: review/a1-package
+Status: NOT FROZEN, NOT PHASE-AUTHORIZED. Published for independent review
+(integrity pass + code-level review) only. Publication does not authorize
+Phase 1 and does not change the RevF freeze.
+
+Revision 3 of this package (this commit)
+----------------------------------------
+Follow-up to Revision 2, per GPT's review of the rev-2 delta (A1 sign-off
+still pending). Two remaining issues repaired; no other change.
+
+  1. Structural zeros in h_joint_cons: the gate "a<8 or b<8" was too weak.
+     The success event of TrainRa & TestCons8 is
+       {1<=tra<=a-8, 1<=trb<=b-8, tra+trb>=8} at NTR plus
+       {tea>=8, teb>=8} at T=N-NTR,
+     non-empty iff a>=9, b>=9, a+b>=24, NTR>=8, T>=16. Union = 1 exactly
+     on impossible states, but the IE union evaluated to 1 only up to
+     round-off and the clamp left spurious positive residues (measured
+     pre-fix: 0 at N=113, 290 at N=150, 890 at N=450, 1186 at N=600;
+     largest 1.63e-12 at N=450). The function now returns EXACTLY 0.0
+     outside the structural support. h-table entry counts become
+     lib-count minus the (2N-10) structural zeros:
+       N=113 4851->4635 cons (unchanged vs rev 2),
+       N=150 9180->8890, N=450 94830->93940, N=600 171405->170215.
+  2. Tiny-cell relative validation in the joint2 replay: the comparison
+     now reports worst ABSOLUTE and worst RELATIVE discrepancies
+     separately and asserts both (abs floor 1e-12; rel floor 1e-5).
+     Measured on the regenerated outputs: worst abs 9.392e-14 (lib
+     S1-m2 a-50:50 N=150); worst rel 2.758e-07 (cons S1-m2 c-hist N=113);
+     smallest positive replayed cell is cons S2-m6 c-hist N=113,
+     ref 3.922e-21, got 3.922e-21, abs d 1.7e-28, rel d 4.336e-08.
+
+Regenerated-output impact (rev 2 -> rev 3, measured):
+
+  - Only joint_2bucket cons fields move again: 102 float fields changed
+    (51 cells x {cons, cond_cons}), EVERY one DECREASED (spurious residue
+    mass removed). Per split: 0 fields at N=113 (the 216 structural zeros
+    already evaluated <= 0 there), 48 at N=150, 30 at N=450, 24 at N=600.
+    Per scenario: a-hist 18, a-50:50 12, c-hist 36, c-50:50 36 fields.
+  - Largest absolute change anywhere: 4.669e-13
+    (S1-m2|c-hist|N=450 cond_cons, 4.8325202e-05 -> 4.8325201e-05, ~1e-8 rel).
+  - Largest relative change: 2.9419e-04 (S1-m2|c-hist|N=150 cons,
+    3.46862e-13 -> 3.46760e-13).
+  - Displayed headline results unchanged: a-hist and a-50:50 report rows
+    are byte-identical; S0|a-hist cons at N=450/600 (0.0125914 / 0.027083)
+    unchanged, as is S1-m2|a-hist|600 cons; the 11 changed report rows are
+    c-hist (5) and c-50:50 (6) rows with shifts only in cells of size
+    <= ~5e-15 (N=150 column) and 4th-digit moves in ~1e-13 cells.
+  - New regression lines in the log: structural-zero exact sweep over all
+    280,266 loop-domain states (a,b>=8, a+b<=N, four splits): 0 residues;
+    explicit NTR<8 and T<16 zero checks; joint replay now asserts abs and
+    rel floors separately.
+
+Revision 2 of this package (previous commit)
+--------------------------------------------
+An omitted-intersection defect in h_joint_cons was found by GPT's review of the
+Revision 1 package and confirmed by independent exact enumeration:
+
+  - Defect: the inclusion-exclusion over the 5 failure atoms
+    F1={tra=0}, F2={trb=0}, F3={tra+trb<=7}, Q1={tea<=7}={tra>=a-7},
+    Q2={teb<=7}={trb>=b-7} treated F3&Q1, F3&Q2 and the conditional
+    triples F1&F3&Q2, F2&F3&Q1, F3&Q1&Q2 as structural zeros for every
+    a,b>=8. They are empty only when a>=15 / b>=15 / a+b>=22 respectively.
+    The omitted PAIR probabilities dominate the omitted TRIPLES (each
+    triple is a subset of a pair), so the union was overstated and small
+    h values could clamp to exactly 0.0.
+  - Counterexample (exact, verifiable): a=9, b=15, o=126, NTR=112, where the
+    only fully-feasible success state is (tra,tb)=(1,7): the published return
+    was 0.0; the correct value is ~2.1451655e-07.
+  - h_joint_lib is NOT affected (its G1={tra=a} makes every intersection
+    containing F3 impossible for a>=8); unchanged in this revision.
+
+Fix and hardening (this revision):
+
+  - a1_support_comparison.py: h_joint_cons rebuilt with the exact
+    emptiness guards (adds s3q1, s3q2, t13q2, t23q1, t3q1q2); comments and
+    docstring corrected. Everything else in the module is byte-for-byte
+    the Revision 1 logic.
+  - run_a1.py: new section 5b regression - direct success-event
+    enumeration (no inclusion-exclusion) as an independent reference:
+      * pinned counterexample checks for h_cons and h_lib;
+      * exhaustive sweep over a<=14 / b<=14 states (the region where the
+        cons guards branch) plus 64 stride-sampled large states per
+        split, all four splits, both variants;
+      * full recomputation of every joint2 value at N=113 and N=150
+        (all 7 rules x 4 two-bucket scenarios x both variants = 112
+        values) from exact per-state h and exact multinomial weights.
+  - run_a1.py: out/a1_report.md and out/a1_tables.json are now written
+    with explicit encoding="utf-8" (the report's em dash was previously
+    written through the Win32 locale as cp1252 0x97 - an encoding defect,
+    not a content defect). out/run.log is now written by run_a1.py itself
+    as a console tee (UTF-8, LF).
+
+Regenerated-output impact (measured, all four splits):
+
+  - Only joint_2bucket cons fields move: 182 of the 448 joint_2bucket float
+    fields changed (91 joint cells x {cons, cond_cons}); every one ROSE, as
+    required by
+    h_new - h_old = P(F3&Q1)+P(F3&Q2)-P(F1&F3&Q2)-P(F2&F3&Q1)-P(F3&Q1&Q2) >= 0.
+    Per split: 56 changed fields at N=113, 56 at N=150, 42 at N=450,
+    28 at N=600.
+  - Largest relative shifts: +13.5% at N=113 and +13.4% at N=150 (cells of
+    size ~1e-16 to ~1e-13 in the c-hist scenario, where omitted mass is large
+    relative to the cell); +0.18% max at N=450 (S1-m2|c-hist cond_cons);
+    +4.9e-05 max at N=600. Headline S0 | a-hist cons cells at N=450/600
+    (0.0125914 / 0.027083) are unchanged at displayed precision, as are
+    all F_global, marginal_bucket, marginal_split, redundancy_Bmin,
+    split, diagnostics and meta values.
+  - h-table entry counts (run.log): h_lib unchanged (4851 / 9180 / 94830 /
+    171405 for N=113/150/450/600); h_cons gains previously-clamped states:
+    N=113 4635 (unchanged), N=150 9122 -> 9180, N=450 94768 -> 94830,
+    N=600 171341 -> 171401.
+
+Published files (__pycache__ excluded)
+--------------------------------------
+path | bytes | sha256 | line endings / encoding
+v03p/a1/a1_support_comparison.py | 30580 | CF3840F108F82E6739CC01DEEDA1623070E2CEC84EB5059F293C4193D3C96C74 | CRLF (843); UTF-8 source (em dash in line-1 docstring); otherwise ASCII
+v03p/a1/run_a1.py | 28234 | 2675966D25810E5D2FEBFDA40086488FC04042CB2F65A4B8C732AE4D5E9BCB43 | CRLF (666); UTF-8 source (em dash in the report title string); otherwise ASCII
+v03p/a1/out/a1_report.md | 12804 | 1678FA7198EC1DD77BE0A9FB9109954C04456CB9B53E7ADD0F517364088D3C4E | CRLF (272); UTF-8 (em dash E2 80 94); otherwise ASCII
+v03p/a1/out/a1_tables.json | 98345 | 86BDCF97D7E68447EEFEEBE8CE18107A04BBCB55323A5FD6B51816A72B204D06 | CRLF (4175); pure ASCII
+v03p/a1/out/run.log | 5405 | BC8AE9A99DE2172B2BF9E820F8614E106799AD5DD9E6C1718CA0C52BD0EC45D3 | LF (126 lines); UTF-8, no BOM
+
+Attribution
+-----------
+The Revision 1 and Revision 2 commits of this package were authored under
+the working name "MUSE" by the local execution agent; per the owner's role
+assignment the local implementation role is recorded as "GLM" from
+Revision 3 onward (same local agent; no history rewrite - Revision 2,
+commit 9ed4f0c, keeps its published attribution).
+
+Interpreter
+-----------
+RevF (review/revf-package) pins CPython 3.14.0, standard library only. This is
+satisfied by the repository .venv (pyvenv.cfg: version_info = 3.14.0). The
+regenerated outputs above were produced under the pinned interpreter. A
+re-run under another CPython 3.14.x may differ in the last ulps of floats;
+sub-1e-11 differences are within the tests' own tolerances. Verifiers should
+still run the pinned interpreter and confirm the report/JSON hashes below.
+Byte stability is expected for out/a1_report.md and out/a1_tables.json on
+the pinned Windows setup; cross-platform checks are numerical, not byte
+comparisons.
+
+run.log provenance
+------------------
+Since this revision, run.log is written by run_a1.py itself: the script
+tees stdout to out/run.log (UTF-8, no BOM, LF line endings). Because the
+log contains wall-clock timing tokens ("(0.1s)" etc.), it is NOT
+byte-stable across runs; a verifier must compare log CONTENT with timing
+tokens ignored or normalized. Report and JSON are static text and are
+byte-stable on the pinned interpreter.
+
+Historical note (Revision 1, superseded): the first log was captured via a
+PowerShell ">" redirect (UTF-16LE, BOM FF FE, 9002 bytes,
+20A96A216E64D9E6B7D9B4A364ACA8741D520F10EF9FE54E3BD32730A0979CA8) and
+published after re-encoding to UTF-8 no-BOM CRLF (4500 bytes,
+A9C4FBF91F25E002B2F05AAC566D6FCE48AA909955BB2ED80174EC671553949C).
+That capture corresponds to the pre-fix Revision 1 outputs.
+
+Exact commands
+--------------
+  cd v03p/a1
+  <repo>/.venv/Scripts/python.exe run_a1.py        # pinned CPython 3.14.0
+    -> exits 0 on success; writes out/a1_tables.json, out/a1_report.md and
+       out/run.log; prints PASS/FAIL for every self-test, the regression
+       sweeps and the joint replay; final line "FAILURES: none".
+    -> do NOT commit __pycache__.
+
+Log capture: out/run.log is produced by the run itself (tee). No external
+redirect is used in this revision.
+
+Expected results / self-tests
+-----------------------------
+  - C|k enumeration sizes: Z5=252, Z10=2247, Z20=2247, Z24=456.
+  - Brute-force cross-check of f_s0/f_s1/f_s2 for k in {5,10,20}, n in 0..10:
+    worst absolute difference 3.664e-15 (< 1e-9).
+  - RevF regression: F_bl cells (a/b/c-hist at many N) and O4 cells match RevF
+    reference values within their stated significant-figure tolerance;
+    E[bl-support] within 5e-2 relative.
+  - Split sizes: 113->T=28 (NTR=85), 150->T=38 (NTR=112), 450->T=113 (NTR=337),
+    600->T=150 (NTR=450).
+  - Pinned counterexamples (both PASS):
+      h_cons( 9,15,126,112 | NTR=112) got ~2.1451668e-07, ref ~2.1451655e-07
+      h_lib ( 9,15,126,112 | NTR=112) got ~0.92453192,      ref ~0.92453192
+  - Structural zeros (all PASS):
+      h_cons returns EXACTLY 0.0 outside the support
+      {a>=9, b>=9, a+b>=24, NTR>=8, T>=16}; exhaustive sweep over all
+      280,266 loop-domain states (a,b>=8, a+b<=N, four splits): 0 residues;
+      explicit NTR<8 and T<16 checks: exact 0.0.
+  - h-table entry counts printed at build:
+      h_lib : 4851 / 9180 / 94830 / 171405   (N=113/150/450/600)
+      h_cons: 4635 / 8890 / 93940 / 170215
+  - Exact-reference sweeps (both PASS; worst abs diff is pure
+    inclusion-exclusion accumulation noise):
+      h_lib : worst 2.686e-12   h_cons: worst 2.370e-12   (tolerance 1e-11)
+  - joint2 exact-ref replay at N=113 and N=150, 112 values (7 rules x
+    4 scenarios x 2 variants), asserted on separate abs and rel floors:
+      worst ABS 9.392e-14 (floor 1e-12)
+      worst REL 2.758e-07 (floor 1e-5); smallest positive replayed cell
+      cons S2-m6 c-hist N=113: ref 3.922e-21, abs d 1.7e-28, rel d 4.3e-08.
+  - Final line: "FAILURES: none"; process exit code 0.
+  - Determinism: out/a1_report.md and out/a1_tables.json are byte-identical on
+    re-run (same machine, same interpreter). run.log differs only in timing
+    tokens.
+
+Validation procedure for the verifier
+-------------------------------------
+  1. Confirm file scope: exactly the five files above; no __pycache__;
+     v03p/a1/.gitattributes (* -text) present so blobs are byte-exact.
+  2. Recompute SHA-256 and byte counts of the five files; compare to the table.
+  3. Run under the pinned interpreter (<repo>/.venv/Scripts/python.exe,
+     CPython 3.14.0) from v03p/a1/; expect exit 0 and "FAILURES: none";
+     compare out/a1_report.md and out/a1_tables.json bytes to the published
+     hashes; compare run.log content ignoring the timing tokens.
+  4. Independently (optional but recommended, as GPT did in review): enumerate
+     the direct success event for (a=9, b=15, o=126, NTR=112) and confirm
+     h_joint_cons returns ~2.1451655e-07 (any value within 1e-11 of it), not 0.
+
+Carried caveats (from out/a1_report.md; not new claims)
+------------------------------------------------------
+  - N_b = fixed count of unique valid bodies; 113/450 are rho=0.25 plug-in
+    proxies for expected unique counts; validity and duplicate losses are
+    unmodeled. Fixed-unique-count is a genuine approximation; NO directional
+    (optimistic) claim is established without the count distribution and the
+    shape of p(n).
+  - S2 middle-region mass is 0.357 at k=5 and 0.0 at k=10 and k=20, i.e. the
+    middle can be empty; at k=20 the candidate strata are C=0.2 vs C=0.25.
+    Thresholds are stated on attainable z; strata are reported in C. The
+    z -> C mapping is defined in the module docstring.
+  - Any "best" value requires a stated optimization domain (all enumerated
+    rules vs the designated non-vacuous subset). At c-hist @ N=150: maximum over
+    all rules is S1-m2 = 7.52e-4; S1-m4 = 3.76e-4. The RevF O4 cell at 3.8e-6 is
+    a different reference and is not a substitute for either.
