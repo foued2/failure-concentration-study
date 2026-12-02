@@ -1,0 +1,69 @@
+{
+  "api_error": {
+    "code": 429,
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://aistudio.google.com/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "description": "Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-3.5-flash-lite"
+            },
+            "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaValue": "15"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "59s"
+      }
+    ],
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 59.11138564s.",
+    "status": "RESOURCE_EXHAUSTED"
+  },
+  "attempt_id": "LC518-017",
+  "candidate_count": 0,
+  "candidate_text_nonempty": false,
+  "completed_at_utc": "2026-12-02T11:17:00.809362Z",
+  "finishReason": null,
+  "http_status": 429,
+  "modelVersion": null,
+  "prompt_block_reason": null,
+  "raw_response_bytes": 1641,
+  "raw_response_file": "LC518-017.response.bin",
+  "raw_response_sha256": "559aed9d1cbb0b734fd1e373f98c4c7264f10b2b1bb9f6c007ca35c05ecd35e3",
+  "replacement_count": 0,
+  "request_file": "request.json",
+  "request_sha256": "c97b2899a65e5076b60aac39f95b575fed32777dadfd5133056f52be00b45214",
+  "responseId": null,
+  "response_copy": "response.body.bin",
+  "response_copy_sha256": "559aed9d1cbb0b734fd1e373f98c4c7264f10b2b1bb9f6c007ca35c05ecd35e3",
+  "response_status": "HTTP_ERROR",
+  "retry_count": 0,
+  "started_at_utc": "2026-12-02T11:16:59.984005Z",
+  "thoughts_token_count_present": false,
+  "token_counts": {
+    "candidatesTokenCount": null,
+    "promptTokenCount": null,
+    "thoughtsTokenCount": null,
+    "totalTokenCount": null
+  },
+  "transport_error": null,
+  "usage_metadata": {},
+  "usage_metadata_present": false,
+  "version_disposition": "NO_VERSION_IN_HTTP_ERROR",
+  "visible_text_part_count": 0
+}

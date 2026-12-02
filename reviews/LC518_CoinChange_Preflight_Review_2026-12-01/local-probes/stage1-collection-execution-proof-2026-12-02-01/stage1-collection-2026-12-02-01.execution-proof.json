@@ -1,0 +1,49 @@
+{
+  "branch": "review/coinchange-preflight-2026-12-01",
+  "head": "9179f7cba961b00b07ed105261f0d8828590150a",
+  "python_version": "Python 3.14.5",
+  "command": "py -3.14 .\\reviews\\LC518_CoinChange_Preflight_Review_2026-12-01\\stage1_collect.py --execute --output-dir .\\reviews\\LC518_CoinChange_Preflight_Review_2026-12-01\\local-probes\\stage1-collection-2026-12-02-01",
+  "start_utc": "2026-12-02T11:16:01.5887462Z",
+  "end_utc": "2026-12-02T11:17:00.9947875Z",
+  "exit_code": 2,
+  "actual_requests_started": 17,
+  "output_path": "reviews/LC518_CoinChange_Preflight_Review_2026-12-01/local-probes/stage1-collection-2026-12-02-01",
+  "api_key_env_present": true,
+  "pinned_model_version": "gemini-3.5-flash-lite",
+  "per_attempt_model_versions": [
+    {"attempt_id": "LC518-001", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-002", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-003", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-004", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-005", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-006", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-007", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-008", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-009", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-010", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-011", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-012", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-013", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-014", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-015", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-016", "modelVersion": "gemini-3.5-flash-lite"},
+    {"attempt_id": "LC518-017", "modelVersion": null}
+  ],
+  "stdout_sha256": "73fae66cf33111424c07529f8e1ed612278e864093664546fd57c88219126925",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "collector_status": "STOPPED",
+  "stop_reason": "LC518-017 returned HTTP 429; collection stopped",
+  "valid_completed_responses": 15,
+  "distinct_valid_normalized_asts": 1,
+  "minimum_diversity_gate": "NOT_EVALUATED_COLLECTION_STOPPED",
+  "sha256_manifest_verification": {
+    "entries": 90,
+    "verified": 90,
+    "status": "PASS"
+  },
+  "api_key_leak_scan": {
+    "result": "PASS",
+    "ordinary_files_scanned": 94,
+    "zip_entries_scanned": 89
+  }
+}

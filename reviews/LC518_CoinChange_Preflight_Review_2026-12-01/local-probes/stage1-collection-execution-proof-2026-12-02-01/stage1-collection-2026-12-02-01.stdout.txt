@@ -1,0 +1,11 @@
+{
+  "status": "STOPPED",
+  "actual_requests": 17,
+  "pinned_modelVersion": "gemini-3.5-flash-lite",
+  "parsed_sources": 15,
+  "distinct_valid_normalized_asts": 1,
+  "valid_completed_responses": 15,
+  "minimum_diversity_gate": "NOT_EVALUATED_COLLECTION_STOPPED",
+  "candidate_execution": false,
+  "output_dir": "reviews\\LC518_CoinChange_Preflight_Review_2026-12-01\\local-probes\\stage1-collection-2026-12-02-01"
+}

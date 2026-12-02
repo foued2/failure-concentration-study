@@ -1,0 +1,46 @@
+{
+  "api_error": null,
+  "attempt_id": "LC518-011",
+  "candidate_count": 1,
+  "candidate_text_nonempty": true,
+  "completed_at_utc": "2026-12-02T11:16:37.202396Z",
+  "finishReason": "STOP",
+  "http_status": 200,
+  "modelVersion": "gemini-3.5-flash-lite",
+  "prompt_block_reason": null,
+  "raw_response_bytes": 1033,
+  "raw_response_file": "LC518-011.response.bin",
+  "raw_response_sha256": "9edf4ece7e371651305165d0831890f6f433a911fdf23322f2a45d8cfc4f3f2d",
+  "replacement_count": 0,
+  "request_file": "request.json",
+  "request_sha256": "c97b2899a65e5076b60aac39f95b575fed32777dadfd5133056f52be00b45214",
+  "responseId": "FP4Pa724LuWwvdIPjLvFYA",
+  "response_copy": "response.body.bin",
+  "response_copy_sha256": "9edf4ece7e371651305165d0831890f6f433a911fdf23322f2a45d8cfc4f3f2d",
+  "response_status": "SUCCESS_STOP",
+  "retry_count": 0,
+  "started_at_utc": "2026-12-02T11:16:36.320771Z",
+  "thoughts_token_count_present": false,
+  "token_counts": {
+    "candidatesTokenCount": 80,
+    "promptTokenCount": 194,
+    "thoughtsTokenCount": null,
+    "totalTokenCount": 274
+  },
+  "transport_error": null,
+  "usage_metadata": {
+    "candidatesTokenCount": 80,
+    "promptTokenCount": 194,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 194
+      }
+    ],
+    "serviceTier": "standard",
+    "totalTokenCount": 274
+  },
+  "usage_metadata_present": true,
+  "version_disposition": "MATCHES_LC518_CALL_001",
+  "visible_text_part_count": 1
+}
