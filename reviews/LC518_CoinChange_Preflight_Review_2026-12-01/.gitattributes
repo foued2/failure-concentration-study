@@ -5,4 +5,5 @@
 *.json text eol=lf
 *.bin -text
 *.zip -text
+local-probes/** -text
 # Keep checksum-verified text and binary artifacts stable across checkouts.

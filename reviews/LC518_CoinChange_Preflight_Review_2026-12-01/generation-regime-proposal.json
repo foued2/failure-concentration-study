@@ -9,7 +9,7 @@
     "attempt_16_reported": "Invalid candidate content; extraction cause not yet inspected",
     "formal_screen_status": "NOT_EVALUATED_COLLECTION_STOPPED",
     "restart_or_replacement": "None; no restart or replacement is permitted for this terminal partial run; preserve it unchanged",
-    "raw_artifacts": "Archive, raw responses, attempt records, run manifest, AST summary and execution proof remain local and have not been independently inspected",
+    "raw_artifacts": "The raw response archive, attempt records, run manifest, AST summary, execution proof, and checksum manifest are preserved under local-probes/stage1-collection-2026-12-02-01/ and local-probes/stage1-collection-execution-proof-2026-12-02-01/. Published after the run; raw responses and scan details remain independently unreviewed.",
     "api_key_leak_scan": {
       "status": "REPORTED_NOT_VERIFIED",
       "files_scanned_reported": 94,
