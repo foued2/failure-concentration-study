@@ -1,0 +1,13 @@
+{
+  "scope": "synthetic response fixtures only",
+  "network_requests": 0,
+  "candidate_generation": false,
+  "fixtures_passed": 4,
+  "fixtures": [
+    "modelVersion recorded for each successful response and original response bytes retained",
+    "modelVersion change is recorded and stops collection before another attempt",
+    "missing modelVersion on successful HTTP response fails closed",
+    "HTTP error retained as an attempt with raw bytes; no modelVersion is invented and no retry is performed"
+  ],
+  "production_model_version": null
+}

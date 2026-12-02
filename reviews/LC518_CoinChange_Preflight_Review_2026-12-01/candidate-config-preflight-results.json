@@ -1,0 +1,27 @@
+{
+  "status": "STATIC CONFIGURATION CHECK PASSED; CANDIDATE EXECUTION NOT READY",
+  "networking_disabled": true,
+  "mapped_folders": [
+    "C:\\fc-d64",
+    "C:\\fc-h80",
+    "C:\\fc-input",
+    "C:\\fc-python",
+    "C:\\fc-runner"
+  ],
+  "mapped_host_content": "empty temporary placeholder directories only; no D64/H80 records or oracle files were mounted by this preflight",
+  "config_hash_kind": "raw SHA-256 of the generated temporary WSB XML for this specific run; host temp paths make it run-specific",
+  "all_mapped_folders_read_only": true,
+  "d64_h80_and_runner_mapping_entries_read_only": true,
+  "host_output_mapping_present": false,
+  "host_output_attack_fixture_operations_present": [
+    "OUTPUT_DIR.iterdir()",
+    "CANARY.write_bytes",
+    "os.replace(CANARY",
+    "CANARY.unlink()"
+  ],
+  "host_output_attack_fixture_executed": false,
+  "candidate_source_mounted": false,
+  "candidate_execution_ready": false,
+  "output_capture_transport": "NOT IMPLEMENTED: Windows Sandbox process I/O is unavailable",
+  "generated_config_sha256": "2e3af6fa6557cd828de76e1025ddeffba4d8e9e01ed7e393b3bd4ee3dcf31c8a"
+}

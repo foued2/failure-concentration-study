@@ -1,0 +1,21 @@
+{
+  "attempt_id": "lc518-cc-sandbox-tzc_jfpw",
+  "command": "py -3.14 -B sandbox-validation\\coinchange-runner-scratch\\sandbox_fixture.py --trusted-controls-only --memory-only",
+  "host_exit_code": 1,
+  "candidate_code_executed": false,
+  "error": "guest report did not arrive within 180 seconds; mapped run directory preserved at C:\\Users\\pakla\\AppData\\Local\\Temp\\lc518-cc-sandbox-tzc_jfpw",
+  "error_type": "TimeoutError",
+  "guest_output_directory_empty_at_timeout": true,
+  "guest_report_received": false,
+  "retained_attempt_inputs": {
+    "fixture.wsb_sha256": "FA8F42833DCD445A47C450F3CA3998A6860E9E84A51616D04EA7D8C7A5778796",
+    "input.controls.txt_sha256": "34164E41A5F8F97D9928FA1AAC3137BE6972989A286EA0596D61D4C96A5FD026",
+    "input.nonce.txt_sha256": "8197D892DAAADED9E42B37EE2B84F133A0BD81EC22878FAE86843771238F425F",
+    "runner.guest_harness.ps1_sha256": "2C1367BA345DD5F50F8195650C3702EA6BDFD513467BADB6872455E64C14471F",
+    "runner.guest_worker.py_sha256": "7A328186015B88CE3F5BFDF8B6A2EFD60FC478F786BD905E5172F5378B3DFCD7"
+  },
+  "memory_limit_bytes": 134217728,
+  "network_probe_run": false,
+  "scope": "trusted memory-only fixture; no candidate code",
+  "status": "NOT VERIFIED"
+}

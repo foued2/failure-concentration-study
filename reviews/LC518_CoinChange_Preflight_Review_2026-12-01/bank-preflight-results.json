@@ -1,0 +1,94 @@
+{
+  "archive_bytes": 75523,
+  "archive_sha256": "6e6d60c1cb703ed80c1d4fc8191ad764a81b3c06517caeff9db15bf52db2bbe2",
+  "cross_bank_canonical_overlap": 0,
+  "diagnostic": {
+    "canonical_inputs": 60,
+    "duplicate_canonical_groups": 4,
+    "member_hashes": {
+      "bank/diagnostic_bank.json": "13f2e435552b2aa1e0ba88104300b0a1dbc4bb5f8c5061d78a01fe90fc52bc92",
+      "bank/diagnostic_oracle_outputs.json": "93eb393c0f56a7ed13a8ef4f1a29286c3aadcc6e5dc76fa59378bb0c1358214e"
+    },
+    "oracle_reference_matches": 60,
+    "oracle_rows": 60,
+    "records": 64,
+    "stratum_counts": {
+      "D1": 8,
+      "D2": 8,
+      "D3": 8,
+      "D4": 8,
+      "D5": 8,
+      "D6": 8,
+      "D7": 8,
+      "D8": 8
+    }
+  },
+  "fixture_tests": {
+    "failed": 0,
+    "names": [
+      "known-correct, deliberately-wrong, and bool-return fixture classification",
+      "D64 zero-failure convention and label",
+      "D64 all-failure vector and concentration",
+      "D64 eight-stratum f/u arithmetic; unresolved excluded from C_D; equal-k fixture contrast",
+      "H80 raw-presentation correct and deliberately-wrong scoring fixtures",
+      "H80 H6 duplicate presentations retained separately; unresolved remains explicit",
+      "D64 unresolved-only vector accepted without failure recoding"
+    ],
+    "passed": 7
+  },
+  "generation_model_version_fixture_tests": {
+    "candidate_generation": false,
+    "failed": 0,
+    "names": [
+      "modelVersion recorded per successful response with raw bytes preserved",
+      "modelVersion drift recorded and collection stops without another attempt",
+      "missing modelVersion on successful response fails closed",
+      "HTTP error retained as an attempt with no retry or invented modelVersion"
+    ],
+    "network_requests": 0,
+    "passed": 4
+  },
+  "heldout": {
+    "canonical_inputs": 78,
+    "duplicate_canonical_groups": 2,
+    "member_hashes": {
+      "bank/heldout_bank.json": "b273c053e874f212f060ff23791f9be445a48203cbbde0ca1b285192093d26d6",
+      "bank/heldout_oracle_outputs.json": "eaae81040424881cc9939e7415a8a5a0328fa870bd2a790d0b4409babd03e244"
+    },
+    "oracle_reference_matches": 78,
+    "oracle_rows": 78,
+    "raw_presentations": 80,
+    "raw_stratum_counts": {
+      "H1": 12,
+      "H2": 12,
+      "H3": 8,
+      "H4": 8,
+      "H5": 10,
+      "H6": 10,
+      "H7": 8,
+      "H8": 12
+    }
+  },
+  "scope": "fixture-only; no candidate generation, solver evaluation, or Y matrix",
+  "raw_execution_status_fixture_tests": {
+    "failed": 0,
+    "names": [
+      "correct exact integer and wrong-answer fixture mapping",
+      "invalid bool/non-int return, exception, crash, timeout, memory and output-limit mappings",
+      "harness, Sandbox, Job assignment, oracle and capture failures stay outside diagnostic statuses",
+      "unclassifiable candidate outcome remains UNRESOLVED with raw evidence preserved"
+    ],
+    "passed": 4,
+    "policy_status": "PROPOSED; NOT AN ADOPTED REV11/B1 AMENDMENT"
+  },
+  "source_identity_fixture_tests": {
+    "failed": 0,
+    "names": [
+      "AST-identical formatting/comment variants grouped; both attempts retained",
+      "semantically equivalent but structurally different source not merged",
+      "malformed/error attempts retain raw API bytes, hashes, and parse status"
+    ],
+    "passed": 3
+  },
+  "zip_crc": "PASS"
+}

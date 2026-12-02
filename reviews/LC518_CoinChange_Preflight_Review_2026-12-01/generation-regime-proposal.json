@@ -1,0 +1,95 @@
+{
+  "status": "DUMMY PREFLIGHT PASS; STAGE 1 RELEASED; COLLECTION NOT YET RUN",
+  "authorization_basis": "The owner's 2026-11-30 exploratory authorization is recorded in this review package as covering Stage 1 natural-solver generation only. The frozen Stage 1 protocol specifies 30 independent, stateless generation requests and no candidate execution. The one-shot dummy readiness probe was a preflight within this Stage 1 scope and consumed zero LC518 attempts. The recorded release conditions are now met: the probe returned HTTP 200, finishReason STOP, modelVersion gemini-3.5-flash-lite, and ready=true; Claude reviewed the four committed artifacts and returned PASS; GPT independently reviewed the artifacts and concurs. No second owner GO is required. This authorization does not cover bank generation, candidate execution, Sandbox execution, protected-data access, fitting, confirmatory analysis, or Stage 2 work. The original 2026-11-30 owner message is not reproduced verbatim in the materials inspected for this amendment; this sentence is an attributed summary, not a quotation.",
+  "model_id": "gemini-3.5-flash-lite",
+  "api_method": "generateContent",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+  "generation_config": {
+    "thinkingConfig": {
+      "thinkingLevel": "MINIMAL"
+    }
+  },
+  "sampling_controls": {
+    "temperature": "omitted",
+    "topP": "omitted",
+    "topK": "omitted",
+    "interpretation": "Provider defaults; no overrides."
+  },
+  "prompt_file": "candidate_prompt.txt",
+  "prompt_sha256": "073706df2af789efd804a3c00574add68843afff637374952b42493fcbc38ec1",
+  "requests": 30,
+  "conversation_state": "independent stateless requests",
+  "timeout_seconds": 120,
+  "retries": 0,
+  "replacements": 0,
+  "candidate_selection_before_execution": "none",
+  "candidate_execution": false,
+  "sandbox_execution": false,
+  "response_policy": {
+    "preserve_raw_http_body_bytes": true,
+    "preserve_http_status_and_api_error": true,
+    "record_finishReason": true,
+    "record_modelVersion": true,
+    "record_responseId": true,
+    "record_usageMetadata": true,
+    "token_fields": [
+      "promptTokenCount",
+      "candidatesTokenCount",
+      "thoughtsTokenCount",
+      "totalTokenCount"
+    ],
+    "preserve_missing_thoughtsTokenCount_as_missing": true,
+    "noncompletion_finish_reasons": [
+      "MAX_TOKENS",
+      "SAFETY",
+      "RECITATION"
+    ],
+    "retry_on_http_or_api_error": false,
+    "replacements": false,
+    "first_lc518_call_must_pin_modelVersion": true,
+    "hard_stop_on_missing_modelVersion": true,
+    "hard_stop_on_modelVersion_change": true,
+    "hard_stop_if_first_call_cannot_pin_version": true,
+    "stop_on_any_http_error": true,
+    "stop_on_any_transport_error": true,
+    "valid_completed_response_definition": "HTTP 2xx JSON object; pinned matching modelVersion; finishReason STOP; exactly one candidate; exactly one nonempty non-thought text part.",
+    "one_visible_text_part_policy": "Intentional conservative rule: exactly one nonempty non-thought text part is required. A STOP response with zero or multiple visible non-thought text parts is invalid and excluded from valid completed-response counts and AST screening."
+  },
+  "stage1_screen": {
+    "candidate_source": "exactly one complete top-level change function",
+    "ast_normalization": "ast.dump with source-location attributes omitted",
+    "merge_policy": "identical normalized AST only; no semantic equivalence inference",
+    "preserve_every_attempt": true,
+    "minimum_distinct_valid_asts": 2,
+    "meaning_of_threshold": "necessary minimum diversity screen only; not evidence of fault yield, correctness, or B1 support",
+    "minimum_valid_completed_responses": 2,
+    "valid_response_floor_meaning": "At least two complete, version-consistent model responses with one nonempty candidate text part are required before AST diversity is evaluated. This is a response-adequacy gate, not a scientific fault-yield criterion."
+  },
+  "official_model_docs": "https://ai.google.dev/gemini-api/docs/thinking",
+  "official_api_docs": "https://ai.google.dev/api/generate-content",
+  "request_pacing": {
+    "minimum_interval_seconds": 2,
+    "policy": "Sleep at least 2.0 seconds after each response before starting the next request. The start-to-start interval is the prior response duration plus at least 2.0 seconds; no retries, backoff or replacements."
+  },
+  "first_lc518_attempt_restart_policy": {
+    "eligibility": "Only when LC518-001 is the sole attempted request, its ledgered raw_response_bytes is exactly 0, candidate_text_nonempty is false, and the cause has been resolved. Any nonempty response body, including an HTTP error body such as a 429/400 body, disqualifies restart. An unrecorded or unknown first response is not restart-eligible.",
+    "action": "After the cause is resolved, a fresh run may start at LC518-001 in a new output directory.",
+    "classification": "This is a new run, not a retry or replacement within the preserved prior run.",
+    "preservation": "The terminated run and its manifest/raw response remain immutable and must be retained.",
+    "later_attempts": "No restart from scratch is permitted after any later attempt or after any response bytes or candidate text have been observed."
+  },
+  "generation_probe_status": "PASS. On 2026-12-02, exactly one dummy generateContent readiness request was sent using model_id gemini-3.5-flash-lite, generation_config thinkingConfig.thinkingLevel=MINIMAL, and the fixed dummy add(a,b) prompt. Result: HTTP 200; ready=true; finishReason=STOP; modelVersion=gemini-3.5-flash-lite; exactly one request; zero retries; zero LC518 attempts consumed. The committed request.json is 219 bytes with SHA-256 c4ba72a21394b3285896c873d27face6d06a5b1529b7576ca73ccad4aa39a3db. The committed response.body.bin is 856 bytes with SHA-256 69fa28fa1162e233449ed62ea085af3aef0a34ee8095a982342a5f95d4e5e691. Claude's independent review of all four committed probe artifacts returned PASS; GPT inspected the artifacts and concurs. Evidence limitations: run.json does not record the process exit code; a separate execution-proof.json and console-output file were not produced. Luna's reported exit code and local timestamps remain reported, not independently established by the four committed files. This dummy response is a readiness check, not an LC518 candidate or a 30-call collection result. The previously recorded release conditions are satisfied, and the frozen 30-call Stage 1 generation run is released under the existing 2026-11-30 owner authorization; no second owner GO is required. This does not authorize candidate execution, Sandbox, bank/protected-data access, fitting, confirmation, or Stage 2 work.",
+  "probe_review": {
+    "reviewed_commit": "cc0c82428cec1259430ed3deba0ea1481231d844",
+    "claude_verdict": "PASS",
+    "gpt_adjudication": "PASS; concurs with Claude",
+    "parser_notes": [
+      "generation_response_audit.py and source_identity.py exclude parts whose thought field is JSON true; a thought part plus one answer part therefore leaves the answer text for screening.",
+      "thoughtSignature is not treated as thought text.",
+      "Missing thoughtsTokenCount is tolerated and recorded as absent.",
+      "More than one visible non-thought text part remains invalid under the frozen conservative rule; len(parts) > 1 alone is not a rejection condition.",
+      "These mixed thought/answer and absent-thoughtsTokenCount edge cases lack dedicated regression fixtures; retain them as a Stage 2 follow-up, not as newly tested cases."
+    ],
+    "byte_integrity": "Hash exact stored bytes. dummy_api_probe.py hashes the exact request and raw response byte sequences; verify_bundle.py hashes files with Path.read_bytes(). Do not reserialize or normalize JSON before hash verification."
+  }
+}

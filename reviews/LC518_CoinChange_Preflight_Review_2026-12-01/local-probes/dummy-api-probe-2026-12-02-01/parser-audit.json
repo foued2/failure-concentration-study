@@ -1,0 +1,39 @@
+{
+  "api_error": null,
+  "candidate_text": "```python\ndef add(a, b):\n    return a + b\n```",
+  "completed_at_utc": "2026-12-02T05:44:07.288760Z",
+  "finishReason": "STOP",
+  "http_status": 200,
+  "json_valid": true,
+  "lc518_model_version_pin": false,
+  "modelVersion": "gemini-3.5-flash-lite",
+  "probe_kind": "dummy add(a,b); excluded from LC518 attempts",
+  "prompt_block_reason": null,
+  "raw_response_file": "response.body.bin",
+  "raw_response_sha256": "69fa28fa1162e233449ed62ea085af3aef0a34ee8095a982342a5f95d4e5e691",
+  "ready": true,
+  "request_sha256": "c4ba72a21394b3285896c873d27face6d06a5b1529b7576ca73ccad4aa39a3db",
+  "responseId": "J7APa6bZGMqonsEP9-6MkQs",
+  "retry_count": 0,
+  "started_at_utc": "2026-12-02T05:44:06.535999Z",
+  "thoughts_token_count_present": false,
+  "token_counts": {
+    "candidatesTokenCount": 18,
+    "promptTokenCount": 26,
+    "thoughtsTokenCount": null,
+    "totalTokenCount": 44
+  },
+  "transport_error": null,
+  "usage_metadata": {
+    "candidatesTokenCount": 18,
+    "promptTokenCount": 26,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 26
+      }
+    ],
+    "serviceTier": "standard",
+    "totalTokenCount": 44
+  }
+}

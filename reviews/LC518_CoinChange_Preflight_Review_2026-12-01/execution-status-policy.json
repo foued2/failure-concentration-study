@@ -1,0 +1,28 @@
+{
+  "status": "PROPOSED FIXTURE CONTRACT; NOT AN ADOPTED REV11/B1 AMENDMENT",
+  "purpose": "Keep raw runtime events distinct from diagnostic PASS/FAIL/UNRESOLVED labels.",
+  "rules": {
+    "correct_exact_int": "PASS",
+    "wrong_int": "FAIL",
+    "bool_or_other_return_type": "FAIL",
+    "candidate_exception_after_valid_launch": "FAIL",
+    "candidate_crash_after_invocation_confirmed": "FAIL",
+    "candidate_wall_timeout_after_job_assignment": "FAIL",
+    "candidate_job_memory_limit_event_after_job_assignment": "FAIL",
+    "candidate_output_cap_exceeded": "FAIL",
+    "harness_oracle_job_assignment_sandbox_or_capture_failure": "INFRASTRUCTURE_FAILURE; do not enter f/u or C_D",
+    "valid_harness_but_unrecognized_candidate_outcome": "UNRESOLVED; preserve raw evidence and do not recode",
+    "missing_or_invalid_oracle": "INFRASTRUCTURE_FAILURE; do not score",
+    "worker_crash_without_candidate_invocation_evidence": "INFRASTRUCTURE_FAILURE; do not score"
+  },
+  "raw_evidence_required": [
+    "raw model response bytes and SHA-256",
+    "candidate source bytes and SHA-256",
+    "raw stdout and stderr bytes or lossless bounded-capture record",
+    "worker exit code and termination cause",
+    "timeout and resource-limit event details",
+    "job assignment state and pinned limits",
+    "input ID, oracle identity, and oracle verification status"
+  ],
+  "collection_status": "No candidate requests or executions are authorized by this fixture policy. The timeout and memory-limit FAIL mappings require explicit acceptance in the applicable measurement/execution protocol before diagnostic scoring."
+}

@@ -1,0 +1,26 @@
+{
+  "status": "BLOCKED",
+  "finding": "Windows Sandbox does not provide a documented host supervisor process-I/O channel. A writable mapped folder persists guest changes to the host and is visible to guest applications, so it cannot be used with untrusted candidate code.",
+  "candidate_mode_configuration": {
+    "candidate_source_mounted": false,
+    "d64_h80_runner_runtime_mapping_entries_read_only": true,
+    "mapped_host_content": "empty temporary placeholder directories only; no actual bank or oracle data was mounted in the static preflight",
+    "writable_host_output_mapping": false,
+    "candidate_execution_permitted": false
+  },
+  "trusted_control_fixture": {
+    "candidate_code_executed": false,
+    "writable_report_mapping_used": true,
+    "scope": "trusted Job Object/network/resource-control test only; not a candidate runner"
+  },
+  "host_output_attack_fixture": {
+    "attempts_directory_discovery": true,
+    "attempts_overwrite": true,
+    "attempts_rename": true,
+    "attempts_delete": true,
+    "bounded_to_exact_disposable_canary": true,
+    "executed": false,
+    "reason_not_executed": "No candidate-safe capture channel exists; running the fixture against a writable host share would intentionally expose host-backed evidence to guest code."
+  },
+  "next_gate": "Demonstrate an independently reviewable supervisor-only result transport without any writable host mapping visible to candidate code. Until then, candidate collection and execution remain blocked."
+}

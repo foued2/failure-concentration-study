@@ -1,0 +1,16 @@
+{
+  "api_key_saved": false,
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+  "generationConfig": {
+    "thinkingConfig": {
+      "thinkingLevel": "MINIMAL"
+    }
+  },
+  "lc518_attempts_consumed": 0,
+  "model_id": "gemini-3.5-flash-lite",
+  "probe_kind": "one-shot dummy API readiness check",
+  "ready": true,
+  "request_count": 1,
+  "retry_count": 0,
+  "timeout_seconds": 120
+}

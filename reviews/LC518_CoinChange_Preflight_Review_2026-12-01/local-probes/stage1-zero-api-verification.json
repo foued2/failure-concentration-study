@@ -1,0 +1,102 @@
+{
+  "schema": "lc518-stage1-zero-api-verification-v1",
+  "target": {
+    "repository": "foued2/failure-concentration-study",
+    "review_branch": "review/coinchange-preflight-2026-12-01",
+    "review_branch_head_verified_remotely": "b07b03fdeccc8a17f6420b5d5427e5eec671193a",
+    "checkout_path": "C:\\Users\\pakla\\PycharmProjects\\failure-concentration-study-review-coinchange-preflight-2026-12-01",
+    "checkout_commit": "b07b03fdeccc8a17f6420b5d5427e5eec671193a",
+    "checkout_parent": "fecbe9c36066e5ab0236bc2b6550f00f1183ff45",
+    "checkout_state_after_tests": "clean; detached HEAD"
+  },
+  "environment": {
+    "platform": "Windows",
+    "python_launcher": "py -3",
+    "python_version_command": "py -3 --version",
+    "python_version_exit_code": 0,
+    "python_version_stdout": "Python 3.14.5\n",
+    "python_version_stderr": "",
+    "pycache_prefix": "C:\\Users\\pakla\\AppData\\Local\\Temp\\lc518-stage1-cache-b07"
+  },
+  "scope": {
+    "api_requests": 0,
+    "gemini_generation_requests": 0,
+    "candidate_code_executed": false,
+    "windows_sandbox_launched": false,
+    "candidate_collection_authorized_or_performed": false,
+    "timeout_fixture_network_requests": 0,
+    "timeout_fixture_mocked_urlopen_invocations": 6
+  },
+  "prompt": {
+    "path": "reviews/LC518_CoinChange_Preflight_Review_2026-12-01/candidate_prompt.txt",
+    "sha256": "073706df2af789efd804a3c00574add68843afff637374952b42493fcbc38ec1",
+    "get_file_hash_command": "Get-FileHash -LiteralPath 'C:\\Users\\pakla\\PycharmProjects\\failure-concentration-study-review-coinchange-preflight-2026-12-01\\reviews\\LC518_CoinChange_Preflight_Review_2026-12-01\\candidate_prompt.txt' -Algorithm SHA256",
+    "get_file_hash_exit_code": 0,
+    "get_file_hash_sha256_stdout": "SHA256 073706DF2AF789EFD804A3C00574ADD68843AFFF637374952B42493FCBC38EC1",
+    "git_eol_attribute_command": "git check-attr eol -- reviews/LC518_CoinChange_Preflight_Review_2026-12-01/candidate_prompt.txt",
+    "git_eol_attribute_exit_code": 0,
+    "git_eol_attribute_stdout": "reviews/LC518_CoinChange_Preflight_Review_2026-12-01/candidate_prompt.txt: eol: lf\n"
+  },
+  "tests": [
+    {
+      "name": "compile requested Python modules",
+      "command": "py -3 -m py_compile dummy_api_probe.py generation_response_audit.py stage1_collect.py source_identity.py stage1_timeout_fixtures.py",
+      "working_directory": "C:\\Users\\pakla\\PycharmProjects\\failure-concentration-study-review-coinchange-preflight-2026-12-01\\reviews\\LC518_CoinChange_Preflight_Review_2026-12-01",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "environment": {
+        "PYTHONPYCACHEPREFIX": "C:\\Users\\pakla\\AppData\\Local\\Temp\\lc518-stage1-cache-b07"
+      }
+    },
+    {
+      "name": "parse generation regime JSON",
+      "command": "py -3 -m json.tool generation-regime-proposal.json",
+      "working_directory": "C:\\Users\\pakla\\PycharmProjects\\failure-concentration-study-review-coinchange-2026-12-01\\reviews\\LC518_CoinChange_Preflight_Review_2026-12-01",
+      "exit_code": 0,
+      "stdout": "{\n    \"status\": \"FROZEN FOR GEMINI REVIEW; NO COLLECTION UNTIL GEMINI PASS\",\n    \"authorization_basis\": \"Owner instruction dated 2026-12-01 designates Gemini as Project Repo Master and review/sign-off authority for this repository workflow. The 2026-11-30 natural-solver exploratory authorization covers Stage 1 generation only. This record does not authorize bank generation, candidate execution, protected-data access, fitting, or confirmatory analysis.\",\n    \"model_id\": \"gemini-3.5-flash-lite\",\n    \"api_method\": \"generateContent\",\n    \"endpoint\": \"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent\",\n    \"generation_config\": {\n        \"thinkingConfig\": {\n            \"thinkingLevel\": \"MINIMAL\"\n        }\n    },\n    \"sampling_controls\": {\n        \"temperature\": \"omitted\",\n        \"topP\": \"omitted\",\n        \"topK\": \"omitted\",\n        \"interpretation\": \"Provider defaults; no overrides.\"\n    },\n    \"prompt_file\": \"candidate_prompt.txt\",\n    \"prompt_sha256\": \"073706df2af789efd804a3c00574add68843afff637374952b42493fcbc38ec1\",\n    \"requests\": 30,\n    \"conversation_state\": \"independent stateless requests\",\n    \"timeout_seconds\": 120,\n    \"retries\": 0,\n    \"replacements\": 0,\n    \"candidate_selection_before_execution\": \"none\",\n    \"candidate_execution\": false,\n    \"sandbox_execution\": false,\n    \"response_policy\": {\n        \"preserve_raw_http_body_bytes\": true,\n        \"preserve_http_status_and_api_error\": true,\n        \"record_finishReason\": true,\n        \"record_modelVersion\": true,\n        \"record_responseId\": true,\n        \"record_usageMetadata\": true,\n        \"token_fields\": [\n            \"promptTokenCount\",\n            \"candidatesTokenCount\",\n            \"thoughtsTokenCount\",\n            \"totalTokenCount\"\n        ],\n        \"preserve_missing_thoughtsTokenCount_as_missing\": true,\n        \"noncompletion_finish_reasons\": [\n            \"MAX_TOKENS\",\n            \"SAFETY\",\n            \"RECITATION\"\n        ],\n        \"retry_on_http_or_api_error\": false,\n        \"replacements\": false,\n        \"first_lc518_call_must_pin_modelVersion\": true,\n        \"hard_stop_on_missing_modelVersion\": true,\n        \"hard_stop_on_modelVersion_change\": true,\n        \"hard_stop_if_first_call_cannot_pin_version\": true\n    },\n    \"stage1_screen\": {\n        \"candidate_source\": \"exactly one complete top-level change function\",\n        \"ast_normalization\": \"ast.dump with source-location attributes omitted\",\n        \"merge_policy\": \"identical normalized AST only; no semantic equivalence inference\",\n        \"preserve_every_attempt\": true,\n        \"minimum_distinct_valid_asts\": 2,\n        \"meaning_of_threshold\": \"necessary minimum diversity screen only; not evidence of fault yield, correctness, or B1 support\"\n    },\n    \"official_model_docs\": \"https://ai.google.dev/gemini-api/docs/thinking\",\n    \"official_api_docs\": \"https://ai.google.dev/api/generate-content\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "generation response audit fixtures",
+      "command": "py -3 generation_response_audit.py",
+      "working_directory": "C:\\Users\\pakla\\PycharmProjects\\failure-concentration-study-review-coinchange-2026-12-01\\reviews\\LC518_CoinChange_Preflight_Review_2026-12-01",
+      "exit_code": 0,
+      "stdout": "{\n  \"fixture_tests\": [\n    \"LC518-001 pins modelVersion and captures finishReason plus thinking-token usage\",\n    \"MAX_TOKENS, SAFETY and RECITATION are preserved as non-completions without retry\",\n    \"modelVersion drift is preserved and stops further collection\",\n    \"first-call HTTP/API error is preserved and stops because no version can be pinned\"\n  ],\n  \"network_requests\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "source identity fixtures",
+      "command": "py -3 source_identity.py",
+      "working_directory": "C:\\Users\\pakla\\PycharmProjects\\failure-concentration-study-review-coinchange-2026-12-01\\reviews\\LC518_CoinChange_Preflight_Review_2026-12-01",
+      "exit_code": 0,
+      "stdout": "{\n  \"fixture_tests\": [\n    \"AST-identical formatting/comment variants are grouped; both source records remain\",\n    \"semantically equivalent but structurally different ASTs are not merged\",\n    \"non-STOP finish reasons and malformed/API-error responses cannot become valid ASTs\",\n    \"all raw attempts are preserved and SHA-256 recorded\"\n  ],\n  \"network_requests\": 0\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "timeout/protocol error fixtures",
+      "command": "py -3 stage1_timeout_fixtures.py",
+      "working_directory": "C:\\Users\\pakla\\PycharmProjects\\failure-concentration-study-review-coinchange-2026-12-01\\reviews\\LC518_CoinChange_Preflight_Review_2026-12-01",
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"PASS\",\n  \"network_requests\": 0,\n  \"mocked_urlopen_invocations\": 6,\n  \"cases\": [\n    {\n      \"function\": \"dummy_api_probe.request_once\",\n      \"case\": \"TimeoutError\",\n      \"result\": \"STRUCTURED\"\n    },\n    {\n      \"function\": \"dummy_api_probe.request_once\",\n      \"case\": \"socket.timeout\",\n      \"result\": \"STRUCTURED\"\n    },\n    {\n      \"function\": \"dummy_api_probe.request_once\",\n      \"case\": \"http.client.HTTPException\",\n      \"result\": \"STRUCTURED\"\n    },\n    {\n      \"function\": \"stage1_collect.request_once\",\n      \"case\": \"TimeoutError\",\n      \"result\": \"STRUCTURED\"\n    },\n    {\n      \"function\": \"stage1_collect.request_once\",\n      \"case\": \"socket.timeout\",\n      \"result\": \"STRUCTURED\"\n    },\n    {\n      \"function\": \"stage1_collect.request_once\",\n      \"case\": \"http.client.HTTPException\",\n      \"result\": \"STRUCTURED\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    }
+  ],
+  "git_eol_attribute": {
+    "command": "git check-attr eol -- reviews/LC518_CoinChange_Preflight_Review_2026-12-01/candidate_prompt.txt",
+    "exit_code": 0,
+    "stdout": "reviews/LC518_CoinChange_Preflight_Review_2026-12-01/candidate_prompt.txt: eol: lf\n",
+    "stderr": ""
+  },
+  "post_run_checkout_status": {
+    "command": "git status --short --branch",
+    "exit_code": 0,
+    "stdout": "## HEAD (no branch)\n",
+    "stderr": ""
+  },
+  "git_diff_exit_codes": {
+    "unstaged": 0,
+    "staged": 0
+  },
+  "disposition": "Zero-API verification passed. No API/Gemini request, Sandbox run, candidate execution, or collection occurred. Gemini review/sign-off is still required."
+}

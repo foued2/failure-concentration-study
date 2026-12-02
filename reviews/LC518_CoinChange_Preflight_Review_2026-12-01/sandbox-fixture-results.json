@@ -1,0 +1,113 @@
+{
+  "sandbox": {
+    "schema": 1,
+    "nonce": "0bbf2406fa134bfa8b4ef8024263e3ed",
+    "network_disabled": true,
+    "unmapped_host_write_blocked": true,
+    "wall_timeout": {
+      "mode": "timeout_tree",
+      "timed_out": true,
+      "exit_code": 124,
+      "stdout": "{\"child_pid\": 15816, \"started\": true}\r\n",
+      "stderr": "",
+      "output_overflow": false,
+      "elapsed_ms": 1601,
+      "job_memory_limit_bytes": 134217728,
+      "job_peak_memory_bytes": 15659008,
+      "job_terminated": true
+    },
+    "timeout_child_pid": 15816,
+    "timeout_child_gone": true,
+    "job_cpu_limit": {
+      "mode": "cpu_busy",
+      "timed_out": false,
+      "exit_code": -1073741756,
+      "stdout": "",
+      "stderr": "",
+      "output_overflow": false,
+      "elapsed_ms": 4534,
+      "job_memory_limit_bytes": 134217728,
+      "job_peak_memory_bytes": 10866688,
+      "job_terminated": false
+    },
+    "job_memory_limit": {
+      "mode": "memory_growth",
+      "timed_out": false,
+      "exit_code": 0,
+      "stdout": "{\"allocation_blocked\": true, \"allocated_mib\": 112}\r\n",
+      "stderr": "",
+      "output_overflow": false,
+      "elapsed_ms": 437,
+      "job_memory_limit_bytes": 134217728,
+      "job_peak_memory_bytes": 137093120,
+      "job_terminated": false
+    },
+    "memory_fixture": {
+      "allocation_blocked": true,
+      "allocated_mib": 112
+    },
+    "known_correct_fixture": {
+      "mode": "candidate",
+      "timed_out": false,
+      "exit_code": 0,
+      "stdout": "{\"kind\":\"completed\",\"type\":\"int\",\"value\":4}\r\n",
+      "stderr": "",
+      "output_overflow": false,
+      "elapsed_ms": 376,
+      "job_memory_limit_bytes": 134217728,
+      "job_peak_memory_bytes": 11554816,
+      "job_terminated": false
+    },
+    "deliberately_wrong_fixture": {
+      "mode": "candidate",
+      "timed_out": false,
+      "exit_code": 0,
+      "stdout": "{\"kind\":\"completed\",\"type\":\"int\",\"value\":-1}\r\n",
+      "stderr": "",
+      "output_overflow": false,
+      "elapsed_ms": 394,
+      "job_memory_limit_bytes": 134217728,
+      "job_peak_memory_bytes": 10948608,
+      "job_terminated": false
+    },
+    "output_mapping_writable": true,
+    "host_marker_absent": true,
+    "network_probe_pass": true,
+    "unmapped_host_write_pass": true,
+    "job_wall_timeout_pass": true,
+    "job_cpu_limit_pass": true,
+    "job_memory_limit_pass": false,
+    "fixtures": {
+      "known-correct": {
+        "worker_exit_code": 0,
+        "worker_timed_out": false,
+        "worker_output_overflow": false,
+        "type": "int",
+        "value": 4,
+        "expected": 4,
+        "status": "PASS"
+      },
+      "deliberately-wrong": {
+        "worker_exit_code": 0,
+        "worker_timed_out": false,
+        "worker_output_overflow": false,
+        "type": "int",
+        "value": -1,
+        "expected": 4,
+        "status": "FAIL"
+      }
+    },
+    "source_hashes": {
+      "known_correct.py": "68263312d5ab2e82b1a1c2100a2aeeb9b92645a5a4a00734cabb9f66bef63351",
+      "deliberately_wrong.py": "02f8de9f7bf06c594e0854d203d54f997a9ae7d78903ad7525c01fee80107116"
+    },
+    "config_sha256": "92ace2d8375d4065edddf2ea10e4f158763e576a6906413f0fd2ae412e9e6532",
+    "sandbox_shutdown_code": 0,
+    "fixture_expectations": {
+      "known_correct_is_pass": true,
+      "deliberately_wrong_is_fail": true
+    }
+  },
+  "scope": "two hand-written fixtures; no model-generated code",
+  "capture_provenance": "Exact JSON output copied from the terminal result of the completed Sandbox run. The guest report itself was temporary and was not retained separately."
+}
