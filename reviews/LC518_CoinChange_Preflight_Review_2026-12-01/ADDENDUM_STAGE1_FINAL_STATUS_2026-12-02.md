@@ -22,7 +22,7 @@ Stage 1 is **CLOSED as a terminal partial exploratory generation run**. It is no
 - Attempt 16 was rejected as invalid candidate content because it contained two nonempty visible non-thought text parts, whereas the collector requires exactly one. The recorded `candidate_text_nonempty: false` is consistent with that predicate: the collector did not extract one admissible singular candidate-text value. It does not mean that the response contained no visible text, and it is not an algorithm-correctness judgment.
 - Attempt 17 ended with HTTP 429 `RESOURCE_EXHAUSTED`; collection stopped.
 - There were zero retries and zero replacements. No restart or replacement is permitted for this run.
-- The formal state remains `NOT_EVALUATED_COLLECTION_STOPPED`. There was no candidate execution, Sandbox candidate run, correctness scoring, `Y) matrix, fitting, or scientific inference.
+- The formal state remains `NOT_EVALUATED_COLLECTION_STOPPED`. There was no candidate execution, Sandbox candidate run, correctness scoring, `Y` matrix, fitting, or scientific inference.
 
 **Raw-response identity is distinct from extracted-source identity.** The fifteen raw response files have fifteen distinct SHA-256 hashes; the raw responses were not byte-identical. **All 15 extracted candidate source texts were byte-identical.** The common extracted-source SHA-256 is `aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2`. Their normalized ASTs were also identical under the frozen location-free AST representation (SHA-256 `2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9`). This establishes source-text/AST identity for the fifteen valid extracted candidates; it does not establish semantic correctness or test the LC518 hypothesis.
 
