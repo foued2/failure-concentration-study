@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "def change(amount: int, coins: list[int]) -\u003e int:\n    dp = [0] * (amount + 1)\n    dp[0] = 1\n    for coin in coins:\n        for i in range(coin, amount + 1):\n            dp[i] += dp[i - coin]\n    return dp[amount]",
+            "thoughtSignature": "EqQBCqEBAVjVB3sOQoQ4Rimi4M34903BciGuQHsCdtFCNTbtKzdsV/H8rx85+04/4clIwFSkmc0OUo5nWTKpHnDgGfB8wHdeFitGfb8FDYtelKNy3NJywcb8YNcH5h9G/9kewNlCg2Saf/Wz88bJY3xPMF6dalFRIHJZYpid81Lf6Ey5CBeyNKFjU0F1kye85cV8floSKYgmGJxw/zYGj4LxcyzkObQ="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 194,
+    "candidatesTokenCount": 80,
+    "totalTokenCount": 274,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 194
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "_f0Pa-mSNYWjnsEPu6OT0As"
+}

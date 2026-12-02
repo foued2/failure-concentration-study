@@ -1,0 +1,195 @@
+{
+  "attempt_count": 17,
+  "attempts_excluded_from_ast_screen": 0,
+  "attempts_included_in_ast_screen": 17,
+  "collection_status": "STOPPED",
+  "distinct_valid_normalized_asts": 1,
+  "excluded_from_ast_screen_due_to_model_version_drift": [],
+  "identical_ast_groups": [
+    {
+      "attempt_count": 15,
+      "attempt_ids": [
+        "LC518-001",
+        "LC518-002",
+        "LC518-003",
+        "LC518-004",
+        "LC518-005",
+        "LC518-006",
+        "LC518-007",
+        "LC518-008",
+        "LC518-009",
+        "LC518-010",
+        "LC518-011",
+        "LC518-012",
+        "LC518-013",
+        "LC518-014",
+        "LC518-015"
+      ],
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9"
+    }
+  ],
+  "invalid_attempt_count": 2,
+  "minimum_diversity_gate": "NOT_EVALUATED_COLLECTION_STOPPED",
+  "minimum_valid_completed_responses": 2,
+  "normalization": "Python ast.dump without source-location attributes; no semantic rewrites",
+  "parsed_attempt_count": 15,
+  "records": [
+    {
+      "attempt_id": "LC518-001",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-001.response.bin",
+      "raw_response_sha256": "187e5c7e08e274043675142874651f9907c45812110ef94c31e840c51ba93635",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-002",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-002.response.bin",
+      "raw_response_sha256": "e727a2701508c167f8183666c1e2493da226ba490c29d3ac5a5b44b70df70168",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-003",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-003.response.bin",
+      "raw_response_sha256": "18654332928c88a7d2128d446a974e6d040d0037714d56dc15ac7858e271f9c8",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-004",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-004.response.bin",
+      "raw_response_sha256": "5f31e115909add539368fcf4949c04d3dd603680548d7e5385a51e7c6a9f79fd",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-005",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-005.response.bin",
+      "raw_response_sha256": "20bb4d443f44696f5622e2f76118eb73c6213dfeda15dffdd55e87193c04425b",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-006",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-006.response.bin",
+      "raw_response_sha256": "b6d21010ee956ecc2a1de0c6a3ab4c8c324be40bd7a5fd34daf2c087ce700045",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-007",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-007.response.bin",
+      "raw_response_sha256": "fcfef4fb0d370268f3d3e08a0b79b752dc12f35b75812841fc54db0b90546f96",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-008",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-008.response.bin",
+      "raw_response_sha256": "98a28f77b559b71d5b7fe50a0121da9827b265fcc0f8c8c4ed2a5632e7c3129c",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-009",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-009.response.bin",
+      "raw_response_sha256": "426d63f4c9f44ce14ac3d0a4da1bc7d2063d31b54ea43ca1e8eacae5656b3051",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-010",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-010.response.bin",
+      "raw_response_sha256": "96444245900a9344723ddc4a723f3c8e78f8ce36bbb33a5a336740eba6e80956",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-011",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-011.response.bin",
+      "raw_response_sha256": "9edf4ece7e371651305165d0831890f6f433a911fdf23322f2a45d8cfc4f3f2d",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-012",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-012.response.bin",
+      "raw_response_sha256": "14f4371ebc1bd0a57c2e5e30d6e61ee97482d2f9fa6b5e6f14d9174eec9fdbc8",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-013",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-013.response.bin",
+      "raw_response_sha256": "9e72a9077d5feaa07b56062e1deefe6bf4bdebc331f06f0ffb77f25f02628533",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-014",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-014.response.bin",
+      "raw_response_sha256": "19d231583f5a9dc0d28bda5aec3de1b11fc7db5f1d67b9412148b7adf483df9f",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-015",
+      "normalized_ast_sha256": "2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9",
+      "parse_error": null,
+      "raw_response_file": "LC518-015.response.bin",
+      "raw_response_sha256": "d609fc1998b72719d84cd58ca0cfdcffc403037b17b8c72f3001fb89086ecbb8",
+      "source_sha256": "aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2",
+      "source_status": "PARSED"
+    },
+    {
+      "attempt_id": "LC518-016",
+      "normalized_ast_sha256": null,
+      "parse_error": "candidate must contain exactly one non-thought text part",
+      "raw_response_file": "LC518-016.response.bin",
+      "raw_response_sha256": "0f472673090987274bc21140b44b93ad99ffaf5f643f5d44a8dd5f10edaf6d55",
+      "source_sha256": null,
+      "source_status": "INVALID"
+    },
+    {
+      "attempt_id": "LC518-017",
+      "normalized_ast_sha256": null,
+      "parse_error": "response does not contain exactly one candidate",
+      "raw_response_file": "LC518-017.response.bin",
+      "raw_response_sha256": "559aed9d1cbb0b734fd1e373f98c4c7264f10b2b1bb9f6c007ca35c05ecd35e3",
+      "source_sha256": null,
+      "source_status": "INVALID"
+    }
+  ],
+  "screen_limit": "AST diversity is a necessary minimum screen only; it does not establish fault yield, correctness, or B1 support",
+  "total_ledgered_attempts": 17,
+  "valid_completed_responses": 15,
+  "valid_response_definition": "HTTP 2xx JSON object; pinned matching modelVersion; finishReason STOP; exactly one candidate; exactly one nonempty non-thought text part"
+}
