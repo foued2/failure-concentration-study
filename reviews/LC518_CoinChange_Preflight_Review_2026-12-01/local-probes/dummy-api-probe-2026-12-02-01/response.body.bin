@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "```python\ndef add(a, b):\n    return a + b\n```",
+            "thoughtSignature": "EqQBCqEBAVjVB3t0y3fFPyfZdbGe9SpTHnBJn9IOWUNvSrvozSrpczA/v9mPx0lN/ixEZgCPrrC5+aNdus7OqghYjpsQmeTzofnOcH9oEKnrFDTyOP5nL4+HEtK1fbCe4ZvUY04xyjWtdwKBPJwI5zrXJsobmMRVQB9VdEv+f+i6oBMcwMQyH7zP5UOpjXWFLoMvfKrlVF15Bc8t3KqbBYlC5AUwBNg="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 26,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 44,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 26
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "J7APa6bZGMqonsEP9-6MkQs"
+}
