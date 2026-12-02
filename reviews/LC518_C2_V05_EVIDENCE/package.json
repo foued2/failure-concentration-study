@@ -1,0 +1,10 @@
+{
+  "name": "lc518-c2-v05-evidence",
+  "private": true,
+  "dependencies": {
+    "drand-client": "1.4.2"
+  },
+  "devDependencies": {
+    "@noble/curves": "1.9.7"
+  }
+}

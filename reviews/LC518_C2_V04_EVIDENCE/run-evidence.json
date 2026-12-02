@@ -1,0 +1,395 @@
+{
+  "status": "BOUNDED_HISTORICAL_AND_FIXTURE_CHECKS_ONLY; NO_DRAW",
+  "generatedUtc": "2026-11-27T11:47:47.033Z",
+  "runtime": {
+    "node": "v24.17.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "pinnedChain": {
+    "beaconId": "quicknet",
+    "chainHash": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+    "publicKey": "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a",
+    "scheme": "bls-unchained-g1-rfc9380",
+    "genesisTime": 1692803367,
+    "period": 3,
+    "round": 1
+  },
+  "selectionIntegrity": {
+    "pairUniverse": {
+      "pairCount": 28,
+      "byteLength": 224,
+      "sha256": "d5e54cd8a071fde1fd06a897b611fb9d39bfa28f5aeecb06e46537a2f93149bd"
+    },
+    "rejectionBoundary": {
+      "subsetCount": 378,
+      "maxAcceptedHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffef",
+      "firstRejectedHex": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0",
+      "tests": [
+        {
+          "name": "Maximum accepted seed",
+          "expected": "ACCEPTED_BELOW_BOUNDARY",
+          "actual": "ACCEPTED_BELOW_BOUNDARY"
+        },
+        {
+          "name": "Seed equal to first rejected value",
+          "expectedStage": "SEED_REJECTION",
+          "actualStage": "SEED_REJECTION",
+          "error": "Seed is at or above the preregistered rejection boundary",
+          "pass": true
+        },
+        {
+          "name": "Maximum 256-bit seed",
+          "expectedStage": "SEED_REJECTION",
+          "actualStage": "SEED_REJECTION",
+          "error": "Seed is at or above the preregistered rejection boundary",
+          "pass": true
+        }
+      ],
+      "noRankOrPairIdentitiesCalculated": true
+    }
+  },
+  "forbiddenActions": {
+    "requestedNewBeaconRound": false,
+    "queriedStoppedRound34323983": false,
+    "selectedPairs": false,
+    "constructedOrExecutedSolvers": false
+  },
+  "package": {
+    "name": "drand-client",
+    "version": "1.4.2",
+    "exports": {
+      ".": {
+        "require": {
+          "types": "./build/index.d.ts",
+          "default": "./build/cjs/index.cjs"
+        },
+        "import": {
+          "types": "./build/index.d.ts",
+          "default": "./build/esm/index.mjs"
+        }
+      }
+    },
+    "dependencyRanges": {
+      "@kevincharm/noble-bn254-drand": "^0.0.1",
+      "@noble/curves": "^1.6.0",
+      "buffer": "^6.0.3",
+      "isomorphic-fetch": "^3.0.0"
+    },
+    "installedExportNames": [
+      "FastestNodeClient",
+      "HttpCachingChain",
+      "HttpChain",
+      "HttpChainClient",
+      "MultiBeaconNode",
+      "defaultChainOptions",
+      "defaultClient",
+      "fetchBeacon",
+      "fetchBeaconByTime",
+      "isBn254OnG1",
+      "isChainedBeacon",
+      "isG1G2SwappedBeacon",
+      "isG1Rfc9380",
+      "isUnchainedBeacon",
+      "quicknetClient",
+      "roundAt",
+      "roundTime",
+      "testnetDefaultClient",
+      "testnetQuicknetClient",
+      "watch"
+    ],
+    "nativeV2ClientAvailable": false,
+    "httpClientSourceExcerpt": "\n    async get(roundNumber: number): Promise<RandomnessBeacon> {\n        const url = withCachingParams(`${this.someChain.baseUrl}/public/${roundNumber}`, this.options)\n        return await jsonOrError(url, this.httpOptions)\n    }\n\n    async latest(): Promise<RandomnessBeacon> {\n        const url = withCachingParams(`${this.someChain.baseUrl}/public/latest`, this.options)\n        return await jsonOrError(url, this.httpOptions)",
+    "dependencyVersionsFromLock": [
+      {
+        "name": "node_modules/@kevincharm/noble-bn254-drand",
+        "version": "0.0.1",
+        "resolved": "https://registry.npmjs.org/@kevincharm/noble-bn254-drand/-/noble-bn254-drand-0.0.1.tgz",
+        "integrity": "sha512-HU5Gmst+nxYx8OYKMWuaJZyXh+9/oqJL/L9F3B4My4/IOZZBqIkZIfHQMuPN6KoFHBni08YOw0sRQqEyHVpnGg=="
+      },
+      {
+        "name": "node_modules/@noble/curves",
+        "version": "1.9.7",
+        "resolved": "https://registry.npmjs.org/@noble/curves/-/curves-1.9.7.tgz",
+        "integrity": "sha512-gbKGcRUYIjA3/zCCNaWDciTMFI0dCkvou3TL8Zmy5Nc7sJ47a0jtOeZoTaMxkuqRo9cRhjOdZJXegxYE5FN/xw=="
+      },
+      {
+        "name": "node_modules/@noble/hashes",
+        "version": "1.8.0",
+        "resolved": "https://registry.npmjs.org/@noble/hashes/-/hashes-1.8.0.tgz",
+        "integrity": "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="
+      },
+      {
+        "name": "node_modules/base64-js",
+        "version": "1.5.1",
+        "resolved": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz",
+        "integrity": "sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA=="
+      },
+      {
+        "name": "node_modules/buffer",
+        "version": "6.0.3",
+        "resolved": "https://registry.npmjs.org/buffer/-/buffer-6.0.3.tgz",
+        "integrity": "sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA=="
+      },
+      {
+        "name": "node_modules/drand-client",
+        "version": "1.4.2",
+        "resolved": "https://registry.npmjs.org/drand-client/-/drand-client-1.4.2.tgz",
+        "integrity": "sha512-jeNJmrVplfgIA/GVndxxJ5mo8y63BS2pEdNhk1siU4pQ+z/BnxsqRnxjH9ag1ip887s12SEgo0MTZPbQNz27NA=="
+      },
+      {
+        "name": "node_modules/ieee754",
+        "version": "1.2.1",
+        "resolved": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
+        "integrity": "sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA=="
+      },
+      {
+        "name": "node_modules/isomorphic-fetch",
+        "version": "3.0.0",
+        "resolved": "https://registry.npmjs.org/isomorphic-fetch/-/isomorphic-fetch-3.0.0.tgz",
+        "integrity": "sha512-qvUtwJ3j6qwsF3jLxkZ72qCgjMysPzDfeV240JHiGZsANBYd+EEuu35v7dfrJ9Up0Ak07D7GGSkGhCHTqg/5wA=="
+      },
+      {
+        "name": "node_modules/node-fetch",
+        "version": "2.7.0",
+        "resolved": "https://registry.npmjs.org/node-fetch/-/node-fetch-2.7.0.tgz",
+        "integrity": "sha512-c4FRfUm/dbcWZ7U+1Wq0AwCyFL+3nt2bEw05wfxSz+DWpWsitgmSgYmy2dQdWyKC1694ELPqMs/YzUSNozLt8A=="
+      },
+      {
+        "name": "node_modules/tr46",
+        "version": "0.0.3",
+        "resolved": "https://registry.npmjs.org/tr46/-/tr46-0.0.3.tgz",
+        "integrity": "sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw=="
+      },
+      {
+        "name": "node_modules/webidl-conversions",
+        "version": "3.0.1",
+        "resolved": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-3.0.1.tgz",
+        "integrity": "sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ=="
+      },
+      {
+        "name": "node_modules/whatwg-fetch",
+        "version": "3.6.20",
+        "resolved": "https://registry.npmjs.org/whatwg-fetch/-/whatwg-fetch-3.6.20.tgz",
+        "integrity": "sha512-EqhiFU6daOA8kpjOWTL0olhVOF3i7OrFzSYiGsEMB8GcXS+RrzauAERX65xMeNWVqxA6HXH2m69Z9LaKKdisfg=="
+      },
+      {
+        "name": "node_modules/whatwg-url",
+        "version": "5.0.0",
+        "resolved": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-5.0.0.tgz",
+        "integrity": "sha512-saE57nupxk6v3HY35+jzBwYa0rKSy0XR8JSxZPwgLr7ys0IBzhGviA1/TUGJLmSVqs8pb9AnvICXEuOHLprYTw=="
+      }
+    ],
+    "lockfile": {
+      "path": "package-lock.json",
+      "bytes": 6378,
+      "sha256": "7a1375707949ea4803d6a7253671199d987ee3f4bd7e93c9ca8706ea20196cde"
+    },
+    "tarball": {
+      "path": "drand-client-1.4.2.tgz",
+      "bytes": 551599,
+      "sha1": "f9108eef6881e62c0c0f154f30f7bd0a818ea809",
+      "sha512Integrity": "sha512-jeNJmrVplfgIA/GVndxxJ5mo8y63BS2pEdNhk1siU4pQ+z/BnxsqRnxjH9ag1ip887s12SEgo0MTZPbQNz27NA=="
+    },
+    "registry": {
+      "url": "https://registry.npmjs.org/drand-client/1.4.2",
+      "httpStatus": 200,
+      "responseSha256": "c39a7bc2b282e6e513a50f5ce9a8e41d7cdfc4f5276d28a35acd69565c8aa5af",
+      "name": "drand-client",
+      "version": "1.4.2",
+      "tarball": "https://registry.npmjs.org/drand-client/-/drand-client-1.4.2.tgz",
+      "integrity": "sha512-jeNJmrVplfgIA/GVndxxJ5mo8y63BS2pEdNhk1siU4pQ+z/BnxsqRnxjH9ag1ip887s12SEgo0MTZPbQNz27NA==",
+      "shasum": "f9108eef6881e62c0c0f154f30f7bd0a818ea809",
+      "dependencies": {
+        "buffer": "^6.0.3",
+        "@noble/curves": "^1.6.0",
+        "isomorphic-fetch": "^3.0.0",
+        "@kevincharm/noble-bn254-drand": "^0.0.1"
+      },
+      "exactBody": "{\"bugs\":{\"url\":\"https://github.com/drand/drand-client/issues\"},\"dist\":{\"shasum\":\"f9108eef6881e62c0c0f154f30f7bd0a818ea809\",\"tarball\":\"https://registry.npmjs.org/drand-client/-/drand-client-1.4.2.tgz\",\"fileCount\":30,\"integrity\":\"sha512-jeNJmrVplfgIA/GVndxxJ5mo8y63BS2pEdNhk1siU4pQ+z/BnxsqRnxjH9ag1ip887s12SEgo0MTZPbQNz27NA==\",\"signatures\":[{\"sig\":\"MEUCIEBsLfFRwTB9amoZ89AWaKg7ZfQjaQs+c2NcDzpuIKVsAiEApfvjrOJERbu2juDpLHFSFfe9M+i7FN3XgDMsM+GtiYo=\",\"keyid\":\"SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U\"}],\"unpackedSize\":2160130},\"main\":\"./build/cjs/index.cjs\",\"name\":\"drand-client\",\"types\":\"./build/index.d.ts\",\"author\":{\"name\":\"Alan Shaw\"},\"module\":\"./build/esm/index.mjs\",\"source\":\"lib/index.ts\",\"engines\":{\"node\":\">= 10.4.0\"},\"exports\":{\".\":{\"import\":{\"types\":\"./build/index.d.ts\",\"default\":\"./build/esm/index.mjs\"},\"require\":{\"types\":\"./build/index.d.ts\",\"default\":\"./build/cjs/index.cjs\"}}},\"gitHead\":\"ef8c9260294f8699b5e8c27a6b764f8f0d768bea\",\"license\":\"(Apache-2.0 OR MIT)\",\"scripts\":{\"lint\":\"eslint ./{lib,test}/*.ts\",\"test\":\"jest --verbose ./test/**.test.ts\",\"build\":\"npm run build:precompile && npm run build:esm && npm run build:cjs && npm run build:types\",\"clean\":\"rm -rf ./build/* && rm -rf lib/version.ts\",\"lint:fix\":\"eslint ./{lib,test}/*.ts --fix\",\"build:cjs\":\"esbuild lib/index.ts --bundle --platform=node --format=cjs --outdir=build/cjs --sourcemap --target=es2020 --out-extension:.js=.cjs\",\"build:esm\":\"esbuild lib/index.ts --bundle --platform=browser --format=esm --outdir=build/esm --sourcemap --target=es2020 --out-extension:.js=.mjs\",\"build:types\":\"tsc --emitDeclarationOnly --outDir build\",\"publish:github\":\"npm publish --registry https://npm.pkg.github.com\",\"build:precompile\":\"node -p \\\"'export const LIB_VERSION = ' + JSON.stringify(require('./package.json').version) + ';'\\\" > lib/version.ts\"},\"_npmUser\":{\"name\":\"patrick.mcclurg\",\"email\":\"patrick@randa.mu\"},\"homepage\":\"https://github.com/drand/drand-client#readme\",\"keywords\":[\"drand\",\"random\",\"randomness\",\"client\",\"bls\",\"bls12381\",\"bls12-381\"],\"repository\":{\"url\":\"git+https://github.com/drand/drand-client.git\",\"type\":\"git\"},\"_npmVersion\":\"9.2.0\",\"description\":\"A client to the drand randomness beacon network.\",\"directories\":{},\"maintainers\":[{\"name\":\"alanshaw\",\"email\":\"alan138@gmail.com\"},{\"name\":\"nikkolasg\",\"email\":\"nikkolasg@gmail.com\"},{\"name\":\"patrick.mcclurg\",\"email\":\"patrick@randa.mu\"}],\"_nodeVersion\":\"19.4.0\",\"browserslist\":[\"> 1%\",\"last 2 versions\"],\"dependencies\":{\"buffer\":\"^6.0.3\",\"@noble/curves\":\"^1.6.0\",\"isomorphic-fetch\":\"^3.0.0\",\"@kevincharm/noble-bn254-drand\":\"^0.0.1\"},\"_hasShrinkwrap\":false,\"devDependencies\":{\"jest\":\"^29.6.1\",\"eslint\":\"^8.45.0\",\"esbuild\":\"^0.25.1\",\"ts-jest\":\"^29.1.1\",\"ts-node\":\"^10.9.1\",\"typescript\":\"^5.1.6\",\"@types/jest\":\"^29.5.3\",\"jest-fetch-mock\":\"^3.0.3\",\"abort-controller\":\"^3.0.0\",\"typescript-eslint\":\"^0.0.1-alpha.0\",\"@types/isomorphic-fetch\":\"^0.0.39\",\"@typescript-eslint/eslint-plugin\":\"^6.1.0\"},\"_npmOperationalInternal\":{\"tmp\":\"tmp/drand-client_1.4.2_1747659039447_0.17283715356155605\",\"host\":\"s3://npm-registry-packages-npm-production\"},\"_id\":\"drand-client@1.4.2\",\"version\":\"1.4.2\"}"
+    },
+    "verificationScriptSha256": "e5ad951d943592e0ce19fb6873ffc6548f85ccd15366f34bc31e072b8c302382"
+  },
+  "sourceSnapshot": {
+    "url": "https://docs.drand.love/developer/http-api",
+    "httpStatus": 200,
+    "bytes": 21579,
+    "sha256": "cc87c4d084f12d30bbdc2c132f1be864a72e48dfe985edbecb7f321c8b0eada6",
+    "file": "drand-http-api-docs.snapshot.html",
+    "error": null
+  },
+  "registrySnapshot": {
+    "url": "https://registry.npmjs.org/drand-client/1.4.2",
+    "httpStatus": 200,
+    "bytes": 3125,
+    "sha256": "c39a7bc2b282e6e513a50f5ce9a8e41d7cdfc4f5276d28a35acd69565c8aa5af",
+    "file": "npm-metadata.json"
+  },
+  "fixedHistoricalRequests": {
+    "v1ClientHttpResponses": [
+      {
+        "url": "https://drand.cloudflare.com/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/info",
+        "status": 200,
+        "body": "{\"public_key\":\"83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a\",\"period\":3,\"genesis_time\":1692803367,\"hash\":\"52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971\",\"groupHash\":\"f477d5c89f21a17c863a7f937c6a6d15859414d2be09cd448d4279af331c5d3e\",\"schemeID\":\"bls-unchained-g1-rfc9380\",\"metadata\":{\"beaconID\":\"quicknet\"}}\n"
+      },
+      {
+        "url": "https://drand.cloudflare.com/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/1",
+        "status": 200,
+        "body": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\",\"randomness\":\"1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a\"}"
+      }
+    ],
+    "v1Info": {
+      "url": "https://drand.cloudflare.com/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/info",
+      "status": 200,
+      "rawBody": "{\"public_key\":\"83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a\",\"period\":3,\"genesis_time\":1692803367,\"hash\":\"52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971\",\"groupHash\":\"f477d5c89f21a17c863a7f937c6a6d15859414d2be09cd448d4279af331c5d3e\",\"schemeID\":\"bls-unchained-g1-rfc9380\",\"metadata\":{\"beaconID\":\"quicknet\"}}\n"
+    },
+    "v1Round": {
+      "url": "https://drand.cloudflare.com/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/1",
+      "status": 200,
+      "rawBody": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\",\"randomness\":\"1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a\"}"
+    },
+    "v2Info": {
+      "url": "https://api.drand.sh/v2/beacons/quicknet/info",
+      "status": 200,
+      "rawBody": "{\"public_key\":\"83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a\",\"period\":3,\"genesis_time\":1692803367,\"genesis_seed\":\"f477d5c89f21a17c863a7f937c6a6d15859414d2be09cd448d4279af331c5d3e\",\"chain_hash\":\"52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971\",\"scheme\":\"bls-unchained-g1-rfc9380\",\"beacon_id\":\"quicknet\"}"
+    },
+    "v2Round": {
+      "url": "https://api.drand.sh/v2/beacons/quicknet/rounds/1",
+      "status": 200,
+      "rawBody": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\"}"
+    }
+  },
+  "clientVerification": {
+    "v1": {
+      "method": "native HttpCachingChain + HttpChainClient + fetchBeacon from drand-client@1.4.2",
+      "verified": true,
+      "round": 1,
+      "signature": "b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b",
+      "randomness": "1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a"
+    },
+    "v2": {
+      "method": "v2 HTTP response normalized by this test adapter, then drand-client@1.4.2 fetchBeacon verification",
+      "verified": true,
+      "nativeV2ClientAvailable": false,
+      "round": 1,
+      "signature": "b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b",
+      "randomness": "1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a"
+    },
+    "equality": {
+      "sameRound": true,
+      "sameSignatureBytes": true,
+      "v1RandomnessEqualsLocalHash": true,
+      "v2RandomnessFieldAbsentAndDerived": true,
+      "relayAgreement": true
+    }
+  },
+  "negativeTests": [
+    {
+      "name": "HTTP non-2xx",
+      "expectedStage": "HTTP_AND_JSON",
+      "actualStage": "HTTP_AND_JSON",
+      "error": "HTTP status 503",
+      "pass": true
+    },
+    {
+      "name": "Malformed JSON",
+      "expectedStage": "HTTP_AND_JSON",
+      "actualStage": "HTTP_AND_JSON",
+      "error": "JSON parse failed: Expected property name or '}' in JSON at position 1 (line 1 column 2)",
+      "pass": true
+    },
+    {
+      "name": "Wrong chain hash",
+      "expectedStage": "CHAIN_IDENTITY",
+      "actualStage": "CHAIN_IDENTITY",
+      "error": "Chain metadata did not match all pinned Quicknet values",
+      "pass": true
+    },
+    {
+      "name": "Wrong public key",
+      "expectedStage": "CHAIN_IDENTITY",
+      "actualStage": "CHAIN_IDENTITY",
+      "error": "Chain metadata did not match all pinned Quicknet values",
+      "pass": true
+    },
+    {
+      "name": "Wrong round",
+      "expectedStage": "ROUND_IDENTITY",
+      "actualStage": "ROUND_IDENTITY",
+      "error": "Expected round 1, got 2",
+      "pass": true
+    },
+    {
+      "name": "Malformed signature hex",
+      "expectedStage": "SIGNATURE_HEX",
+      "actualStage": "SIGNATURE_HEX",
+      "error": "Signature is not non-empty, even-length hexadecimal",
+      "pass": true
+    },
+    {
+      "name": "Decodable wrong signature length",
+      "expectedStage": "SIGNATURE_FORMAT",
+      "actualStage": "SIGNATURE_FORMAT",
+      "error": "Quicknet signature must be 48 bytes, got 2",
+      "pass": true
+    },
+    {
+      "name": "Tampered signature with recomputed randomness",
+      "expectedStage": "BLS_VERIFICATION",
+      "actualStage": "BLS_VERIFICATION",
+      "error": "Pinned client rejected the signature: The beacon retrieved was not valid!",
+      "pass": true
+    },
+    {
+      "name": "Valid signature with wrong v1 randomness",
+      "expectedStage": "RANDOMNESS_CONSISTENCY",
+      "actualStage": "RANDOMNESS_CONSISTENCY",
+      "error": "Supplied randomness is malformed or differs from SHA-256(signature bytes)",
+      "pass": true
+    }
+  ],
+  "relayDisagreementTests": {
+    "D1_fullWorkflow": {
+      "pass": true,
+      "actualStage": "BLS_VERIFICATION",
+      "error": "Pinned client rejected the signature: The beacon retrieved was not valid!",
+      "relayA": "verified fixed historical round 1 from Cloudflare",
+      "relayB": "fault-injected distinct valid-format G1 signature, same round, randomness recomputed; must fail BLS before comparator"
+    },
+    "D2_comparator": {
+      "pass": true,
+      "actualStage": "RELAY_AGREEMENT",
+      "error": "Verified relay results differ in round, signature bytes, or derived seed",
+      "inputs": [
+        {
+          "round": 1,
+          "signatureHex": "b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b",
+          "seedHex": "1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a",
+          "sourceFlavor": "v1",
+          "suppliedRandomness": "1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a",
+          "fixtureLabel": "FAULT_INJECTED_AS_VERIFIED_A"
+        },
+        {
+          "round": 1,
+          "signatureHex": "9265774e767de14572ba087bd6c05d102a584d9facd0f60871cc49ef96a1e1ab28dbd30406fadd38bb15f961d2ed1021",
+          "seedHex": "5242d34585a4935bf05e136eb60050c3c75f23a9c1b8cc5f4125adff54ade5e2",
+          "sourceFlavor": "v1",
+          "suppliedRandomness": "1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a",
+          "fixtureLabel": "FAULT_INJECTED_AS_VERIFIED_B_NOT_CRYPTOGRAPHICALLY_REVERIFIED"
+        }
+      ],
+      "note": "Injected objects are deliberately labeled as already-verified only to exercise the comparator; relay B was not cryptographically verified in this D2 unit fixture."
+    }
+  },
+  "stoppedAttempt34323983": {
+    "historicalRecord": "reviews/LC518_R2_C2_SELECTION_ATTEMPT_2026-11-27.md",
+    "exactSuccessfulUrl": "https://api.drand.sh/v2/beacons/quicknet/rounds/34323983",
+    "apiVersion": "v2, established by the path /v2/beacons/quicknet/rounds/{round}",
+    "successfulStatus": 200,
+    "retainedRawBody": "{\"round\":34323983,\"signature\":\"8aa9ab6fd871e73ed6c414cb03936e92b89d95af666c89a30e0ccf94dc00531659e4cd748a0cdc51df27784475479e84\"}",
+    "absentField": "randomness (expected omission for v2 wire response; derive SHA-256 from decoded signature bytes)",
+    "firstAttempt": "same fixed v2 URL initially returned service text Requested future beacon; exact HTTP status/body were not retained, and status was reported as unavailable by the PowerShell exception path",
+    "preregisteredStopCondition": "the locked pre-draw record required a 64-hex randomness response field and specified no local derivation; no rank or pair selection occurred",
+    "disposition": "do not reuse this round; prior protocol-format-defect interpretation withdrawn; the procedural stop remains valid under the then-locked instructions"
+  }
+}

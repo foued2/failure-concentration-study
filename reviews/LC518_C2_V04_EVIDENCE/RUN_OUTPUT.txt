@@ -1,0 +1,42 @@
+{
+  "status": "BOUNDED_HISTORICAL_AND_FIXTURE_CHECKS_ONLY; NO_DRAW",
+  "packageVersion": "1.4.2",
+  "tarball": {
+    "path": "drand-client-1.4.2.tgz",
+    "bytes": 551599,
+    "sha1": "f9108eef6881e62c0c0f154f30f7bd0a818ea809",
+    "sha512Integrity": "sha512-jeNJmrVplfgIA/GVndxxJ5mo8y63BS2pEdNhk1siU4pQ+z/BnxsqRnxjH9ag1ip887s12SEgo0MTZPbQNz27NA=="
+  },
+  "v1ClientVerifiedRound": 1,
+  "v2AdapterVerifiedRound": 1,
+  "nativeV2ClientAvailable": false,
+  "negativeTestStages": [
+    { "name": "HTTP non-2xx", "expectedStage": "HTTP_AND_JSON", "actualStage": "HTTP_AND_JSON", "pass": true },
+    { "name": "Malformed JSON", "expectedStage": "HTTP_AND_JSON", "actualStage": "HTTP_AND_JSON", "pass": true },
+    { "name": "Wrong chain hash", "expectedStage": "CHAIN_IDENTITY", "actualStage": "CHAIN_IDENTITY", "pass": true },
+    { "name": "Wrong public key", "expectedStage": "CHAIN_IDENTITY", "actualStage": "CHAIN_IDENTITY", "pass": true },
+    { "name": "Wrong round", "expectedStage": "ROUND_IDENTITY", "actualStage": "ROUND_IDENTITY", "pass": true },
+    { "name": "Malformed signature hex", "expectedStage": "SIGNATURE_HEX", "actualStage": "SIGNATURE_HEX", "pass": true },
+    { "name": "Decodable wrong signature length", "expectedStage": "SIGNATURE_FORMAT", "actualStage": "SIGNATURE_FORMAT", "pass": true },
+    { "name": "Tampered signature with recomputed randomness", "expectedStage": "BLS_VERIFICATION", "actualStage": "BLS_VERIFICATION", "pass": true },
+    { "name": "Valid signature with wrong v1 randomness", "expectedStage": "RANDOMNESS_CONSISTENCY", "actualStage": "RANDOMNESS_CONSISTENCY", "pass": true }
+  ],
+  "D1": {
+    "pass": true,
+    "actualStage": "BLS_VERIFICATION",
+    "error": "Pinned client rejected the signature: The beacon retrieved was not valid!"
+  },
+  "D2": {
+    "pass": true,
+    "actualStage": "RELAY_AGREEMENT",
+    "error": "Verified relay results differ in round, signature bytes, or derived seed"
+  },
+  "pairUniverseSha256": "d5e54cd8a071fde1fd06a897b611fb9d39bfa28f5aeecb06e46537a2f93149bd",
+  "seedBoundaryTests": [
+    { "name": "Maximum accepted seed", "expected": "ACCEPTED_BELOW_BOUNDARY", "actual": "ACCEPTED_BELOW_BOUNDARY" },
+    { "name": "Seed equal to first rejected value", "expectedStage": "SEED_REJECTION", "actualStage": "SEED_REJECTION", "error": "Seed is at or above the preregistered rejection boundary", "pass": true },
+    { "name": "Maximum 256-bit seed", "expectedStage": "SEED_REJECTION", "actualStage": "SEED_REJECTION", "error": "Seed is at or above the preregistered rejection boundary", "pass": true }
+  ],
+  "evidenceFile": "reviews/LC518_C2_V04_EVIDENCE/run-evidence.json",
+  "verificationScriptSha256": "e5ad951d943592e0ce19fb6873ffc6548f85ccd15366f34bc31e072b8c302382"
+}
