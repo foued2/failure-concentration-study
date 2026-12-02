@@ -6,4 +6,5 @@
 *.bin -text
 *.zip -text
 local-probes/** -text
+local-probes/** whitespace=cr-at-eol
 # Keep checksum-verified text and binary artifacts stable across checkouts.
