@@ -9,7 +9,9 @@
 This addendum governs the current interpretation of the Stage 1 run where the review-package README and JSON still describe the raw run as not independently inspected:
 
 - `README.md`: the opening Stage 1 status paragraph and the later “Evidence boundary” / “Partial Stage 1 evidence” statements that say the raw responses and their identity have not been independently inspected.
-- `generation-regime-proposal.json`: `status`, `partial_run_report.evidence_status`, `partial_run_report.normalized_ast_diversity_reported`, `partial_run_report.attempt_16_reported`, and the raw-artifact review-status wording.
+- `generation-regime-proposal.json`: `status`, `partial_run_report.evidence_status`, `partial_run_report.attempt_16_reported`, and the raw-artifact review-status wording.
+
+The JSON's `partial_run_report.normalized_ast_diversity_reported` value (one normalized AST across the fifteen valid completions) is consistent with this addendum. It concerns extracted-source AST identity, not byte identity of the complete raw responses.
 
 Those files retain their original bytes and hashes. This addendum is the later status record; it does not silently rewrite the historical package or its checksum chain.
 
