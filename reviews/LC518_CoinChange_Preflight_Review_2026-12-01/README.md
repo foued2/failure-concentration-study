@@ -31,7 +31,7 @@
 Run the bank and scoring preflight with:
 
 ```powershell
-py -3.14 sandbox-validation\coinchange-runner-scratch\coinchange_runner.py
+py -3.14 reviews\LC518_CoinChange_Preflight_Review_2026-12-01\coinchange_runner.py
 ```
 
 The verified archive is 75,523 bytes, SHA-256 `6e6d60c1cb703ed80c1d4fc8191ad764a81b3c06517caeff9db15bf52db2bbe2`. ZIP CRC and all four member hashes passed. The preflight confirmed 64 diagnostic records, eight in each `D1`–`D8` stratum, 60 diagnostic canonicals, 80 raw held-out presentations, 78 held-out canonicals, and zero cross-bank canonical overlap. The 60 + 78 stored oracle rows matched the runner's local DP reference.
@@ -41,13 +41,13 @@ Seven scoring fixture checks, three source-identity checks, four raw-status chec
 The non-launching candidate-configuration preflight checks that networking is disabled, the placeholder D64/H80/runner/runtime mappings are read-only, and no host output directory is mapped. It does not mount actual bank data:
 
 ```powershell
-py -3.14 sandbox-validation\coinchange-runner-scratch\sandbox_fixture.py
+py -3.14 reviews\LC518_CoinChange_Preflight_Review_2026-12-01\sandbox_fixture.py
 ```
 
 Run the resource-control fixture only with:
 
 ```powershell
-py -3.14 sandbox-validation\coinchange-runner-scratch\sandbox_fixture.py --trusted-controls-only
+py -3.14 reviews\LC518_CoinChange_Preflight_Review_2026-12-01\sandbox_fixture.py --trusted-controls-only
 ```
 
 That run contains no candidate `.py` file and does not invoke candidate mode. Its writable report share is limited to this trusted control fixture and must not be reused for untrusted candidates. The preserved completed run reports a 128 MiB job-wide commit limit and a `PeakJobMemoryUsed` value of `137,093,120` bytes (2,875,392 bytes above the configured limit); it also caught `MemoryError` after 112 MiB of fixture allocations. The original strict peak comparison failed. Microsoft’s documentation does not specify whether a rejected commit attempt can affect the peak counter, so the counter alone does not establish that the commit succeeded. A completion-port listener was added to capture `JOB_OBJECT_MSG_JOB_MEMORY_LIMIT`; both the subsequent full-control launch and the later memory-only launch timed out without guest reports. The latter is preserved in `sandbox-memory-only-results.json`, with its temporary run directory recorded. Consequently, the completion-port path and hard-limit enforcement remain **unverified**; do not increase the cap or claim a pass. The prior completed run also reported wall-time/child and CPU-time termination, but it predates the new completion-port code.
