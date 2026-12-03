@@ -1,0 +1,112 @@
+--- reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV5_COMPOSITE_2026-11-28.md
++++ reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV6_DRAFT_2026-12-03.md
+@@ -1,12 +1,13 @@
+-# LC518 Rev11 C2 Replacement Selection Protocol: Consolidated Composite Candidate
+-
+-**Status: REVIEW COMPOSITE. DRAFT. NOT ADOPTED. NOT LOCKED. NO DRAW AUTHORIZED.**
+-**Date:** 2026-11-28
++# LC518 Rev11 C2 Replacement Selection Protocol: Revision 6 Draft
++
++**Status: REVISION 6 REVIEW DRAFT. NOT ADOPTED. NOT LOCKED. NO DRAW AUTHORIZED.**
++**Date:** 2026-12-03
++**Predecessor:** Revision 5 composite at reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV5_COMPOSITE_2026-11-28.md, SHA-256 8b5c670edc853acb15dab045f174153cc7253efa55d342b48e8184eab59815ea; preserved unchanged.
+ **Historical predecessor:** LC518_R2_C2_SELECTION_PROTOCOL_v0.7_2026-11-27.md, preserved unchanged.
+ **Purpose:** prospective protocol for selecting two distinct mechanism pairs as extra C2 repetitions under frozen Rev11.
+-**Composite scope:** v0.7 sections 1-6 are retained with the historical-status correction below. Sections 7-8 are replaced in full. Sections 9-11 add the adoption, lock-validity, Activity-ledger, retrieval-status, and evidence-preservation rules.
+-**Owner workflow:** technical review first. Only after scoped Claude PASS on the exact canonical composite may the owner create one immutable OAC for the pre-existing registered experiment ID. One valid lock under that OAC authorizes one production selection. No separate per-draw preregistration or second draw authorization is required. This draft is not adoption or a lock.
++**Composite scope:** Revision 6 carries forward Revision 5 unchanged except for the canonical review-target path in §8.1, §8.2 item 5, §9.1, §9.5, and §11. Those are the complete policy changes in this draft. Revision 5 and all earlier artifacts remain immutable history.
++**Owner workflow:** technical review first. Claude must issue scoped PASS on the exact Revision 6 canonical bytes and digest. Only then may the owner authorize the single registry-entry route in §9.1 and, after that entry is committed to master, create one immutable OAC for the one governing registered experiment ID. One valid lock under that OAC authorizes one production selection. This draft itself is not adoption, registration, an OAC, or a lock.
+ **Canonical byte form:** UTF-8 without BOM, LF line endings, exactly one final LF. The SHA-256 is in an external sidecar, not embedded in this file.
+ 
+ ## 1. Scope and current disposition
+ 
+@@ -215,9 +216,9 @@
+ ## 8. Exact composite review, adoption, and change control
+ 
+ ### 8.1 Canonical composite identity
+ 
+-The exact review target is reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV5_COMPOSITE_2026-11-28.md.
++The exact review target is reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV6_DRAFT_2026-12-03.md.
+ 
+ Canonical bytes are UTF-8 without BOM, LF line endings, and exactly one final LF. Its SHA-256 is recorded in a separate .sha256 sidecar with the filename. The digest is not embedded in the composite, avoiding self-reference. Any byte change creates a new digest and requires fresh review. Git blob SHA-1 is not a substitute for SHA-256.
+ 
+ ### 8.2 Review sequence
+@@ -225,9 +226,9 @@
+ 1. Preserve v0.5, v0.6, v0.7, Revisions 2-5, all evidence, and all staged/unstaged/untracked work. Do not overwrite, clean, or silently repair historical material.
+ 2. Claude reviews the exact canonical composite SHA-256, its complete text, verifier evidence, and cited limitations. The verdict must identify the digest reviewed and issue explicit scoped PASS or NOT PASS. PASS does not imply owner adoption.
+ 3. Any edit after PASS creates a new digest and requires another review. Earlier verdicts do not transfer to changed bytes.
+ 4. The owner may adopt only the exact bytes receiving scoped PASS. Adoption is recorded through the immutable OAC in section 9, not through prose alone or a commit timestamp misrepresented as lock time.
+-5. No OAC may be created until the exact pre-existing registry entry and experiment ID are identified and cited. Do not invent an ID or create parallel IDs to choose between candidate protocols.
++5. No OAC may be created until exactly one governing experiment ID is established and its registry source path and immutable master commit are identified. The default rule remains: use the exact pre-existing registered experiment ID. No one may generate or select among alternative IDs, create parallel IDs, or invent an ID to choose between candidate protocols. The sole exception is the initial-root registration route in §9.1, and only when the documented bounded search has identified no prior C2 registry entry, experiment ID, OAC, lock-ref event, or consumed-attempt record. That exception permits one owner-authorized root registry entry under every condition in §9.1; it does not waive Claude's scoped PASS on this exact Revision 6 composite, the separate owner OAC, or any lock-validity requirement. If any prior ID, registry entry, OAC, lock-ref event, or consumed-attempt record is identified before OAC publication, stop and apply §9.1. Do not proceed by creating a second root.
+ 6. One valid lock under the adopted OAC authorizes one target round and one selection under section 7. It authorizes no downstream construction, allocation acceptance, solver evaluation, or scientific claim.
+ 
+ ### 8.3 OAC is the adoption record and fixes the base
+ 
+@@ -244,15 +245,35 @@
+ A correction before a valid lock requires a revised exact candidate and fresh review before its OAC. After a valid lock, later changes cannot void it or create a successor draw under the same C2 study-purpose chain; see section 9.
+ 
+ ## 9. Owner Adoption Charter, lock validity, and Activity ledger
+ 
+-### 9.1 Registry identity and OAC path
++### 9.1 Registry identity, initial-root exception, and OAC path
+ 
+ Before any lock-ref event, an immutable Owner Adoption Charter (OAC) must exist as a publicly recorded commit on master. Its single canonical path is adoptions/LC518-R2-C2/<experiment_id>/OWNER_ADOPTION.json.
+ 
+-The experiment_id must be the exact pre-existing study-registry value and match [A-Z0-9][A-Z0-9._-]{0,63}. The OAC cites the registry source path and immutable commit that pre-register the root ID. The canonical C2 registry entry has not yet been identified in the reviewed materials. No OAC or experiment ID may be created now. Do not invent or select an ID.
+-
+-The OAC fixes the study-purpose key LC518-R2-C2, one registry-issued experiment ID, exact composite path and SHA-256, one lock-ref path, base-commit rule, one attempt, one allowed actor's numeric GitHub user ID/login/type, verifier/source hashes, and root/successor status including predecessor details if applicable. The OAC is immutable and is never edited in place.
++The experiment_id must match [A-Z0-9][A-Z0-9._-]{0,63}. The default identity rule is the exact pre-existing study-registry value, cited by registry source path and immutable master commit. The prohibition on invented, selected, or parallel IDs remains in force in every case except the single, narrowly defined initial-root route below.
++
++**Initial-root route (one use only).** If, and only if, a documented bounded search has identified no prior C2 registry entry, experiment ID, OAC, lock-ref event, or consumed-attempt record, the owner may authorize one initial-root registry entry for study-purpose key LC518-R2-C2. The search result must be stated exactly as **NO PRIOR ENTRY IDENTIFIED WITHIN THE DOCUMENTED SEARCH SCOPE**. It must not be stated as proof that no prior entry ever existed. The status of any hypothetical prior registry identifier remains **UNLOCATED / UNKNOWN**; that status is not NONE, NEVER_ISSUED, or NO_PRIOR_ID_EVER_EXISTED.
++
++The bounded search record must be immutable and must state:
++1. The exact study-purpose key and aliases searched, including LC518-R2-C2 and relevant C2 registry, experiment-ID, Owner Adoption Charter (OAC), adoption, lock-ref, and consumed-attempt terms.
++2. The repositories, refs/branches, commit/path-history ranges, archives, registry locations, owner-authorized private/external records, and connected communication/storage sources actually searched; the UTC search time; the searching account/actor; the query or method used; the number and identity of relevant records inspected; results; and the exact scope limitations.
++3. Every material source that was inaccessible, unindexed, unavailable, or not searched. An inaccessible source must not be described as searched. The owner must explicitly accept the recorded limitations as part of the authorization.
++4. The result that no prior C2 registry entry or experiment ID, OAC, lock-ref event, or consumed-attempt record was identified within that stated scope. A search result does not prove global uniqueness or nonexistence outside that scope.
++
++The initial-root entry must satisfy all of the following conditions:
++1. **One exact ID.** The owner authorization identifies the exact experiment_id and authorizes it as the single initial root for LC518-R2-C2. It must not authorize a pool of candidate IDs or leave the final ID to be selected later. The token's actual generation method must be recorded accurately, including the generator/API and relevant version/runtime, token format, generation time and actor, and provenance evidence status. Any claim that is only reported must be labelled REPORTED / NOT INDEPENDENTLY VERIFIED. UUID syntax or version/variant bits alone do not prove the token's source, global uniqueness, or non-derivation from a hash. The entropy-bearing token component must be generated once using a cryptographically secure random source. Any fixed study/date namespace prefix is administrative metadata, not entropy, and must be documented separately. The random component must not be deliberately derived from protocol bytes or digest, a Git commit SHA, a timestamp, a counter, or another deterministic protocol-dependent value.
++2. **Verbatim owner authority.** Preserve the owner's exact instruction verbatim, with the contemporaneous context needed to identify this study-purpose key and this exact ID, the instruction's timestamp as recorded, and its immutable source reference. Do not paraphrase it as a signature, cryptographic signature, or Claude approval. A generic instruction counts only where its recorded context unambiguously identifies the exact ID and the single initial-root registration it authorizes.
++3. **Append-only registry record.** Create one registry entry at registry/LC518-R2-C2/<experiment_id>.json. It must identify the study-purpose key, exact experiment_id, registration_relation: INITIAL_ROOT, predecessor_experiment_id: null, prior_registry_identifier_status: UNLOCATED / UNKNOWN, the bounded-search record and its scope limitations, the token-generation method and provenance status, the verbatim owner-authorization record reference, and protocol_binding: NONE. It must contain no Revision 5/6 protocol path, protocol digest, composite hash, OAC, lock, target, seed, or pair. The entry is immutable once committed; corrections or later discoveries are recorded by separate append-only records, not by editing or replacing it.
++4. **Path and commit independence.** The registry path and registry commit are chosen independently of the composite's SHA-256. Neither the experiment_id nor the registry path or commit message may be derived from or selected using the protocol/composite hash. Commit the registry entry in a dedicated commit to master; preserve its exact file bytes, blob hash, commit SHA, and tree. That master commit and entry must exist before any OAC, lock-ref event, target derivation, or draw. The OAC then cites that exact registry path and immutable commit. A later master tip is not substituted for the cited registry commit.
++5. **No protocol binding or implied authority.** The initial-root entry is a registry identity record only. It does not adopt or bind a protocol, does not identify Revision 5 or Revision 6 as operative, and does not authorize an OAC, lock, target derivation, draw, pair selection, solver construction, solver execution, or scientific claim. Protocol binding occurs only through the separately reviewed and owner-adopted OAC process.
++6. **No parallel root.** Only one initial-root entry may be authorized for this study-purpose key. No second ID, alternative root, sibling OAC, or parallel chain may be created. The initial-root route is unavailable once a prior C2 registry ID or entry, OAC, lock-ref event, or consumed-attempt record is identified.
++
++If any prior registry ID, registry entry, OAC, lock-ref event, or consumed-attempt record is identified **before OAC publication**, stop immediately: do not create an OAC, lock, derive a target, draw, select a pair, or generate a replacement ID. Preserve the discovery evidence and the original registry entry unchanged. Append a separate lineage-hold record identifying the finding and set the proposed root's use to **HOLD — CLAUDE LINEAGE REVIEW REQUIRED**. Claude must review the exact source evidence and issue a written disposition identifying the one governing ID and whether the initial-root entry remains usable or is non-governing. No OAC or C2 activity may resume until that disposition and the owner's resulting instruction are recorded. Do not delete the historical entry or create a second root to resolve the conflict.
++
++If a prior ID, entry, OAC, lock-ref event, or consumed-attempt record is discovered **after OAC publication but before a valid lock**, stop all further C2 progression: do not create or mutate a lock ref, derive a target, draw, select a pair, or publish another OAC or ID. Preserve the existing registry entry, OAC, Activity events, and Git objects unchanged. Claude must review the exact discovery evidence and the attempt state under §§9.2-9.5. Do not edit the immutable OAC, assume NO_VALID_LOCK, or create a successor/parallel root. Resume only after a written Claude disposition identifies the one governing ID and whether the existing attempt remains admissible.
++
++After the governing registry identity is established, the OAC fixes the study-purpose key LC518-R2-C2, one registry-issued experiment ID, the exact registry source path and commit, exact composite path and SHA-256, one lock-ref path, base-commit rule, one attempt, one allowed actor's numeric GitHub user ID/login/type, verifier/source hashes, and root/successor status including predecessor details if applicable. The OAC is immutable and is never edited in place.
+ 
+ ### 9.2 One root and one non-branching successor chain
+ 
+ The entire subtree adoptions/LC518-R2-C2/ represents one C2 study purpose. It contains exactly one root OAC with null predecessor fields, followed only by zero or more successors that each name exactly one immediate predecessor. No second root, sibling successor, parallel branch, alternative charter, or competing protocol variant is permitted. The complete set of OACs must form one directed path.
+@@ -291,8 +312,10 @@
+ ### 9.5 Post-lock cutoff and tampering
+ 
+ All validity checks in sections 9.1-9.4 use only the complete ordered Activity-ledger prefix ending with the qualifying B-to-A push and immutable objects reachable from OAC, B, and A. Any later deletion, force-push, rewrite, same-name recreation, extra OAC, sibling charter, or file edit is recorded as POST-LOCK AUDIT BREACH; it cannot void the lock, move the target, forfeit the pair, or enable a successor.
+ 
++For an initial root registered under §9.1, discovery **after** the qualifying B-to-A lock push of a prior C2 registry ID, entry, OAC, or attempted-use record that was not identified in the pre-OAC search is recorded as a **POST-LOCK AUDIT FLAG**. Preserve the discovery source, exact bytes or immutable reference, discovery time, and the chronology in a separate append-only audit record. Under the cutoff above, that later discovery does not alter the Activity-ledger prefix or retroactively invalidate, replace, or re-root the registered identity, OAC, or valid lock; it does not change the target or enable a successor, second root, or second draw. The audit flag records the late discovery; it is not a finding that the earlier record never existed.
++
+ If a third party reconstructs the adopted composite, OAC, lock event, commit A, manifest, target, both relay responses, cryptographic validation, seed, and pair calculation, the result remains reportable with the audit-breach flag and full chronology. If required evidence is genuinely irretrievable or contradictory so the result cannot be independently reconstructed, apply section 10.3. An operator-requested halt cannot suppress a reconstructable outcome.
+ 
+ ### 9.6 Event ordering and timestamp grammar
+ 
+@@ -345,11 +368,13 @@
+ GitHub Activity API retention and immutability are not assumed. A contemporaneous raw capture is preservation evidence; later public re-query is corroboration. A local archive alone does not authenticate a historical TLS response. If a raw record is unavailable and the preserved source cannot be independently trusted or reconciled, apply section 10.3.
+ 
+ ## 11. Current disposition and remaining blockers
+ 
+-- This is a review composite only. It is not adopted, locked, or authorized for a draw.
+-- v0.5, v0.6, v0.7, and Revisions 2-4 remain historical and unchanged.
+-- The exact pre-existing C2 registry entry and experiment ID remain unidentified. No OAC may be created until identified.
++- This Revision 6 file is a review draft only. It is not adopted, locked, or authorized for a draw. Revision 5 remains preserved unchanged as its historical predecessor; Revisions 2-5 and v0.5-v0.7 are not silently overwritten.
++- Revision 6 proposes one narrow initial-root registration exception in §9.1. That route is not exercised or self-executing by this draft. No experiment ID becomes registered or canonical merely because this text is reviewed, committed to a draft branch, or receives a Claude PASS.
++- The prior C2 registry identifier status remains **UNLOCATED / UNKNOWN**. The documented searches did not identify a prior registry entry in their stated scope; this is not proof that no earlier ID ever existed. Any initial-root registration requires the exact search record, the owner's verbatim instruction tied to one exact ID, the single immutable registry entry committed to master independently of the composite hash, and all other §9.1 conditions.
++- No OAC may be created until the single governing registry identity and its exact master path/commit are established, Claude has issued scoped PASS on the exact Revision 6 bytes, and the separate owner OAC process is completed.
++- If a prior ID or prior-use record is identified before OAC publication, C2 activity stops for Claude's lineage disposition under §9.1. If it is identified after OAC publication but before a valid lock, progression stops and Claude must adjudicate the immutable OAC and attempt state. If it is discovered after a valid lock, §9.5 treats it as a post-lock audit flag only.
+ - Claude reports observing 944 Activity records across ten pages through 2026-11-28T10:34:48Z. Those observations are not preserved as complete raw page bytes and headers.
+ - A normalized parsed projection of the first 100 records is preserved separately. It is not a raw wire capture and does not close full-ledger evidence requirements.
+ - The raw page 1 digest reported by Claude is not independently authenticated here because the original bytes are not preserved.
+ - The actual pinned drand retrieval client has not been exercised through a local mock-conformance harness.
