@@ -1,0 +1,52 @@
+{
+  "schema": "lc518.registry_experiment_id_candidate.v1",
+  "record_type": "LC518_EXPERIMENT_ID_CANDIDATE",
+  "candidate_status": "UNSIGNED_CANDIDATE_NOT_ISSUED",
+  "candidate_id": "LC518-EXPERIMENT-20261203-D7B3FF9DF2324B538B7EBCDE4465BAD3",
+  "study_purpose_key": "LC518-R2-C2",
+  "proposed_issue_date": "2026-12-03",
+  "proposed_issuer": {
+    "identity": "Foued (repository owner; owner-signature authority)",
+    "status": "PENDING_OWNER_SIGNATURE",
+    "note": "The proposed issuer has not issued or signed this candidate. The date and issuer become effective only if the owner signs."
+  },
+  "prepared_by": "GPT (candidate drafter; not the registry authority)",
+  "identifier_construction": {
+    "format": "LC518-EXPERIMENT-YYYYMMDD-<32 uppercase hexadecimal characters>",
+    "token": "D7B3FF9DF2324B538B7EBCDE4465BAD3",
+    "token_source": "UUIDv4 generated independently using a cryptographically secure random source",
+    "derivation_statement": "The candidate ID is not derived from a protocol hash, Git commit hash, repository branch/ref name, or the study-purpose key.",
+    "purpose_key_is_not_id": true
+  },
+  "prior_registry_identifier": {
+    "status": "UNLOCATED / UNKNOWN",
+    "statement": "No assertion is made that a prior registry identifier never existed. This candidate is not a recovery, reconstruction, or restatement of any prior identifier."
+  },
+  "supersession": {
+    "effect": "PROPOSED; EFFECTIVE ONLY UPON OWNER SIGNATURE",
+    "statement": "Upon owner signature, this identifier is intended to serve prospectively as the replacement registry experiment ID for study-purpose key LC518-R2-C2. Any prior identifier remains historically UNLOCATED / UNKNOWN. This statement does not declare the prior identifier nonexistent or void and does not identify it."
+  },
+  "first_protocol_binding": {
+    "protocol_name": "LC518 Rev11 C2 Replacement Selection Protocol: Consolidated Composite Candidate",
+    "revision": "Revision 5",
+    "protocol_date": "2026-11-28",
+    "status_at_candidate_preparation": "REVIEW COMPOSITE; DRAFT; NOT ADOPTED; NOT LOCKED",
+    "binding_status": "PROPOSED FIRST ASSOCIATION ONLY; NOT BOUND",
+    "condition": "Any future protocol binding requires the separate protocol review/adoption/lock workflow. This registry-ID candidate does not adopt, approve, freeze, hash-bind, or lock the protocol."
+  },
+  "owner_signature": {
+    "required": true,
+    "signer": "Foued (repository owner)",
+    "signature": null,
+    "signed_at_utc": null,
+    "status": "PENDING"
+  },
+  "authority_effects": {
+    "valid_registry_issuance": false,
+    "creates_or_restores_lock": false,
+    "authorizes_protocol_adoption": false,
+    "authorizes_selection": false,
+    "authorizes_draw": false,
+    "authorizes_solver_construction_or_execution": false
+  }
+}

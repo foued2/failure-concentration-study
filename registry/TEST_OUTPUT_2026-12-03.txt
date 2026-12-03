@@ -1,0 +1,22 @@
+COMMAND: python -S validate_lc518_experiment_id_candidate.py
+PYTHON: 3.13.5
+WORKDIR: temporary isolated test directory; no repository or Library files modified by the test run
+
+PASS JSON record parses as an object
+PASS candidate ID matches the dedicated EXPERIMENT grammar
+PASS candidate ID length is within the 64-character OAC ID ceiling
+PASS UUID token has v4 and RFC 4122 variant bits
+PASS candidate ID is distinct from study-purpose key
+PASS prior ID remains UNLOCATED / UNKNOWN
+PASS supersession is conditional on owner signature
+PASS Rev5 protocol binding is proposed, not bound
+PASS owner signature is still pending
+PASS no adoption, lock, selection, or draw is authorized
+PASS rejects LC518-R2-C2 purpose-key collision
+PASS rejects TEST-ONLY-REGISTRY-ID fixture collision
+PASS rejects condition-C2 label collision
+PASS rejects ID derived from the Rev5 protocol SHA-256
+RESULT: 14/14 PASS; 0 FAIL
+
+EXIT CODE: 0
+STDERR: empty
