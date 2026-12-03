@@ -1,0 +1,40 @@
+COMMAND: python -S validate_lc518_experiment_id_candidate.py
+PYTHON: 3.13.5
+EXIT CODE: 0
+STDERR: empty
+
+PASS JSON record parses as an object
+PASS candidate ID matches dedicated EXPERIMENT namespace and date
+PASS candidate ID passes UUIDv4 version and variant-bit grammar
+PASS candidate ID is within the 64-character OAC ID ceiling
+PASS candidate ID is distinct from the study-purpose key
+PASS candidate namespace prefix is LC518-EXPERIMENT, not a C2 condition label
+PASS prior registry ID remains UNLOCATED / UNKNOWN
+PASS retired D7B3 candidate is labelled retired, not previously issued
+PASS token provenance is attributed and explicitly not independently verified
+PASS supersession remains conditional on owner signature
+PASS Rev5 protocol association remains proposed and unbound
+PASS owner signature is pending and empty
+PASS no adoption, lock, selection, draw, or solver action is authorized
+PASS rejects study-purpose-key collision
+PASS rejects TEST-ONLY-REGISTRY-ID fixture collision
+PASS rejects condition-C2 label collision
+PASS does not reject a valid UUIDv4 token merely because its hex contains C2
+PASS accepts the documented candidate UUIDv4 shape
+PASS 65,536-sample SHA-256-prefix property count reproduces 1,085 UUIDv4-shaped prefixes
+PASS hash-prefix sample 7 reproduces the documented counterexample
+PASS property experiment does not assert universal rejection of hash-derived IDs
+
+HASH-PREFIX PROPERTY TEST
+samples: 65536
+accepted: 1085
+rejected: 64451
+acceptance rate: 1.655579%
+expected rate (1/64): 1.562500%
+expected accepted count: 1024
+z-score vs 1/64: 1.9213
+sample 7 SHA-256: 69BD9A61BE464B1C85A3AC1B471D8FAC0DE928D72E9360FE5BC0E03E7306CBBC
+sample 7 first 128 bits: 69BD9A61BE464B1C85A3AC1B471D8FAC
+sample 7 UUIDv4 grammar: PASS
+interpretation: UUIDv4 bit-shape does not prove non-derivation from a hash
+RESULT: 21/21 PASS; 0 FAIL
