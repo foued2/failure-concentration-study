@@ -2,7 +2,7 @@
 
 **Issued experiment ID:** `LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA`  
 **Study-purpose key:** `LC518-R2-C2`  
-**Status:** DRAFT issuance record; not yet in force  
+**Status at this draft commit:** DRAFT; not yet in force. Upon the authorized merge of the complete registry bundle to `master`, this record becomes the controlling canonical registry entry and the prospective replacement ID takes effect.
 **Issuance date:** 2026-12-03
 
 ## Authority and authorization evidence
