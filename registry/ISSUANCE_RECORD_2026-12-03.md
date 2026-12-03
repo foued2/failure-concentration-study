@@ -1,34 +1,35 @@
-# Registry issuance record — 2026-12-03
+# LC518 C2 registry candidate review record — NOT AN ISSUANCE (2026-12-03)
 
-**Issued experiment ID:** `LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA`  
-**Study-purpose key:** `LC518-R2-C2`  
-**Status at this draft commit:** DRAFT; not yet in force. Upon the authorized merge of the complete registry bundle to `master`, this record becomes the controlling canonical registry entry and the prospective replacement ID takes effect.
-**Issuance date:** 2026-12-03
+**Candidate ID:** LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA  
+**Study-purpose key:** LC518-R2-C2  
+**Status:** **PROPOSAL ONLY — UNSIGNED, NOT ISSUED, NOT CANONICAL.**
 
-## Authority and authorization evidence
+This file is a review record for an unsigned candidate. It is not an issuance record, does not create a registry root, and does not make the candidate effective on merge.
 
-The repository owner, Foued, authorized the proposed issuance in chat with the instruction “SIGN AND PROCEED” on 2026-12-03. This is a record of chat authorization, not a cryptographic signature. GitHub attributes this issuance-record commit's author and committer to account `foued2` (user ID `116307732`); this commit is not cryptographically signed. Claude is named only as the reviewer who ruled on the candidate; Claude is not represented as the issuer or signer.
+## 1. Prior-identity finding
 
-Authorization evidence: [`registry/OWNER_SIGNATURE_RECORD_2026-12-03.md`](OWNER_SIGNATURE_RECORD_2026-12-03.md), commit `50f8178a5068c5299728ecd63a7aaf6ebcee5b6f`, blob `1b04e8af9501406ff431c4ab71890243e6ac3385`.
+No prior C2 registry experiment ID was identified in the records searched. No evidence currently establishes that a prior ID was ever issued. The search and its limitations are recorded in COLLISION_SEARCH_2026-12-03.md.
 
-## Candidate provenance
+The candidate is **not** described as a replacement or successor to an identified prior ID. Its proposed relation is an initial-root proposal only, and it is not canonical. The earlier D7B3 proposal was not a registry issuance.
 
-The candidate source is [`registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json`](LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json), commit `4b1a6efe2d5b17e3c5a2d87602b1b84b2d12f406`, blob `824cb2f5ee76d92251b3de391a0fa6d026000d22`.
+## 2. Candidate provenance
 
-The token provenance is GPT-reported: GPT reported generating it in one `secrets.token_bytes(16)` call and setting the version and variant bits. This provenance is not independently verifiable.
+The candidate JSON is LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json. It records the candidate as UNSIGNED_CANDIDATE_NOT_ISSUED, with a pending owner signature and valid_registry_issuance: false.
 
-## Current registry status and supersession
+The token provenance is GPT-reported: one Python secrets.token_bytes(16) operation followed by UUIDv4 version/variant-bit setting. This provenance is not independently verifiable from the published record. The validator checks syntax and internal status consistency; it does not prove global uniqueness or token provenance.
 
-This is a draft issuance record submitted for review. It records the prospective issuance of `LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA` for `LC518-R2-C2`.
+## 3. Owner instruction record
 
-This branch commit does not yet create a canonical registry entry or put this ID into force. It becomes the controlling canonical registry entry only when the complete registry bundle is merged to `master` under Foued's separate explicit authorization for step 2.
+The separate OWNER_SIGNATURE_RECORD_2026-12-03.md transcribes the chat instruction SIGN AND PROCEED as an owner instruction. It is not a cryptographic signature. This record makes no claim that Claude authored, signed, or recorded that instruction. The chat instruction does not itself satisfy or supersede the protocol policy gate below.
 
-Upon that merge, and only then, this record supersedes only the candidate JSON's issuance-status fields: `UNSIGNED_CANDIDATE_NOT_ISSUED`, signature `PENDING`, and `valid_registry_issuance: false`. Until the merge, those status fields stand. The candidate JSON remains unchanged as the historical unsigned-candidate snapshot.
+## 4. Policy gate — unresolved
 
-The prior registry experiment ID remains **UNLOCATED / UNKNOWN**. This ID is a replacement, not a recovery of the prior ID; this record does not claim that the prior ID never existed.
+The master copy of Revision 5 is explicitly a review composite, draft, not adopted, and not locked. Rev5 §8.2 requires the exact pre-existing registry entry before an OAC. Rev5 §9.1 states that no OAC or experiment ID may be created now and says not to invent or select an ID.
 
-The issuance date is 2026-12-03. The complete registry bundle, including this issuance record, must be on `master` before any OAC; this draft branch commit alone does not satisfy that prerequisite.
+This proposal therefore **cannot be treated as an issued registry ID under the currently documented Rev5 route**. Claude must give a scoped decision on whether an initial root registry entry may be registered prospectively, or whether a new reviewed policy revision/amendment is required first. No text in this PR changes Rev5 or claims to adopt it.
 
-## Scope and non-effects
+Until that decision and any required review/adoption are complete, this candidate remains unsigned, unissued, noncanonical, and unbound. Merging this proposal as written must not be interpreted as making it an issued registry ID.
 
-This draft issuance record does not bind Revision 5 or Revision 6, adopt any protocol, create an OAC or lock, or authorize a draw, selection, or solver execution. No merge to `master` is authorized by this correction; step 2 requires Foued's separate explicit authorization.
+## 5. Scope and non-effects
+
+This record does not create an OAC or lock, adopt Revision 5, authorize a draw or pair selection, or authorize solver construction or execution. Any future OAC must follow the exact policy route adopted after independent review.

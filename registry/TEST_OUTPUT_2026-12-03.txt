@@ -1,7 +1,9 @@
-COMMAND: C:\Users\pakla\PycharmProjects\failure-concentration-study\.venv\Scripts\python.exe -S w\registry\validate_lc518_experiment_id_candidate.py
-PYTHON: 3.14.0
+EXECUTION ENVIRONMENT: isolated remote Linux workbench (not the owner Windows PC)
+PLATFORM: Linux-6.1.158+-x86_64-with-glibc2.41
+PYTHON: 3.13.18
+COMMAND: /usr/local/bin/python3.13 -S /tmp/lc518-c2-registry-correction/validate_lc518_experiment_id_candidate.py
 EXIT CODE: 0
-STDERR: empty
+STDERR: (empty)
 
 PASS JSON record parses as an object
 PASS candidate ID matches dedicated EXPERIMENT namespace and date
@@ -9,10 +11,14 @@ PASS candidate ID passes UUIDv4 version and variant-bit grammar
 PASS candidate ID is within the 64-character OAC ID ceiling
 PASS candidate ID is distinct from the study-purpose key
 PASS candidate namespace prefix is LC518-EXPERIMENT, not a C2 condition label
-PASS prior registry ID remains UNLOCATED / UNKNOWN
-PASS retired D7B3 candidate is labelled retired, not previously issued
+PASS top-level candidate_status is explicitly UNSIGNED_CANDIDATE_NOT_ISSUED
+PASS top-level and nested unsigned authority fields are consistent
+PASS rejects top-level ISSUED status while signature remains pending
+PASS prior-ID finding is bounded to searched records
+PASS earlier D7B3 proposal is retired and not a registry issuance
+PASS candidate is an initial-root proposal, not a replacement or successor
+PASS initial-root proposal remains unissued and noncanonical
 PASS token provenance is attributed and explicitly not independently verified
-PASS supersession remains conditional on owner signature
 PASS Rev5 protocol association remains proposed and unbound
 PASS owner signature is pending and empty
 PASS no adoption, lock, selection, draw, or solver action is authorized
@@ -37,4 +43,4 @@ sample 7 SHA-256: 69BD9A61BE464B1C85A3AC1B471D8FAC0DE928D72E9360FE5BC0E03E7306CB
 sample 7 first 128 bits: 69BD9A61BE464B1C85A3AC1B471D8FAC
 sample 7 UUIDv4 grammar: PASS
 interpretation: UUIDv4 bit-shape does not prove non-derivation from a hash
-RESULT: 21/21 PASS; 0 FAIL
+RESULT: 25/25 PASS; 0 FAIL

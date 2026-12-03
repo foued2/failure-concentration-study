@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Validate the unsigned LC518 registry experiment-ID candidate.
+"""Validate the unsigned LC518 C2 registry-ID proposal.
 
-The hash-prefix property experiment demonstrates that UUIDv4 bit-shape
-validation does NOT prove non-derivation from a hash. This program validates
-the candidate's syntax and record status; it does not issue or sign an ID,
-prove global uniqueness, or independently verify token provenance.
+This validator checks syntax and internal unsigned-state consistency. It does
+not issue or sign an ID, prove global uniqueness, verify token provenance,
+adopt a protocol, or authorize an OAC/lock/draw/solver execution.
 """
 from __future__ import annotations
 
@@ -18,6 +17,7 @@ from pathlib import Path
 RECORD_PATH = Path(__file__).with_name("LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json")
 ID_PREFIX = "LC518-EXPERIMENT-20261203-"
 ID_PATTERN = re.compile(r"^LC518-EXPERIMENT-20261203-([0-9A-F]{32})$")
+EXPECTED_CANDIDATE_STATUS = "UNSIGNED_CANDIDATE_NOT_ISSUED"
 KNOWN_COLLISIONS = {
     "LC518-R2-C2",             # study-purpose key, not an experiment ID
     "TEST-ONLY-REGISTRY-ID",   # explicit test fixture, not a registry ID
@@ -44,6 +44,22 @@ def valid_candidate_id(value: object) -> bool:
     return parsed.version == 4 and parsed.variant == uuid.RFC_4122
 
 
+def valid_unsigned_record_status(record: object) -> bool:
+    """Reject a top-level ISSUED status while nested authority is still pending."""
+    if not isinstance(record, dict):
+        return False
+    owner_signature = record.get("owner_signature")
+    authority_effects = record.get("authority_effects")
+    return (
+        record.get("candidate_status") == EXPECTED_CANDIDATE_STATUS
+        and isinstance(owner_signature, dict)
+        and owner_signature.get("status") == "PENDING"
+        and owner_signature.get("signature") is None
+        and isinstance(authority_effects, dict)
+        and authority_effects.get("valid_registry_issuance") is False
+    )
+
+
 def load_record() -> dict:
     with RECORD_PATH.open("r", encoding="utf-8") as handle:
         value = json.load(handle)
@@ -53,11 +69,11 @@ def load_record() -> dict:
 
 
 def hash_prefix_property_check() -> dict[str, object]:
-    """Measure acceptance of first-128-bit SHA-256 prefixes under the UUIDv4 grammar.
+    """Measure UUIDv4-shaped acceptance of first-128-bit SHA-256 prefixes.
 
     The test deliberately does not expect all hash-derived IDs to be rejected.
     A raw 128-bit digest prefix has a 1/64 chance of meeting UUIDv4 version and
-    RFC 4122 variant bits, so passing the grammar is not a non-derivation proof.
+    RFC 4122 variant bits, so passing this grammar is not a non-derivation proof.
     """
     accepted = 0
     sample_7_digest = ""
@@ -114,23 +130,41 @@ def run_tests() -> tuple[list[str], dict[str, object]]:
           candidate != record["study_purpose_key"])
     check("candidate namespace prefix is LC518-EXPERIMENT, not a C2 condition label",
           candidate.startswith("LC518-EXPERIMENT-"))
-    check("prior registry ID remains UNLOCATED / UNKNOWN",
-          record["prior_registry_identifier"]["status"] == "UNLOCATED / UNKNOWN")
-    check("retired D7B3 candidate is labelled retired, not previously issued",
-          record["retired_prior_candidate"]["status"] == "RETIRED_NOT_SIGNABLE")
+
+    check("top-level candidate_status is explicitly UNSIGNED_CANDIDATE_NOT_ISSUED",
+          record.get("candidate_status") == EXPECTED_CANDIDATE_STATUS)
+    check("top-level and nested unsigned authority fields are consistent",
+          valid_unsigned_record_status(record))
+    bad_status_record = dict(record)
+    bad_status_record["candidate_status"] = "ISSUED"
+    check("rejects top-level ISSUED status while signature remains pending",
+          not valid_unsigned_record_status(bad_status_record))
+
+    check("prior-ID finding is bounded to searched records",
+          record["prior_registry_identifier"]["status"]
+          == "NO_PRIOR_ID_IDENTIFIED_IN_SEARCHED_RECORDS")
+    check("earlier D7B3 proposal is retired and not a registry issuance",
+          record["retired_unissued_candidate"]["status"] == "RETIRED_NOT_SIGNABLE")
+    check("candidate is an initial-root proposal, not a replacement or successor",
+          record["root_registration"]["relation"]
+          == "PROPOSED_INITIAL_ROOT_NOT_REPLACEMENT")
+    check("initial-root proposal remains unissued and noncanonical",
+          record["root_registration"]["status"]
+          == "PROPOSAL_ONLY_NOT_ISSUED_NOT_CANONICAL")
     check("token provenance is attributed and explicitly not independently verified",
-          record["identifier_construction"]["claim_status"] == "REPORTED_NOT_INDEPENDENTLY_VERIFIED"
+          record["identifier_construction"]["claim_status"]
+          == "REPORTED_NOT_INDEPENDENTLY_VERIFIED"
           and record["identifier_construction"]["independently_verifiable"] is False)
-    check("supersession remains conditional on owner signature",
-          record["supersession"]["effect"] == "PROPOSED; EFFECTIVE ONLY UPON OWNER SIGNATURE")
     check("Rev5 protocol association remains proposed and unbound",
           record["first_protocol_binding"]["revision"] == "Revision 5"
-          and record["first_protocol_binding"]["binding_status"] == "PROPOSED FIRST ASSOCIATION ONLY; NOT BOUND")
+          and record["first_protocol_binding"]["binding_status"]
+          == "PROPOSED ASSOCIATION ONLY; NOT BOUND")
     check("owner signature is pending and empty",
           record["owner_signature"]["status"] == "PENDING"
           and record["owner_signature"]["signature"] is None)
     check("no adoption, lock, selection, draw, or solver action is authorized",
           not any(record["authority_effects"].values()))
+
     check("rejects study-purpose-key collision", not valid_candidate_id("LC518-R2-C2"))
     check("rejects TEST-ONLY-REGISTRY-ID fixture collision",
           not valid_candidate_id("TEST-ONLY-REGISTRY-ID"))

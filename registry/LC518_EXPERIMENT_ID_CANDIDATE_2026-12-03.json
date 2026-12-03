@@ -21,25 +21,16 @@
     "purpose_key_is_not_id": true
   },
   "prior_registry_identifier": {
-    "status": "UNLOCATED / UNKNOWN",
-    "statement": "No assertion is made that a prior registry identifier never existed. This candidate is not a recovery, reconstruction, or restatement of any prior identifier."
-  },
-  "retired_prior_candidate": {
-    "candidate_id": "LC518-EXPERIMENT-20261203-D7B3FF9DF2324B538B7EBCDE4465BAD3",
-    "status": "RETIRED_NOT_SIGNABLE",
-    "reason": "GPT could not substantiate the previously asserted CSPRNG provenance; its record incorrectly stated that a cryptographically secure random source had been used. This is a retired candidate, not a prior registry issuance."
-  },
-  "supersession": {
-    "effect": "PROPOSED; EFFECTIVE ONLY UPON OWNER SIGNATURE",
-    "statement": "Upon owner signature, this identifier is intended to serve prospectively as the replacement registry experiment ID for study-purpose key LC518-R2-C2. Any prior registry identifier remains historically UNLOCATED / UNKNOWN. This statement does not declare the prior registry identifier nonexistent or void and does not identify it. The retired GPT candidate above was never a registry issuance."
+    "status": "NO_PRIOR_ID_IDENTIFIED_IN_SEARCHED_RECORDS",
+    "statement": "No prior registry experiment ID was identified in the records searched and described in COLLISION_SEARCH_2026-12-03.md. This is a bounded search result, not proof that no ID ever existed in every external, private, deleted, or inaccessible system."
   },
   "first_protocol_binding": {
     "protocol_name": "LC518 Rev11 C2 Replacement Selection Protocol: Consolidated Composite Candidate",
     "revision": "Revision 5",
     "protocol_date": "2026-11-28",
     "status_at_candidate_preparation": "REVIEW COMPOSITE; DRAFT; NOT ADOPTED; NOT LOCKED",
-    "binding_status": "PROPOSED FIRST ASSOCIATION ONLY; NOT BOUND",
-    "condition": "Any future protocol binding requires the separate protocol review/adoption/lock workflow. This registry-ID candidate does not adopt, approve, freeze, hash-bind, or lock the protocol. If the protocol text changes, the proposed association must be reviewed and reconfirmed before any lock."
+    "binding_status": "PROPOSED ASSOCIATION ONLY; NOT BOUND",
+    "condition": "Any future protocol binding requires the separate protocol review/adoption/lock workflow. This candidate does not adopt, approve, freeze, hash-bind, or lock the protocol."
   },
   "owner_signature": {
     "required": true,
@@ -55,5 +46,18 @@
     "authorizes_selection": false,
     "authorizes_draw": false,
     "authorizes_solver_construction_or_execution": false
+  },
+  "retired_unissued_candidate": {
+    "candidate_id": "LC518-EXPERIMENT-20261203-D7B3FF9DF2324B538B7EBCDE4465BAD3",
+    "status": "RETIRED_NOT_SIGNABLE",
+    "reason": "This earlier proposal was never a registry issuance. Its claimed cryptographic token provenance could not be substantiated. It is not a prior registry ID."
+  },
+  "root_registration": {
+    "relation": "PROPOSED_INITIAL_ROOT_NOT_REPLACEMENT",
+    "status": "PROPOSAL_ONLY_NOT_ISSUED_NOT_CANONICAL",
+    "predecessor_experiment_id": null,
+    "predecessor_status": "NO_PREDECESSOR_ID_IDENTIFIED",
+    "statement": "No prior registry experiment ID has been identified. This proposal is not a replacement or successor to an identified predecessor and does not assert that a predecessor ever existed or never existed. It cannot become a canonical root unless a reviewed policy route expressly permits prospective initial-root registration.",
+    "policy_gate": "Rev5 §§8.2 and 9.1 currently state that no OAC or experiment ID may be created now and require an exact pre-existing registry value. Rev5 is a draft and not adopted. A scoped Claude decision and any required reviewed policy revision are pending."
   }
 }
