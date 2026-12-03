@@ -157,8 +157,8 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"FAIL TEST SUITE: {type(exc).__name__}: {exc}")
         raise
-    print("\\n".join(lines))
-    print("\\nHASH-PREFIX PROPERTY TEST")
+    print("\n".join(lines))
+    print("\nHASH-PREFIX PROPERTY TEST")
     print(f"samples: {property_result['samples']}")
     print(f"accepted: {property_result['accepted']}")
     print(f"rejected: {property_result['rejected']}")
