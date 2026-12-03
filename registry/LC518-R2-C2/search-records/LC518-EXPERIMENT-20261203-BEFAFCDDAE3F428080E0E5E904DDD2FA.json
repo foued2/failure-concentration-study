@@ -1,0 +1,996 @@
+{
+  "schema": "lc518.c2.bounded_search_record.review_draft.v1",
+  "record_type": "LC518_C2_BOUNDED_SEARCH_RECORD",
+  "title": "LC518-R2-C2 initial-root bounded search record",
+  "status": "REVIEW DRAFT ONLY — NOT A REGISTRY ENTRY; NOT OWNER-AUTHORIZED; NOT AN OAC; NO REGISTRY ID ISSUED",
+  "study_purpose_key": "LC518-R2-C2",
+  "aliases_and_terms_searched": [
+    "LC518-R2-C2",
+    "LC518-EXPERIMENT",
+    "LC518-EXP*",
+    "LC518-REG*",
+    "registry ID",
+    "experiment ID",
+    "registry",
+    "Owner Adoption Charter",
+    "OAC",
+    "adoption",
+    "owner adoption",
+    "lock-ref",
+    "consumed-attempt",
+    "D7B3 full ID/token",
+    "BEFA full ID/token"
+  ],
+  "protocol_basis": {
+    "revision": "Revision 8",
+    "path": "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV8_DRAFT_2026-12-03.md",
+    "sha256": "19395e45e8a66c76a7298c4716bacb42c6d190e0c3334e4aaaa71535d41bbcf1",
+    "commit": "650031b9a35c2c78da12d967d33416b09f34ec38",
+    "status": "SCOPED PASS; NOT ADOPTED; NOT LOCKED; NO DRAW AUTHORIZED"
+  },
+  "proposed_record_locator": {
+    "path": "registry/LC518-R2-C2/search-records/LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA.json",
+    "candidate_id": "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
+    "status": "PROVISIONAL PATH LOCATOR ONLY — NOT ISSUED OR CANONICAL",
+    "basis": "Claude-designated BEFA candidate string fills the Revision 8 §9.1 <experiment_id> path component only. It does not issue or canonicalize the ID."
+  },
+  "token_inventory_draft": {
+    "path": "registry/LC518-R2-C2/search-records/TOKEN_INVENTORY_REVIEW_DRAFT_2026-12-03.md",
+    "status": "SEPARATE REVIEW DRAFT; NOT A REGISTRY ENTRY; BOTH FULL TOKEN VALUES INCLUDED",
+    "sha256": "ca81f5433429e6c7ca566266eff6a58dbf0b1a1c7d518f5508844609a9517a38"
+  },
+  "compiled_by": "GPT",
+  "compiled_at_utc": "2026-12-03T20:56:04.248Z",
+  "exact_within_scope_result": "NO PRIOR ENTRY IDENTIFIED WITHIN THE DOCUMENTED SEARCH SCOPE.",
+  "prior_registry_identifier_status": "UNLOCATED / UNKNOWN",
+  "result_interpretation": "No prior C2 registry entry or registry experiment ID was identified in the specific sources/scope listed below. This is not global nonexistence. A historical v0.7 voided adoption/lock-attempt record was found and disclosed; its §9.1 classification remains unresolved.",
+  "findings": {
+    "prior_registry_entry_identified_in_examined_sources": false,
+    "prior_registry_experiment_id_identified_in_examined_sources": false,
+    "revision8_oac_identified_in_examined_sources": false,
+    "revision8_lock_ref_event": "NOT FULLY ASSESSED — GPT did not perform a complete repository-wide Activity-ledger search in this turn.",
+    "historical_v07_attempt_found": true,
+    "historical_v07_attempt": {
+      "path": "reviews/LC518_R2_C2_SELECTION_PROTOCOL_v0.7_OWNER_ADOPTION_LOCK_2026-11-27.md",
+      "original_commit": "8cfa2bbfa90d868b12958e0b09ea8a5c3360d58e",
+      "original_blob": "c3f67c4eb37115a4469d184fe7a5d24a0c52bf7a",
+      "voided_commit": "24e973fc8517d5467807446f915841896b65f8a4",
+      "voided_blob": "19306f19d481aa930a5d00a807ade74eb9d22fdb",
+      "finding": "The original record claimed adoption/lock for one selection. Later version expressly marks it VOID FOR PRODUCTION USE because recording occurred after the target round's scheduled time. Voided record says no production beacon, seed, or pair was used. Neither version contains experiment_id or registry-issued ID.",
+      "owner_reported_activity_events": {
+        "first": "52144406651 at 2026-11-27T16:41:59Z",
+        "voiding": "52144469255 at 2026-11-27T16:42:33Z",
+        "source": "Owner PR #22 comment 7389281755; raw Activity responses were not fetched in this turn."
+      },
+      "revision8_classification": "NOT ADJUDICATED — Claude must decide whether this historical v0.7 attempt is a consumed-attempt record under §9.1."
+    },
+    "consumed_attempt_gate": "NOT CERTIFIED CLEAR until Claude classifies the historical v0.7 voided attempt.",
+    "route_status": "REVIEW REQUIRED; this record does not certify every Revision 8 §9.1 initial-root prerequisite."
+  },
+  "searches_performed_current_turn": [
+    {
+      "source": "GitHub default-branch code search",
+      "actor": "GPT",
+      "method": "Four exact ID/token queries against GitHub's searchable code index",
+      "queries": [
+        "repo:foued2/failure-concentration-study LC518-EXPERIMENT-20261203-D7B3FF9DF2324B538B7EBCDE4465BAD3",
+        "repo:foued2/failure-concentration-study D7B3FF9DF2324B538B7EBCDE4465BAD3",
+        "repo:foued2/failure-concentration-study LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
+        "repo:foued2/failure-concentration-study BEFAFCDDAE3F428080E0E5E904DDD2FA"
+      ],
+      "result": "0 results for each query",
+      "scope": "Searchable default-branch index only; not all refs, Git objects, or external registries."
+    },
+    {
+      "source": "GitHub branch-ref enumeration",
+      "actor": "GPT",
+      "method": "Branches API pages 1 and 2, per_page=100",
+      "result": {
+        "total_refs": 110,
+        "page_1": 100,
+        "page_2": 10
+      },
+      "coverage": "Names/head SHAs enumerated only; not all refs content-scanned in this turn.",
+      "refs": [
+        {
+          "name": "archive/lc518-c2-superseded-history-2026-11-28",
+          "head_sha": "e0cddeacc7ea3ff17477708ec3470f71c8ee476b"
+        },
+        {
+          "name": "audit/analytical-validity-2026-11-18",
+          "head_sha": "20aa80f22cb7d5c3db83ec5e8149cc5050a6c6b0"
+        },
+        {
+          "name": "audit/c09-count-reconciliation-2026-11-18",
+          "head_sha": "204500e43a334c5dccd946f493a5e959af7edc44"
+        },
+        {
+          "name": "audit/claude-full-repo-challenge-adjudication-2026-11-21",
+          "head_sha": "0b8c55eb10268345800c4e46bbb16d96c2e36031"
+        },
+        {
+          "name": "backup/local-round3-b6b916d",
+          "head_sha": "b6b916d2506d3d1c97723cf08d71ab88bd56614a"
+        },
+        {
+          "name": "claude/h3-v10-adversarial-fixtures",
+          "head_sha": "8daf8d8a914d65f98e244bf5b68b9ab49a51f24b"
+        },
+        {
+          "name": "codex/lc518-lock-witness-2026-11-28",
+          "head_sha": "287f7a1010a11d57f781086145d3f241f29be92d"
+        },
+        {
+          "name": "dev/h3-footprint-v2-harness",
+          "head_sha": "9422e8e1029f76ec55f264f257ae92ef6ef062b6"
+        },
+        {
+          "name": "dev/h3-footprint-v9-implementation-2026-10-28",
+          "head_sha": "682a40dab3f950fafe10365c6ec3f396e0e6389f"
+        },
+        {
+          "name": "docs/lc518-scientific-presentation-2026-11-22",
+          "head_sha": "704f7dec2699a4977f3c58bd31df0f85e0912139"
+        },
+        {
+          "name": "docs/scientific-roadmap-audit-2026-11-18",
+          "head_sha": "26cba397e06fbb72560dda3b68e09b2396300d3b"
+        },
+        {
+          "name": "docs/stage1-partial-run-status-2026-12-02",
+          "head_sha": "70038d88a0e4fe5c9207147349682bd4299ebb84"
+        },
+        {
+          "name": "exploratory/natural-solver-feasibility-pilot",
+          "head_sha": "766b3788d22b8591b24020753f71fd9a17875d7a"
+        },
+        {
+          "name": "fix/coinchange-readme-paths-2026-12-02",
+          "head_sha": "f8bce2ad265c0e0e812cdee2331bf23da3b7fc36"
+        },
+        {
+          "name": "fix/h3-v9-provenance-fail-closed-2026-10-31",
+          "head_sha": "163d063a216bf0ab6850e5da536c515a2189097b"
+        },
+        {
+          "name": "fix/h3-v9-provenance-hardening-2026-11-01",
+          "head_sha": "f4e47f4e537152c0b893adb439e58b25ba5030f9"
+        },
+        {
+          "name": "foued2-patch-1",
+          "head_sha": "e22da84b41d5009628dc55a59f76e0aa442095a3"
+        },
+        {
+          "name": "foued2-patch-2",
+          "head_sha": "ef69089b2005a7e3830f68c02be880a251dce951"
+        },
+        {
+          "name": "foued2-patch-3",
+          "head_sha": "2d5f9c38f8b52bdf0204287a1a1cb74089a4a267"
+        },
+        {
+          "name": "foued2-patch-4",
+          "head_sha": "6da5634e393b3e91d0916cdd298933fd4a330406"
+        },
+        {
+          "name": "foued2-patch-5",
+          "head_sha": "48e6d99149d23882f5770f9a27947894f6cdf31e"
+        },
+        {
+          "name": "foued2-patch-6",
+          "head_sha": "f14cd8337a703c77b1f3b16d96fd2f0c71c4fac1"
+        },
+        {
+          "name": "gate/h3-footprint-2026-10-26",
+          "head_sha": "ead0e02cdb697edc7878875cba4c7611fcd3b97c"
+        },
+        {
+          "name": "gate/h3-footprint-v3-2026-10-27",
+          "head_sha": "ac05d3032908e2af191b61de27f56a0634967154"
+        },
+        {
+          "name": "gate/h3-footprint-v4-2026-10-27",
+          "head_sha": "f82e44b05f9232242b31d1da92541433dce2e013"
+        },
+        {
+          "name": "gate/h3-footprint-v5-2026-10-27",
+          "head_sha": "5c1b64ce080ae6fd3db8914fbe7250f71babc044"
+        },
+        {
+          "name": "gate/h3-footprint-v6-2026-10-27",
+          "head_sha": "61a8c81cdf2b0f484d024942c3fcc834557a89ad"
+        },
+        {
+          "name": "gate/h3-footprint-v7-2026-10-27",
+          "head_sha": "1679544a78b0b898044cc7607aec527cd884738b"
+        },
+        {
+          "name": "gate/h3-footprint-v8-2026-10-27",
+          "head_sha": "d5b002cf0802b54b5a18b81e6bb99a9566cdd5ff"
+        },
+        {
+          "name": "glm/h3-feasibility-evidence-2026-10-29",
+          "head_sha": "1bb90b4daa1dbe79436371123ad9f1e493d179e8"
+        },
+        {
+          "name": "glm/lc518-150-design-handoff-2026-11-01",
+          "head_sha": "3e9a29c9652a6ab4f6bab0919e386757280b2654"
+        },
+        {
+          "name": "glm/lc518-150-review-v1.2-2026-11-01",
+          "head_sha": "0e9b3fcea23cacaf81a63e2c910f47df54231005"
+        },
+        {
+          "name": "glm/lc518-150-work-order-clean-2026-11-01",
+          "head_sha": "4608922ee08cc579c4bca5b7aef9465504269422"
+        },
+        {
+          "name": "gpt/b1-computational-plan-2026-11-14",
+          "head_sha": "46d548f026b6aee23f31e0d2e2fe2a773bef609a"
+        },
+        {
+          "name": "gpt/b1-m1-rev1.2-review-chain-2026-11-14",
+          "head_sha": "ac06c6676982eed795db9cb04c6d91803b591ac7"
+        },
+        {
+          "name": "gpt/b1-v06-intake-repair-2026-11-23",
+          "head_sha": "a48cc9dfdc5af87661762f6be9b98e11030ce9b8"
+        },
+        {
+          "name": "gpt/b1-v06-intake-syntax-repair-2026-11-23",
+          "head_sha": "258c68df4a2ede77c0acd2e9ab0382080ae305b6"
+        },
+        {
+          "name": "gpt/b1-v17-census-instrument-review-2026-11-22",
+          "head_sha": "f19e2a0ba09f2161f290558da5f61abc9d3ab52a"
+        },
+        {
+          "name": "gpt/copilot-ai-review-resolution-2026-11-01",
+          "head_sha": "ad8742d813481ca1e57b25c0840eef602391394e"
+        },
+        {
+          "name": "gpt/errata-stage1-evidence-2026-12-02",
+          "head_sha": "3efea0779d94266322437266ad2af60002b0e953"
+        },
+        {
+          "name": "gpt/gate0-scientific-foundation-blueprint-2026-11-20",
+          "head_sha": "75e7b3862f31f137aa8f19488604ead1103c461f"
+        },
+        {
+          "name": "gpt/gate1-c4-c6-machinery-2026-11-23",
+          "head_sha": "fd853b214f84772da8031dbebd4aa1569bf518ca"
+        },
+        {
+          "name": "gpt/gate1-preparatory-reconciliation-2026-11-22",
+          "head_sha": "c5449012b810dd642b053be80043e419264c4689"
+        },
+        {
+          "name": "gpt/h3-v10-integrity-fix-2026-10-29",
+          "head_sha": "f9cc893acb6d715c2c93c4ca90e548bf9cf5c45f"
+        },
+        {
+          "name": "gpt/lc518-150-analysis-review-2026-11-02",
+          "head_sha": "511bc2099ecff74b4f850b169ceef7f853c334a0"
+        },
+        {
+          "name": "gpt/lc518-150-construction-work-order-2026-11-01",
+          "head_sha": "976ae04c712ad4720baf58f078fbb2518ba2acd1"
+        },
+        {
+          "name": "gpt/lc518-150-review-followup-2026-11-01",
+          "head_sha": "fa310c0f8dae1c6d3a58456fbb723df3a602bd85"
+        },
+        {
+          "name": "gpt/lc518-150-v1.2.2-atomic-acceptance-review-2026-11-01",
+          "head_sha": "4169f9b2f6ace5b5a2a7a6d330558d88db8080d1"
+        },
+        {
+          "name": "gpt/lc518-150-v1.2.2-c9-corrections-2026-11-01",
+          "head_sha": "60021ea34d60e341ccbd02b887bec9a2c6234095"
+        },
+        {
+          "name": "gpt/lc518-150-v1.2.2-claude-final-doc-fixes-2026-11-01",
+          "head_sha": "f81301037adb5e868922b192afce3f449adda0b5"
+        },
+        {
+          "name": "gpt/lc518-150-v1.2.2-claude-round2-fixes-2026-11-01",
+          "head_sha": "0e22a8512f5c41fdfa5da972c9f49e218e97efe4"
+        },
+        {
+          "name": "gpt/lc518-150-v1.2.2-heldout-first-2026-11-01",
+          "head_sha": "d7267b4596ab7909a82838ec1f5e3fdc2b94432f"
+        },
+        {
+          "name": "gpt/lc518-150-v1.2.2-heldout-first-claude-fixes-2026-11-01",
+          "head_sha": "96da10721ef6ec6ddbc43244cb970e0b889bf15f"
+        },
+        {
+          "name": "gpt/lc518-c2-revision6-draft-2026-12-03",
+          "head_sha": "7f5814da5235c0c716a2b8e3a32d9b0bad7b739b"
+        },
+        {
+          "name": "gpt/lc518-c2-revision7-draft-2026-12-03",
+          "head_sha": "e388dc4f8872dd89724e7036251c4830f3b6cc32"
+        },
+        {
+          "name": "gpt/lc518-c2-revision8-draft-2026-12-03",
+          "head_sha": "650031b9a35c2c78da12d967d33416b09f34ec38"
+        },
+        {
+          "name": "gpt/lc518-claim-b1-primary-2026-11-05",
+          "head_sha": "278429789a5a47b137471d87a9cb490739a723b7"
+        },
+        {
+          "name": "gpt/lc518-github-recovery-2026-11-02",
+          "head_sha": "a4ec1148698fe6612c5e873f1193069538a206e3"
+        },
+        {
+          "name": "gpt/lc518-instrument-qualification-register-2026-11-28",
+          "head_sha": "2b34817890d96fa6d32881b34c37e54b1c48105c"
+        },
+        {
+          "name": "gpt/lc518-m1si-audit-2026-11-17",
+          "head_sha": "7365ad5138595cd82736d325aea3fee28c85bcc0"
+        },
+        {
+          "name": "gpt/lc518-r2-c2-bounded-search-2026-12-03",
+          "head_sha": "2d57c5a33fb1071fe7203f51234dcb36967e19e6"
+        },
+        {
+          "name": "gpt/lc518-registry-candidate-final-2026-12-03",
+          "head_sha": "50f8178a5068c5299728ecd63a7aaf6ebcee5b6f"
+        },
+        {
+          "name": "gpt/lc518-v021-generation-protocol-2026-11-21",
+          "head_sha": "ca3d3987e9ada941d464e4a7f931064366df26fc"
+        },
+        {
+          "name": "gpt/lc518-v021-operational-strata-spec-2026-11-21",
+          "head_sha": "3c5387ad20eedf129d0e03c09b225430fa829844"
+        },
+        {
+          "name": "gpt/nov06-expanded-mutation-search-review-2026-11-10",
+          "head_sha": "bb027c1ce247a9a7d09fc09447400e8ff5a2e1cf"
+        },
+        {
+          "name": "gpt/r2-c1-clarifications-2026-12-02",
+          "head_sha": "416114eb9fa4eaca8dc2d277ccc96e4f79ba8209"
+        },
+        {
+          "name": "gpt/rev-d-review-corrections",
+          "head_sha": "e4bb6ee009dd57d38c7a3b5f6694d81043918f21"
+        },
+        {
+          "name": "gpt/stage1-status-addendum-2026-12-02",
+          "head_sha": "9306d702a7d5108450ba6d1d1a914292dea708b5"
+        },
+        {
+          "name": "integration/pycharm-study-consolidation-2026-12-02",
+          "head_sha": "d185f14c305a63f496a7572b2892b1343a83b666"
+        },
+        {
+          "name": "integration/stage1-evidence-2026-12-02",
+          "head_sha": "9309a6d24d04d5de98b9287921895c0c9a2ca6bb"
+        },
+        {
+          "name": "lc518-containment/foued2-patch-1",
+          "head_sha": "05abb63e7ed5a7802ff5f4f58e111ca85ac57679"
+        },
+        {
+          "name": "lc518-containment/master",
+          "head_sha": "fd4bcac903d97ed7d6bd2156775e9b0f9e433c15"
+        },
+        {
+          "name": "lc518-containment/recovery-2026-11-02",
+          "head_sha": "38e0b98a109448b495b162bc55fb9f24013be29c"
+        },
+        {
+          "name": "luna/lc518-issuance-record-2026-12-03",
+          "head_sha": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658"
+        },
+        {
+          "name": "master",
+          "head_sha": "2d57c5a33fb1071fe7203f51234dcb36967e19e6"
+        },
+        {
+          "name": "preserve/lc518-c2-repair-packet-2026-11-28",
+          "head_sha": "4ab5ce199a80dc6a2e8c6f382bcb6eeb3fa41b21"
+        },
+        {
+          "name": "research/concentration-math-spec",
+          "head_sha": "de39291d17a41b35109018b0f0d58541635adbbd"
+        },
+        {
+          "name": "research/h3-v4-anonymous-model-prototype-2026-10-28",
+          "head_sha": "0d2e2507f4d3aa6b93998449c0480915565f7eec"
+        },
+        {
+          "name": "review/a1-package",
+          "head_sha": "4551cacb757ca39aa31b88338f2abd0a67611cb5"
+        },
+        {
+          "name": "review/b1-analysis-plan-v1.6-transfer-2026-11-14",
+          "head_sha": "ac38d05f015450c7ff2c63f2f1073df47fcbbdd3"
+        },
+        {
+          "name": "review/coinchange-preflight-2026-12-01",
+          "head_sha": "17a5ecfaf86d9fccf4c926460aa384fda627e2c3"
+        },
+        {
+          "name": "review/concentration-formulation-2026-10-25",
+          "head_sha": "19b3d82cbbcc5d2a956ec52768c8ba6edbe1f64e"
+        },
+        {
+          "name": "review/feasibility-protocol-2026-10-25",
+          "head_sha": "47ef6923f7c640751a7887d48ac7e4619d029368"
+        },
+        {
+          "name": "review/glm-h3-evidence-audit-2026-10-29",
+          "head_sha": "ef1bb3730c917455c9c2f33a94b2c43740be1fc3"
+        },
+        {
+          "name": "review/h3-footprint-v8-postfreeze-audit-2026-10-27",
+          "head_sha": "ddad85b2600904ef98b37a407b0d46b759cb3e10"
+        },
+        {
+          "name": "review/h3-taxonomy-cell-rules-draft-2026-10-30",
+          "head_sha": "9592d45194c4ae1e60de92a9bee6a01297c09499"
+        },
+        {
+          "name": "review/lc518-c2-sequence-fixes-2026-11-28",
+          "head_sha": "2d42ff0c53f4bad1c006714e63c6e2020b626ee4"
+        },
+        {
+          "name": "review/lc518-c2-v05-transfer-2026-11-27",
+          "head_sha": "48e6d99149d23882f5770f9a27947894f6cdf31e"
+        },
+        {
+          "name": "review/lc518-c2-v07-corrected-2026-11-27",
+          "head_sha": "24e973fc8517d5467807446f915841896b65f8a4"
+        },
+        {
+          "name": "review/lc518-c9-dryrun-claude-2026-11-01",
+          "head_sha": "922af5a383d9ffec4a86b441c84ecaff0df56b19"
+        },
+        {
+          "name": "review/lc518-containment-r3-2026-11-04",
+          "head_sha": "cdbe43edf5b57bc6ccacc4b6079d7a72752f3076"
+        },
+        {
+          "name": "review/lc518-containment-r4-2026-11-04",
+          "head_sha": "2f42cf3d25bee7b2c3689edf609931497beea9ab"
+        },
+        {
+          "name": "review/lc518-containment-r5-2026-11-04",
+          "head_sha": "a1d3177678ba02b8ba14d8d62966e5d3b1064dc2"
+        },
+        {
+          "name": "review/lc518-provenance-transfer-2026-12-03",
+          "head_sha": "38dd5d32226472a3fa7f542a6a7d629101e44f44"
+        },
+        {
+          "name": "review/lc518-registry-experiment-candidate-2026-12-03",
+          "head_sha": "9284684e23d9f31821c955d8bf0e8819a78c2136"
+        },
+        {
+          "name": "review/lc518-registry-experiment-candidate-v2-2026-12-03",
+          "head_sha": "f8aa2ff0c725cd7821cff25e80a126c99fc921dd"
+        },
+        {
+          "name": "review/m3-addendum",
+          "head_sha": "c70a3870bc23fb973de4c8c7632f84ce0331bb33"
+        },
+        {
+          "name": "review/o2-package",
+          "head_sha": "4d7517a1a30f47d3c41fb9f0ee6eed4397e8e05e"
+        },
+        {
+          "name": "review/option-b-construction-audit",
+          "head_sha": "bec5d462a5f0c40fe44cac9d8915314943fd1634"
+        },
+        {
+          "name": "review/revd-package",
+          "head_sha": "eb46a2c9fe165b7f19f8c88f1e932f9e8df5a430"
+        },
+        {
+          "name": "review/reve-package",
+          "head_sha": "79f1d1f2c4a603dc7f15984e2697aab982065191"
+        },
+        {
+          "name": "review/revf-package",
+          "head_sha": "d9b491e8463358185c94e870fece646bd0fd9ef6"
+        },
+        {
+          "name": "review/revg-package",
+          "head_sha": "5ffbb6ed638a8c01e598a3946106ed6f7fee7339"
+        },
+        {
+          "name": "review/target-bridge-vdraft",
+          "head_sha": "c884685fa188e1eefd09524dd58c5ebb99de8de7"
+        },
+        {
+          "name": "transfer-artifacts",
+          "head_sha": "94a758ec9672adc7f4b89d89497f19868b4d48ca"
+        },
+        {
+          "name": "work/b1-census-intake-validator-2026-11-22",
+          "head_sha": "639ee3f7420f9a58f46ec7fc048df84900ff9b48"
+        },
+        {
+          "name": "work/b1-census-intake-validator-v02-2026-11-22",
+          "head_sha": "172624e8475b3e63bbd4658f2ef87d5f6cdb0a44"
+        },
+        {
+          "name": "work/glm-gate1-inputs-machinery-v1-2026-11-23",
+          "head_sha": "f86d5e9d373f37a05a8527c8e1f2477525608d01"
+        },
+        {
+          "name": "work/h3-v9-battery-hosted-agent-path-2026-10-28",
+          "head_sha": "d79996d2b0f5e95283c2db96bddae8ba17406d21"
+        },
+        {
+          "name": "work/h3-v10-hosted-executor-prototype-2026-10-29",
+          "head_sha": "8be642797c4a3f5c1c585894056920db4c699a78"
+        }
+      ]
+    },
+    {
+      "source": "GitHub path-history search",
+      "actor": "GPT",
+      "method": "commits?path=adoptions/LC518-R2-C2/ on four named refs",
+      "result": [
+        {
+          "ref": "master",
+          "commits": 0
+        },
+        {
+          "ref": "archive/lc518-c2-superseded-history-2026-11-28",
+          "commits": 0
+        },
+        {
+          "ref": "preserve/lc518-c2-repair-packet-2026-11-28",
+          "commits": 0
+        },
+        {
+          "ref": "review/lc518-c2-sequence-fixes-2026-11-28",
+          "commits": 0
+        }
+      ],
+      "scope": "Four refs only."
+    },
+    {
+      "source": "GitHub master registry-directory lookup",
+      "actor": "GPT",
+      "method": "GET contents/registry?ref=master",
+      "result": "404 NOT FOUND at master 2d57c5a33fb1071fe7203f51234dcb36967e19e6."
+    },
+    {
+      "source": "Targeted candidate-history file reads",
+      "actor": "GPT",
+      "method": "Read-only file retrieval from four candidate-history refs",
+      "branches": [
+        "review/lc518-registry-experiment-candidate-2026-12-03",
+        "review/lc518-registry-experiment-candidate-v2-2026-12-03",
+        "gpt/lc518-registry-candidate-final-2026-12-03",
+        "luna/lc518-issuance-record-2026-12-03"
+      ],
+      "artifacts": [
+        {
+          "branch": "review/lc518-registry-experiment-candidate-2026-12-03",
+          "commit": "9284684e23d9f31821c955d8bf0e8819a78c2136",
+          "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
+          "blob_sha1": "29b0fc7a65728128b1a3bccc39f66642c53bd24c",
+          "purpose": "D7B3 proposal and original CSPRNG assertion"
+        },
+        {
+          "branch": "review/lc518-registry-experiment-candidate-2026-12-03",
+          "commit": "9284684e23d9f31821c955d8bf0e8819a78c2136",
+          "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+          "blob_sha1": "7e555fc81f6d7f0e5bdec0ba94c759db149eb905",
+          "purpose": "initial search record"
+        },
+        {
+          "branch": "review/lc518-registry-experiment-candidate-v2-2026-12-03",
+          "commit": "f8aa2ff0c725cd7821cff25e80a126c99fc921dd",
+          "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
+          "blob_sha1": "824cb2f5ee76d92251b3de391a0fa6d026000d22",
+          "purpose": "BEFA proposal and D7B3 retirement"
+        },
+        {
+          "branch": "review/lc518-registry-experiment-candidate-v2-2026-12-03",
+          "commit": "f8aa2ff0c725cd7821cff25e80a126c99fc921dd",
+          "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+          "blob_sha1": "6c569967742433851d0cad9c20cbae000aac8024",
+          "purpose": "intermediate search record"
+        },
+        {
+          "branch": "gpt/lc518-registry-candidate-final-2026-12-03",
+          "commit": "50f8178a5068c5299728ecd63a7aaf6ebcee5b6f",
+          "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+          "blob_sha1": "d63922d71e99a8c2dbc8ffb0434980b9994c661d",
+          "purpose": "prior GPT report of 104-head content scan"
+        },
+        {
+          "branch": "gpt/lc518-registry-candidate-final-2026-12-03",
+          "commit": "50f8178a5068c5299728ecd63a7aaf6ebcee5b6f",
+          "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
+          "blob_sha1": "824cb2f5ee76d92251b3de391a0fa6d026000d22",
+          "purpose": "BEFA proposal; reported token generation"
+        },
+        {
+          "branch": "luna/lc518-issuance-record-2026-12-03",
+          "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+          "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+          "blob_sha1": "1bc16938d7ff2e5d802849bc952926534e3dbad6",
+          "purpose": "Luna carried-forward search report"
+        },
+        {
+          "branch": "luna/lc518-issuance-record-2026-12-03",
+          "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+          "path": "registry/ISSUANCE_RECORD_2026-12-03.md",
+          "blob_sha1": "dd5d698b658e0e1e85a49513abbae6c3c9ba3b38",
+          "purpose": "unsigned non-issuance statement"
+        },
+        {
+          "branch": "luna/lc518-issuance-record-2026-12-03",
+          "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+          "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
+          "blob_sha1": "01c27b143d541cca1db2fce51a2eb897384601ba",
+          "purpose": "BEFA candidate"
+        },
+        {
+          "branch": "luna/lc518-issuance-record-2026-12-03",
+          "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+          "path": "registry/OWNER_SIGNATURE_RECORD_2026-12-03.md",
+          "blob_sha1": "76d658b18d0527905b6ec0d6aa92f61745566e05",
+          "purpose": "owner instruction transcription"
+        },
+        {
+          "branch": "luna/lc518-issuance-record-2026-12-03",
+          "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+          "path": "registry/SHA256SUMS.txt",
+          "blob_sha1": "b54e2a973ec6c28d4865183dd734ef1d6a274465",
+          "purpose": "PR22 bundle manifest"
+        },
+        {
+          "branch": "luna/lc518-issuance-record-2026-12-03",
+          "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+          "path": "registry/TEST_OUTPUT_2026-12-03.txt",
+          "blob_sha1": "93c25e190449d00148e16f8aa85c1b954426e1f3",
+          "purpose": "prior validator test output, not rerun"
+        },
+        {
+          "branch": "luna/lc518-issuance-record-2026-12-03",
+          "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+          "path": "registry/validate_lc518_experiment_id_candidate.py",
+          "blob_sha1": "8fa4144a84fd13e4a882b2cfae3f3513d31f5860",
+          "purpose": "candidate validator"
+        },
+        {
+          "branch": "gpt/lc518-c2-revision8-draft-2026-12-03",
+          "commit": "650031b9a35c2c78da12d967d33416b09f34ec38",
+          "path": "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV8_DRAFT_2026-12-03.md",
+          "blob_sha1": "e32c8310fb0272fe044f82e40706ab2184ae0f32",
+          "sha256": "19395e45e8a66c76a7298c4716bacb42c6d190e0c3334e4aaaa71535d41bbcf1",
+          "purpose": "Revision 8 approved protocol basis"
+        },
+        {
+          "branch": "review/lc518-c2-v07-corrected-2026-11-27",
+          "commit": "8cfa2bbfa90d868b12958e0b09ea8a5c3360d58e",
+          "path": "reviews/LC518_R2_C2_SELECTION_PROTOCOL_v0.7_OWNER_ADOPTION_LOCK_2026-11-27.md",
+          "blob_sha1": "c3f67c4eb37115a4469d184fe7a5d24a0c52bf7a",
+          "purpose": "original v0.7 adoption/lock-attempt record"
+        },
+        {
+          "branch": "review/lc518-c2-v07-corrected-2026-11-27",
+          "commit": "24e973fc8517d5467807446f915841896b65f8a4",
+          "path": "reviews/LC518_R2_C2_SELECTION_PROTOCOL_v0.7_OWNER_ADOPTION_LOCK_2026-11-27.md",
+          "blob_sha1": "19306f19d481aa930a5d00a807ade74eb9d22fdb",
+          "purpose": "later voided v0.7 record"
+        }
+      ],
+      "scope": "Selected files only, not full branch blob scans."
+    },
+    {
+      "source": "PR #22 read-only inspection",
+      "actor": "GPT",
+      "method": "PR metadata, changed-file list, commits, issue comments, reviews and all seven changed file contents",
+      "result": {
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "head": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+        "changed_files_read": 7
+      },
+      "boundary": "No PR #22 content/ref/comments/metadata modified."
+    },
+    {
+      "source": "GitHub issue search",
+      "actor": "GPT",
+      "method": "Repo-scoped issue searches for D7B3, BEFA and C2 registry terms",
+      "result": "No matching issues returned."
+    },
+    {
+      "source": "ChatGPT Library semantic retrieval",
+      "actor": "GPT",
+      "method": "Ranked semantic files.search for exact IDs and related C2/GLM/Luna topics",
+      "result": "Related prior documents and GLM custodian note retrieved; no corpus-wide literal scan.",
+      "limit": "Ranked semantic retrieval is not exhaustive."
+    },
+    {
+      "source": {
+        "title": "Pasted markdown(20261203-102621).md",
+        "file_id": "file_000000002f2881f491fd0e1ff2463974",
+        "section": "§3"
+      },
+      "actor": "GLM; note read by GPT",
+      "method": "GLM reports searching its held download/ and upload/ records for registry ID, experiment ID, LC518-EXP*, LC518-REG*",
+      "result": "GLM reports no issuing artefact in its held Library; retains UNLOCATED / UNKNOWN.",
+      "grade": "GLM-REPORTED; GPT read the note but did not directly search GLM's underlying Library."
+    }
+  ],
+  "prior_search_reports_reviewed": [
+    {
+      "branch": "review/lc518-registry-experiment-candidate-2026-12-03",
+      "commit": "9284684e23d9f31821c955d8bf0e8819a78c2136",
+      "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+      "blob": "7e555fc81f6d7f0e5bdec0ba94c759db149eb905",
+      "summary": "Default-branch D7B3 searches zero; 102 refs enumerated but not full content scan.",
+      "grade": "PRIOR GPT REPORT READ; NOT RERUN."
+    },
+    {
+      "branch": "review/lc518-registry-experiment-candidate-v2-2026-12-03",
+      "commit": "f8aa2ff0c725cd7821cff25e80a126c99fc921dd",
+      "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+      "blob": "6c569967742433851d0cad9c20cbae000aac8024",
+      "summary": "103 refs enumerated; 102 other refs not content-scanned at that stage.",
+      "grade": "PRIOR GPT REPORT READ; NOT RERUN."
+    },
+    {
+      "branch": "gpt/lc518-registry-candidate-final-2026-12-03",
+      "commit": "50f8178a5068c5299728ecd63a7aaf6ebcee5b6f",
+      "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+      "blob": "d63922d71e99a8c2dbc8ffb0434980b9994c661d",
+      "summary": "Prior GPT report claims git ls-remote/fetch of 104 advertised origin refs and git grep -l -a -F scans for four full ID/token values; reports D7B3 on original/v2 candidate refs and BEFA on v2.",
+      "command": "$refs = @(git for-each-ref '--format=%(refname)' refs/remotes/origin/ | Where-Object { $_ -ne 'refs/remotes/origin/HEAD' }); foreach ($token in @('LC518-EXPERIMENT-20261203-D7B3FF9DF2324B538B7EBCDE4465BAD3','D7B3FF9DF2324B538B7EBCDE4465BAD3','LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA','BEFAFCDDAE3F428080E0E5E904DDD2FA')) { git grep '-l' '-a' '-F' $token @refs }",
+      "grade": "PRIOR GPT REPORT READ; NOT RERUN OR INDEPENDENTLY REPRODUCED.",
+      "limit": "Exact 104-ref name/head list was not preserved; current enumeration has more refs, so the difference cannot be reconciled by identity."
+    },
+    {
+      "branch": "luna/lc518-issuance-record-2026-12-03",
+      "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+      "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+      "blob": "1bc16938d7ff2e5d802849bc952926534e3dbad6",
+      "summary": "Carries forward 104-head report and owner/agent-reported Gmail, Drive, GLM and Luna results.",
+      "grade": "PR22 SOURCE READ; external account searches not raw connector logs in this turn."
+    }
+  ],
+  "owner_reported_searches": [
+    {
+      "source": "https://github.com/foued2/failure-concentration-study/pull/22#issuecomment-7389863735",
+      "actor": "Prior GPT search as described by owner/PR22",
+      "scope": [
+        "LC518-R2-C2",
+        "LC518-EXPERIMENT",
+        "registry/experiment-ID",
+        "OAC/owner-adoption",
+        "broader LC518 correspondence",
+        "Spam",
+        "Trash"
+      ],
+      "result_reported": "Owner says nine LC518 matching messages were GitHub PR/workflow notifications. Luna report says 191 Trash messages enumerated and five Trash LC518 mentions, all PR/workflow notices.",
+      "grade": "REPORTED; NOT RERUN."
+    },
+    {
+      "source": "https://github.com/foued2/failure-concentration-study/pull/22#issuecomment-7389863735",
+      "actor": "Prior connected-account search as relayed by owner",
+      "scope": [
+        "LC518-R2-C2",
+        "candidate tokens",
+        "registry filenames",
+        "OAC"
+      ],
+      "result_reported": "One connected account reportedly returned no matches; second reportedly returned 403 insufficient OAuth scopes.",
+      "grade": "REPORTED; NOT RERUN."
+    },
+    {
+      "source": "https://github.com/foued2/failure-concentration-study/pull/22#issuecomment-7390141049",
+      "actor": "Luna per owner report",
+      "scope": "No exact command/path/log supplied.",
+      "result_reported": "Owner reports no prior ID found.",
+      "grade": "REPORTED ONLY; NOT REPRODUCED BY GPT."
+    },
+    {
+      "source": "Claude independent search",
+      "actor": "Claude",
+      "scope": "Search acknowledged; exact systems, queries, timestamp and logs not supplied to GPT.",
+      "result_reported": "No source-specific result attributed by GPT.",
+      "grade": "CLAUDE TO SUPPLY/VERIFY HER SEARCH INVENTORY."
+    }
+  ],
+  "repo_evidence_artifacts": [
+    {
+      "branch": "review/lc518-registry-experiment-candidate-2026-12-03",
+      "commit": "9284684e23d9f31821c955d8bf0e8819a78c2136",
+      "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
+      "blob_sha1": "29b0fc7a65728128b1a3bccc39f66642c53bd24c",
+      "purpose": "D7B3 proposal and original CSPRNG assertion"
+    },
+    {
+      "branch": "review/lc518-registry-experiment-candidate-2026-12-03",
+      "commit": "9284684e23d9f31821c955d8bf0e8819a78c2136",
+      "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+      "blob_sha1": "7e555fc81f6d7f0e5bdec0ba94c759db149eb905",
+      "purpose": "initial search record"
+    },
+    {
+      "branch": "review/lc518-registry-experiment-candidate-v2-2026-12-03",
+      "commit": "f8aa2ff0c725cd7821cff25e80a126c99fc921dd",
+      "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
+      "blob_sha1": "824cb2f5ee76d92251b3de391a0fa6d026000d22",
+      "purpose": "BEFA proposal and D7B3 retirement"
+    },
+    {
+      "branch": "review/lc518-registry-experiment-candidate-v2-2026-12-03",
+      "commit": "f8aa2ff0c725cd7821cff25e80a126c99fc921dd",
+      "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+      "blob_sha1": "6c569967742433851d0cad9c20cbae000aac8024",
+      "purpose": "intermediate search record"
+    },
+    {
+      "branch": "gpt/lc518-registry-candidate-final-2026-12-03",
+      "commit": "50f8178a5068c5299728ecd63a7aaf6ebcee5b6f",
+      "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+      "blob_sha1": "d63922d71e99a8c2dbc8ffb0434980b9994c661d",
+      "purpose": "prior GPT report of 104-head content scan"
+    },
+    {
+      "branch": "gpt/lc518-registry-candidate-final-2026-12-03",
+      "commit": "50f8178a5068c5299728ecd63a7aaf6ebcee5b6f",
+      "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
+      "blob_sha1": "824cb2f5ee76d92251b3de391a0fa6d026000d22",
+      "purpose": "BEFA proposal; reported token generation"
+    },
+    {
+      "branch": "luna/lc518-issuance-record-2026-12-03",
+      "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+      "path": "registry/COLLISION_SEARCH_2026-12-03.md",
+      "blob_sha1": "1bc16938d7ff2e5d802849bc952926534e3dbad6",
+      "purpose": "Luna carried-forward search report"
+    },
+    {
+      "branch": "luna/lc518-issuance-record-2026-12-03",
+      "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+      "path": "registry/ISSUANCE_RECORD_2026-12-03.md",
+      "blob_sha1": "dd5d698b658e0e1e85a49513abbae6c3c9ba3b38",
+      "purpose": "unsigned non-issuance statement"
+    },
+    {
+      "branch": "luna/lc518-issuance-record-2026-12-03",
+      "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+      "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
+      "blob_sha1": "01c27b143d541cca1db2fce51a2eb897384601ba",
+      "purpose": "BEFA candidate"
+    },
+    {
+      "branch": "luna/lc518-issuance-record-2026-12-03",
+      "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+      "path": "registry/OWNER_SIGNATURE_RECORD_2026-12-03.md",
+      "blob_sha1": "76d658b18d0527905b6ec0d6aa92f61745566e05",
+      "purpose": "owner instruction transcription"
+    },
+    {
+      "branch": "luna/lc518-issuance-record-2026-12-03",
+      "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+      "path": "registry/SHA256SUMS.txt",
+      "blob_sha1": "b54e2a973ec6c28d4865183dd734ef1d6a274465",
+      "purpose": "PR22 bundle manifest"
+    },
+    {
+      "branch": "luna/lc518-issuance-record-2026-12-03",
+      "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+      "path": "registry/TEST_OUTPUT_2026-12-03.txt",
+      "blob_sha1": "93c25e190449d00148e16f8aa85c1b954426e1f3",
+      "purpose": "prior validator test output, not rerun"
+    },
+    {
+      "branch": "luna/lc518-issuance-record-2026-12-03",
+      "commit": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
+      "path": "registry/validate_lc518_experiment_id_candidate.py",
+      "blob_sha1": "8fa4144a84fd13e4a882b2cfae3f3513d31f5860",
+      "purpose": "candidate validator"
+    },
+    {
+      "branch": "gpt/lc518-c2-revision8-draft-2026-12-03",
+      "commit": "650031b9a35c2c78da12d967d33416b09f34ec38",
+      "path": "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV8_DRAFT_2026-12-03.md",
+      "blob_sha1": "e32c8310fb0272fe044f82e40706ab2184ae0f32",
+      "sha256": "19395e45e8a66c76a7298c4716bacb42c6d190e0c3334e4aaaa71535d41bbcf1",
+      "purpose": "Revision 8 approved protocol basis"
+    },
+    {
+      "branch": "review/lc518-c2-v07-corrected-2026-11-27",
+      "commit": "8cfa2bbfa90d868b12958e0b09ea8a5c3360d58e",
+      "path": "reviews/LC518_R2_C2_SELECTION_PROTOCOL_v0.7_OWNER_ADOPTION_LOCK_2026-11-27.md",
+      "blob_sha1": "c3f67c4eb37115a4469d184fe7a5d24a0c52bf7a",
+      "purpose": "original v0.7 adoption/lock-attempt record"
+    },
+    {
+      "branch": "review/lc518-c2-v07-corrected-2026-11-27",
+      "commit": "24e973fc8517d5467807446f915841896b65f8a4",
+      "path": "reviews/LC518_R2_C2_SELECTION_PROTOCOL_v0.7_OWNER_ADOPTION_LOCK_2026-11-27.md",
+      "blob_sha1": "19306f19d481aa930a5d00a807ade74eb9d22fdb",
+      "purpose": "later voided v0.7 record"
+    }
+  ],
+  "owner_evidence_comments": [
+    "https://github.com/foued2/failure-concentration-study/pull/22#issuecomment-7389281755",
+    "https://github.com/foued2/failure-concentration-study/pull/22#issuecomment-7389863735",
+    "https://github.com/foued2/failure-concentration-study/pull/22#issuecomment-7390141049"
+  ],
+  "sources_not_searched_or_unavailable": [
+    {
+      "source": "External/private registries and owner-controlled stores not connected/supplied",
+      "status": "NOT SEARCHED"
+    },
+    {
+      "source": "Second connected Google Drive account",
+      "status": "UNAVAILABLE — prior 403 insufficient OAuth scopes"
+    },
+    {
+      "source": "Deleted/unadvertised Git refs, unreachable Git objects, other remotes and other repositories",
+      "status": "NOT SEARCHED"
+    },
+    {
+      "source": "Full content of all current branch refs",
+      "status": "NOT SEARCHED IN THIS TURN; refs enumerated only"
+    },
+    {
+      "source": "Luna PC/local agent workspace",
+      "status": "NOT DIRECTLY SEARCHED BY GPT"
+    },
+    {
+      "source": "GLM underlying Library files",
+      "status": "NOT DIRECTLY SEARCHED BY GPT; only the custodian note was read"
+    },
+    {
+      "source": "Claude search systems",
+      "status": "NOT REPRODUCED; exact source inventory/log not supplied"
+    },
+    {
+      "source": "Unindexed/inaccessible ChatGPT Library content",
+      "status": "NOT FULLY SEARCHED"
+    },
+    {
+      "source": "Other private communications/storage accounts and external archives",
+      "status": "NOT SEARCHED"
+    }
+  ],
+  "limitations": [
+    "This is a bounded finding, not global nonexistence or uniqueness proof.",
+    "The exact result phrase concerns registry-entry/ID discovery within the stated scope; it does not establish that no prior identifier ever existed.",
+    "Current GitHub code search is the searchable default-branch index only.",
+    "Current refs were enumerated but all were not content-scanned. A prior GPT report claims a scan of 104 refs but did not preserve the full ref list.",
+    "Gmail/Drive findings are prior GPT/owner-reported results, not fresh raw connector logs.",
+    "GLM/Luna results are attributed reports; GPT did not directly search those underlying stores.",
+    "Historical v0.7 voided adoption/lock attempt is disclosed; its §9.1 consumed-attempt classification is unresolved."
+  ],
+  "owner_authorization": {
+    "status": "NOT YET PROVIDED",
+    "next_step": "Claude reviews the exact search JSON and separate token inventory, classifies the historical v0.7 attempt, and prepares one verbatim owner instruction citing this JSON SHA-256 and accepting the documented limitations.",
+    "instruction_path": null
+  },
+  "authority_effects": {
+    "registry_entry_created": false,
+    "experiment_id_issued": false,
+    "candidate_canonicalized": false,
+    "OAC_created": false,
+    "protocol_adopted": false,
+    "lock_created": false,
+    "target_derivation_authorized": false,
+    "draw_authorized": false,
+    "pair_selection_authorized": false,
+    "solver_construction_or_execution_authorized": false,
+    "scientific_claim_authorized": false
+  }
+}
