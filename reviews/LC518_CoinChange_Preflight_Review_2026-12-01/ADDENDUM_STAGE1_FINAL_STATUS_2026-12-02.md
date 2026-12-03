@@ -15,7 +15,7 @@ The JSON's `partial_run_report.normalized_ast_diversity_reported` value (one nor
 
 Those files retain their original bytes and hashes. This addendum is the later status record; it does not silently rewrite the historical package or its checksum chain.
 
-## 2. Adopted Stage 1 disposition
+## 2. Stage 1 disposition (operative on merge)
 
 Stage 1 is **CLOSED as a terminal partial exploratory generation run**. It is not a completed 30-request collection, and its formal screen was not evaluated.
 
