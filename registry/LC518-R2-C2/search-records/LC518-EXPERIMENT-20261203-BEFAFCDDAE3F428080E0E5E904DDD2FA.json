@@ -49,6 +49,11 @@
         "branch": "gpt/lc518-c2-revision7-draft-2026-12-03",
         "head": "e388dc4f8872dd89724e7036251c4830f3b6cc32",
         "scope": "Revision 7 draft/branch comparison"
+      },
+      {
+        "branch": "review/lc518-provenance-transfer-2026-12-03",
+        "head": "38dd5d32226472a3fa7f542a6a7d629101e44f44",
+        "scope": "read-only comparison with master: diverged, 2 commits ahead and 5 behind; merge base a1ea722cf21ebd566742068fb16690ac6b55c7e1; all five additive transfer files inspected from this branch"
       }
     ],
     "pr22": {
@@ -108,6 +113,39 @@
         "branch": "gpt/lc518-c2-revision8-draft-2026-12-03",
         "blob": "e32c8310fb0272fe044f82e40706ab2184ae0f32",
         "finding": "unadopted; §9.1.1 selected-token CSPRNG requirement"
+      },
+      {
+        "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/SHA256SUMS",
+        "blob": "40273d4c2965fceac216472a0c3a3ccb9c69e0bc",
+        "role": "checksum manifest for three primary GLM records",
+        "branch": "review/lc518-provenance-transfer-2026-12-03"
+      },
+      {
+        "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/TRANSFER_NOTE_2026-12-03.md",
+        "blob": "06a93e92b725bc67a539c4e3f2810104b40b1cdd",
+        "role": "transfer note and byte inventory; current exact version inspected",
+        "branch": "review/lc518-provenance-transfer-2026-12-03"
+      },
+      {
+        "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/lc518-glm-record-c2-provenance-pin-registry-id-unlocated-2026-12-03.md",
+        "blob": "d1bd88d8ad99ca09e13d71e87f2a8ecca1b1f542",
+        "sha256": "a7f92f7267b10144063c2b0cb15bfe32e9d8d8b38945d198f2c20835935c3fed",
+        "role": "GLM record: registry ID UNLOCATED / UNKNOWN; no authorization consequence",
+        "branch": "review/lc518-provenance-transfer-2026-12-03"
+      },
+      {
+        "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/lc518-glm-workflow-disposition-note-2026-11-25.md",
+        "blob": "516294509eaeeabc2364854fc546cb0efb090f66",
+        "sha256": "9acbc9c85118ec45a1263462094252381a7a8ff6091980dbe8587bfc74d19faf",
+        "role": "GLM workflow disposition note",
+        "branch": "review/lc518-provenance-transfer-2026-12-03"
+      },
+      {
+        "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/lc518-v011-independent-review-2026-11-25.md",
+        "blob": "20c67ec2062536174abfd10131ed011905b022b3",
+        "sha256": "3b912b3dc59b13ef4749028fb5680125d63595f4ec8f9049b2fecb5a66e251a7",
+        "role": "GLM independent review; C2 condition in that review is not the LC518-R2-C2 experiment ID",
+        "branch": "review/lc518-provenance-transfer-2026-12-03"
       }
     ],
     "non_GitHub_searches": {
@@ -132,7 +170,15 @@
         "limitations": "Not an exhaustive export of all conversations/tool traces."
       }
     },
-    "inventory_scope": "Two full candidate tokens are explicitly identified in the examined route records. This is not exhaustive visibility into unsearched private/external systems, all historical/deleted refs, every PC folder, or every archive."
+    "inventory_scope": "The ordered inventory contains every complete candidate token found in the reviewed records within the documented search scope: D7B3 and BEFA. It is not a global inventory of every token that may exist in unsearched, inaccessible, private, external, historical, deleted, or unindexed sources. The owner has accepted those limitations. Any additional pre-OAC C2 registry ID, entry, OAC, lock-ref event, consumed-attempt record, or candidate token discovered before OAC publication requires the stop-and-lineage-review rule; no replacement or parallel root is permitted.",
+    "glm_transfer_verification": {
+      "status": "VERIFIED_FROM_CURRENT_GITHUB_BRANCH_BYTES",
+      "branch": "review/lc518-provenance-transfer-2026-12-03",
+      "head": "38dd5d32226472a3fa7f542a6a7d629101e44f44",
+      "comparison": "2 commits ahead, 5 behind master; merge base a1ea722cf21ebd566742068fb16690ac6b55c7e1",
+      "finding": "GLM's 2026-12-03 pin record says the owner did not know whether a registry ID had been issued outside the repository; status UNLOCATED / UNKNOWN, not a denial. The GLM v0.1.1 C2 item is a review condition, not the LC518-R2-C2 experiment ID. The record authorizes no repository change, selection, adoption, or execution.",
+      "checksums": "The current SHA256SUMS file pins the three primary record digests shown in the manifest; these are the exact digests recorded in the current transfer note."
+    }
   },
   "generated_token_inventory": [
     {
@@ -149,7 +195,7 @@
       "format": "32 uppercase hex; UUIDv4 version/variant bit shape only",
       "provenance_status": "LITERAL_INSERTION_REPORTED_FIRST_HAND; source/time/context unknown",
       "prior_disposition": "RETIRED_NOT_SIGNABLE in hold record under prior draft rule; historical status preserved",
-      "proposed_disposition": "NOT_SELECTED_UNISSUED_HISTORICAL_PROPOSAL",
+      "proposed_disposition": "NOT_SELECTED_UNISSUED_HISTORICAL_PROPOSAL; prior RETIRED_NOT_SIGNABLE label is preserved only as historical disposition under the earlier draft rule",
       "evidence_refs": [
         "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_INITIAL_ROOT_HOLD_2026-12-04.md",
         "https://github.com/foued2/failure-concentration-study/commit/9284684e23d9f31821c955d8bf0e8819a78c2136"
@@ -169,7 +215,7 @@
       "format": "32 uppercase hex; UUIDv4 bit shape reported PASS by validator",
       "provenance_status": "REPORTED_NOT_INDEPENDENTLY_VERIFIED; not disproven",
       "prior_disposition": "UNSIGNED_CANDIDATE_NOT_ISSUED",
-      "proposed_disposition": "SELECTED_INITIAL_ROOT_PENDING_REVIEW",
+      "proposed_disposition": "SELECTED_INITIAL_ROOT",
       "evidence_refs": [
         "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json (Luna branch)",
         "registry/TEST_OUTPUT_2026-12-03.txt (Luna branch)",
@@ -187,8 +233,12 @@
     "scientific_effect": "ID does not determine scientific randomness or pair identity."
   },
   "owner_limits_acceptance": {
-    "basis": "Owner's 2026-12-04 instruction read in context of BEFA candidate",
-    "scope": "Advances BEFA as one proposed administrative ID only; no global absence claim and no waiver of Claude's review",
-    "status": "SUBMITTED_FOR_CLAUDE_REVIEW"
-  }
+    "basis": "Owner's 2026-12-04 direct response to Claude's immediately preceding two-part request: designate exact BEFA identifier as sole initial root and accept the listed bounded-search limitations.",
+    "exact_instruction": "OK AUTHORIZE BEFA FIFA AND PROCEED TO THE SCIENCE OF C2",
+    "selected_experiment_id": "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
+    "selected_token": "BEFAFCDDAE3F428080E0E5E904DDD2FA",
+    "scope": "Sole initial root for LC518-R2-C2; acceptance of all limitations enumerated in search_scope; no global absence or uniqueness claim and no waiver of Claude's exact reviews or the later adoption, OAC, lock, and execution gates.",
+    "status": "ACCEPTED_BY_OWNER_2026-12-04"
+  },
+  "inventory_scope": "The ordered inventory contains every complete candidate token found in the reviewed records within the documented search scope: D7B3 and BEFA. It is not a global inventory of every token that may exist in unsearched, inaccessible, private, external, historical, deleted, or unindexed sources. The owner has accepted those limitations. Any additional pre-OAC C2 registry ID, entry, OAC, lock-ref event, consumed-attempt record, or candidate token discovered before OAC publication requires the stop-and-lineage-review rule; no replacement or parallel root is permitted."
 }
