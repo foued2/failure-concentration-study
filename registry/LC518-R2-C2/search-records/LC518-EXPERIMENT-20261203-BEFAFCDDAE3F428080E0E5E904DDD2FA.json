@@ -62,16 +62,17 @@
         "voiding": "52144469255 at 2026-11-27T16:42:33Z",
         "source": "Owner PR #22 comment 7389281755; raw Activity responses were not fetched in this turn."
       },
-      "revision8_classification": "NOT A REVISION 8 CONSUMED-ATTEMPT RECORD — CLAUDE REVIEWER CLASSIFICATION, 2026-12-04.",
+      "revision8_classification": "NOT A REVISION 8 CONSUMED-ATTEMPT RECORD — CLAUDE REVIEWER CLASSIFICATION, 2026-12-04; BASIS AND LIMITATIONS QUALIFIED BELOW.",
       "claude_ruling": {
         "reviewer": "Claude",
         "ruling_date_utc": "2026-12-04",
         "classification": "DISCLOSED HISTORICAL RECORD; NOT A REVISION 8 CONSUMED ATTEMPT.",
         "basis": [
-          "Claude classifies the v0.7 attempt as not consumed under Revision 8 §9.1.",
-          "No OAC was created for this attempt; no canonical Revision 8 lock ref was used; neither v0.7 record version contains an experiment_id or registry-issued experiment ID.",
-          "The later v0.7 record is expressly marked VOID FOR PRODUCTION USE. It states that the record was committed after the target round's scheduled time and records that no production beacon was queried, no seed was derived, and no pair was selected.",
-          "The voided record gives the attempted record time as 2026-11-27T16:41:59Z and the target round's scheduled time as 2026-11-27T16:41:48Z; the recorded difference is 11 seconds."
+          "Claude classifies this disclosed v0.7 attempt as not a Revision 8 consumed-attempt record under §9.1.",
+          "Revision 8 is dated 2026-12-03; the disclosed v0.7 attempt occurred on 2026-11-27. The v0.7 attempt therefore predates Revision 8 and could not have followed the later Revision 8 OAC/canonical-lock-ref lifecycle. This temporal fact alone does not resolve whether the earlier event should count as a prior consumed-attempt record for the broad §9.1 initial-root exclusion.",
+          "Neither v0.7 record version contains an experiment_id or registry-issued experiment ID, and no OAC is identified for the attempt. The absence of a Revision 8 canonical lock ref is not, by itself, proof that no earlier attempt or use occurred.",
+          "The later v0.7 record is expressly marked VOID FOR PRODUCTION USE. It states that no production beacon was queried, no seed was derived, and no pair was selected. The non-consumption assessment therefore depends materially on those statements and the corroborating finding attributed by Claude to a Gemini archive.",
+          "The voided record gives the attempted record/push time as 2026-11-27T16:41:59Z and the target round's scheduled time as 2026-11-27T16:41:48Z, an 11-second difference. If the beacon was published at its scheduled time, the target value may already have been publicly available before the attempted record was committed. This timing fact does not establish that anyone queried, derived, or used it; it makes the no-derivation evidence a material part of the ruling."
         ],
         "owner_reported_activity_events": {
           "first_attempt_push": "52144406651 at 2026-11-27T16:41:59Z",
@@ -81,21 +82,59 @@
         "gemini_archive_finding": {
           "finding": "No production beacon, seed, or pair was consumed by the v0.7 attempt.",
           "attribution": "Claude cites the Gemini archive's finding.",
-          "evidence_status": "CLAUDE-REPORTED; exact Gemini archive artifact path, immutable ref, and digest were not supplied to GPT in this review."
+          "evidence_status": "CLAUDE-REPORTED; exact Gemini archive artifact path, immutable ref, and digest were not supplied to GPT in this review. The record's no-beacon/no-seed/no-pair non-consumption conclusion is therefore not independently reproduced by GPT."
         },
         "raw_activity_evidence_status": "RAW ACTIVITY EVENT BODIES WERE NOT FETCHED OR INDEPENDENTLY REPRODUCED IN THIS REVIEW. The event IDs and timestamps above remain owner-reported.",
-        "reversal_condition": "Any evidence that a production beacon, seed, or pair was derived from the v0.7 target triggers the Revision 8 §9.1 lineage hold.",
-        "limitation": "This is Claude's classification of the disclosed v0.7 record only; it is not a finding that no other consumed-attempt record or historical event exists."
+        "reversal_condition": "Any evidence that the production beacon for the v0.7 target was queried or that a seed or pair was derived/used from that target triggers the Revision 8 §9.1 lineage hold. This condition remains prominent because the target's scheduled time preceded the recorded attempt time by 11 seconds.",
+        "limitation": "This is Claude's classification of the disclosed v0.7 record only; it is not a finding that no other consumed-attempt record or historical event exists.",
+        "additional_limitation": "Claude's ruling is a reviewer classification based on the disclosed v0.7 record and attributed non-consumption evidence. It is not based solely on the fact that the attempt predates Revision 8, and it is not a finding that no other consumed-attempt record or historical event exists."
       }
     },
-    "consumed_attempt_gate": "CLEAR WITH RESPECT TO THE DISCLOSED V0.7 RECORD PER CLAUDE'S 2026-12-04 CLASSIFICATION; NOT A CERTIFICATION THAT NO OTHER CONSUMED-ATTEMPT RECORD OR HISTORICAL ACTIVITY EVENT EXISTS.",
+    "consumed_attempt_gate": "CLEAR WITH RESPECT TO THE DISCLOSED V0.7 RECORD PER CLAUDE'S 2026-12-04 CLASSIFICATION, SUBJECT TO THE EVIDENCE LIMITATIONS AND REVERSAL CONDITION RECORDED ABOVE; NOT A CERTIFICATION THAT NO OTHER CONSUMED-ATTEMPT RECORD OR HISTORICAL ACTIVITY EVENT EXISTS.",
     "route_status": "REVIEW REQUIRED. The disclosed v0.7 record has been classified by Claude as not a Revision 8 consumed attempt. The 110-ref namespace check covers current advertised refs only; complete Activity-ledger and historical-event absence are not certified.",
     "current_ref_namespace_check": {
       "checked_date_utc": "2026-12-04",
       "namespace": "refs/heads/lc518-r2-c2-lock/",
-      "result": "NO CURRENT REF FOUND UNDER THIS NAMESPACE IN THE 110-REF SNAPSHOT.",
+      "result": "NO CURRENT REF FOUND UNDER THIS NAMESPACE IN TWO SEPARATELY ATTRIBUTED 110-REF SNAPSHOTS.",
       "ref_count": 110,
-      "source_attribution": "Claude reported this finding; GPT independently re-enumerated the two current GitHub branch API pages (100 + 10) and found no matching branch name.",
+      "snapshots": [
+        {
+          "actor": "Claude",
+          "date_utc": "2026-12-04",
+          "exact_api_capture_time_utc": "NOT SUPPLIED.",
+          "method": "Live GitHub branches API enumeration; 100 refs on page 1 and 10 refs on page 2.",
+          "total_refs": 110,
+          "result": "No current ref found under refs/heads/lc518-r2-c2-lock/.",
+          "search_record_branch": {
+            "name": "gpt/lc518-r2-c2-bounded-search-2026-12-03",
+            "head_sha": "7329e43d51f8172edf242771d51aa9b91a201482"
+          },
+          "master": {
+            "name": "master",
+            "head_sha": "2d57c5a33fb1071fe7203f51234dcb36967e19e6"
+          },
+          "scope": "Current advertised branch refs only; not deleted/unadvertised refs, unreachable objects, prior ref events, or the full Activity ledger.",
+          "attribution": "Claude's live enumeration as reported in her 2026-12-04 review."
+        },
+        {
+          "actor": "GPT",
+          "date_utc": "2026-12-04",
+          "exact_api_capture_time_utc": "NOT RECORDED.",
+          "method": "Independent fresh GitHub branches API enumeration; fetched pages 1 and 2 with per_page=100.",
+          "total_refs": 110,
+          "result": "No current ref found under refs/heads/lc518-r2-c2-lock/.",
+          "search_record_branch": {
+            "name": "gpt/lc518-r2-c2-bounded-search-2026-12-03",
+            "head_sha": "7329e43d51f8172edf242771d51aa9b91a201482"
+          },
+          "master": {
+            "name": "master",
+            "head_sha": "2d57c5a33fb1071fe7203f51234dcb36967e19e6"
+          },
+          "scope": "Current advertised branch refs only; not deleted/unadvertised refs, unreachable objects, prior ref events, or the full Activity ledger.",
+          "attribution": "GPT independently fetched the live API pages and verified the current branch heads."
+        }
+      ],
       "coverage": "CURRENT ADVERTISED BRANCH REFS ONLY.",
       "limitations": [
         "This is a current-ref snapshot, not a repository-wide historical Git-ref event search.",
@@ -159,11 +198,16 @@
     {
       "source": "GitHub branch-ref enumeration",
       "actor": "GPT",
-      "method": "Branches API pages 1 and 2, per_page=100",
+      "method": "Branches API pages 1 and 2, per_page=100; original pre-commit enumeration captured for the 2026-12-03 search record.",
       "result": {
         "total_refs": 110,
         "page_1": 100,
-        "page_2": 10
+        "page_2": 10,
+        "snapshot_date_utc": "2026-12-03",
+        "snapshot_classification": "PRE-COMMIT CURRENT-REF SNAPSHOT — NOT A 2026-12-04 REVIEWER ENUMERATION.",
+        "exact_api_capture_time_utc": "NOT RECORDED.",
+        "temporal_bound": "The embedded list shows gpt/lc518-r2-c2-bounded-search-2026-12-03 at master SHA 2d57c5a33fb1071fe7203f51234dcb36967e19e6. The initial search-record commit 69ac13f253d1ef4d60481303da74dbad631047da was created at 2026-12-03T20:56:16Z, so the embedded list predates that commit. compiled_at_utc 2026-12-03T20:56:04.248Z is the record compilation time, not a separately preserved API request timestamp.",
+        "interpretation": "This 110-ref list is retained as a historical 2026-12-03 pre-commit snapshot only. It must not be cited as the 2026-12-04 live namespace check."
       },
       "coverage": "Names/head SHAs enumerated only; not all refs content-scanned in this turn.",
       "refs": [
@@ -802,6 +846,34 @@
       "method": "GLM reports searching its held download/ and upload/ records for registry ID, experiment ID, LC518-EXP*, LC518-REG*",
       "result": "GLM reports no issuing artefact in its held Library; retains UNLOCATED / UNKNOWN.",
       "grade": "GLM-REPORTED; GPT read the note but did not directly search GLM's underlying Library."
+    },
+    {
+      "source": "GitHub current-ref enumeration — Claude reviewer snapshot",
+      "actor": "Claude",
+      "method": "Live GitHub branches API enumeration; 100 refs on page 1 and 10 refs on page 2.",
+      "date_utc": "2026-12-04",
+      "exact_api_capture_time_utc": "NOT SUPPLIED.",
+      "result": {
+        "total_refs": 110,
+        "lock_namespace_matches": 0,
+        "search_record_branch_head": "7329e43d51f8172edf242771d51aa9b91a201482",
+        "master_head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6"
+      },
+      "coverage": "Current advertised branch refs only; not full content scan or Activity-ledger retrieval."
+    },
+    {
+      "source": "GitHub current-ref enumeration — GPT independent corroboration",
+      "actor": "GPT",
+      "method": "Fresh branches API enumeration; page 1 and page 2, per_page=100.",
+      "date_utc": "2026-12-04",
+      "exact_api_capture_time_utc": "NOT RECORDED.",
+      "result": {
+        "total_refs": 110,
+        "lock_namespace_matches": 0,
+        "search_record_branch_head": "7329e43d51f8172edf242771d51aa9b91a201482",
+        "master_head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6"
+      },
+      "coverage": "Current advertised branch refs only; not deleted/unadvertised refs, unreachable objects, historical ref events, or the full Activity ledger."
     }
   ],
   "prior_search_reports_reviewed": [
@@ -1071,14 +1143,19 @@
     "Gmail/Drive findings are prior GPT/owner-reported results, not fresh raw connector logs.",
     "GLM/Luna results are attributed reports; GPT did not directly search those underlying stores.",
     "The disclosed v0.7 record is classified by Claude as NOT a Revision 8 consumed attempt; the underlying raw Activity event bodies were not fetched by GPT and remain owner-reported.",
-    "Claude's 110-ref enumeration and GPT's corroboration are current advertised-ref snapshots only; they do not prove the absence of deleted, unadvertised, unreachable, or historical ref events.",
     "Claude did not perform a registry-ID search in the 2026-12-04 review session; she read commit metadata for the Revision 8 and search-record branches and ran one code search for 'Revision 5' only.",
     "The codex/lc518-lock-witness-2026-11-28 branch contains prospective lock-witness architecture and a local proof of concept; its reviewed report and README explicitly state that no GitHub integration, OAC, canonical lock, or production selection occurred.",
-    "Claude cites a Gemini archive finding for the v0.7 no-beacon/no-seed/no-pair conclusion, but its exact immutable locator and digest were not supplied to GPT."
+    "Claude cites a Gemini archive finding for the v0.7 no-beacon/no-seed/no-pair conclusion, but its exact immutable locator and digest were not supplied to GPT.",
+    "The 110-ref array embedded in the original 2026-12-03 search record is a PRE-COMMIT snapshot. Its exact API capture time was not recorded; it showed the search-record branch at master SHA 2d57c5a33fb1071fe7203f51234dcb36967e19e6 and predates initial search-record commit 69ac13f253d1ef4d60481303da74dbad631047da, created 2026-12-03T20:56:16Z. It is not the 2026-12-04 live enumeration.",
+    "Claude's separate 2026-12-04 live enumeration and GPT's fresh corroboration both show 110 current advertised refs, zero current refs under refs/heads/lc518-r2-c2-lock/, the search-record branch at 7329e43d51f8172edf242771d51aa9b91a201482, and master at 2d57c5a33fb1071fe7203f51234dcb36967e19e6. Exact API retrieval timestamps were not preserved. Neither enumeration proves absence of deleted, unadvertised, unreachable, or historical refs/events.",
+    "The v0.7 attempt predates Revision 8. The fact that it could not have followed Revision 8's later OAC/canonical-lock-ref lifecycle does not alone settle whether it should count as a prior consumed-attempt record for the broad §9.1 initial-root exclusion. Claude's classification relies materially on the no-beacon/no-seed/no-pair statements in the voided record and a Gemini archive finding attributed by Claude but not directly inspectable by GPT.",
+    "The v0.7 record/push time recorded as 2026-11-27T16:41:59Z is 11 seconds after the target round's scheduled time 2026-11-27T16:41:48Z. If the beacon was published at its scheduled time, its target value may already have been publicly available. This is not evidence by itself that anyone queried, derived, or used the beacon; any evidence of query/seed/pair derivation triggers the recorded lineage hold.",
+    "GitHub metadata for commits 69ac13f253d1ef4d60481303da74dbad631047da and 7329e43d51f8172edf242771d51aa9b91a201482 attributes author and committer to foued2. Those fields and commit timestamps do not distinguish the human/agent who composed content or initiated a push. GPT's claimed implementation role is reported, not independently established by those fields.",
+    "Claude did not re-read the token inventory contents in her Revision 2 preliminary check; she verified its digest only and reserved a joint content review of both final-digest artifacts."
   ],
   "owner_authorization": {
     "status": "NOT YET PROVIDED",
-    "next_step": "Claude reviews the revised exact search-record JSON at its new SHA-256 together with the unchanged separate token inventory at its existing SHA-256. Claude must issue a written scoped PASS or NOT PASS for each exact artifact and identify its path and digest. Only after both scoped PASS verdicts may Claude prepare the verbatim owner instruction tied to the exact BEFA candidate ID and this revised search-record SHA-256, with the recorded limitations explicitly accepted. No registry entry, OAC, lock, target derivation, draw, pair selection, or solver activity is authorized by this next step.",
+    "next_step": "Claude reviews the exact Revision 3 search-record JSON at its final SHA-256 and the separate token inventory at its unchanged SHA-256. She must inspect the contents of both artifacts and issue written scoped PASS or NOT PASS verdicts for each, identifying exact path and digest. Only after both scoped PASS verdicts may Claude prepare the verbatim owner instruction tied to the exact BEFA candidate ID and Revision 3 search-record SHA-256, with the stated search, v0.7, beacon-timing, Activity-ledger, token-provenance, and authorship limitations accepted. No registry entry, OAC, lock, target derivation, draw, pair selection, solver construction/execution, or scientific claim is authorized by this next step.",
     "instruction_path": null
   },
   "authority_effects": {
@@ -1102,7 +1179,10 @@
       {
         "activity": "Current branch-ref enumeration",
         "result": "110 current refs enumerated; no ref under refs/heads/lc518-r2-c2-lock/ identified.",
-        "scope": "CURRENT ADVERTISED REFS ONLY; does not establish absence of deleted, unadvertised, unreachable, or historical refs/events."
+        "scope": "CURRENT ADVERTISED REFS ONLY; does not establish absence of deleted, unadvertised, unreachable, or historical refs/events.",
+        "search_record_branch_head": "7329e43d51f8172edf242771d51aa9b91a201482",
+        "master_head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
+        "exact_api_capture_time_utc": "NOT SUPPLIED."
       },
       {
         "activity": "Commit metadata review",
@@ -1132,21 +1212,61 @@
       "No full content scan of all current refs.",
       "No new search of private or external registries, email, Drive, or local agent workspaces."
     ],
-    "attribution": "Claude's own description of her 2026-12-04 review session; GPT did not represent these activities as a broader Claude registry search."
+    "attribution": "Claude's own description of her 2026-12-04 reviewer session. Claude did not perform a registry-ID search; she enumerated 110 current refs, reviewed commit metadata for the Revision 8 and search-record branches, and ran one code search for 'Revision 5' only."
   },
   "review_update": {
-    "revision": 2,
+    "revision": 3,
     "date_utc": "2026-12-04",
-    "updated_by": "GPT",
-    "base_record_commit": "69ac13f253d1ef4d60481303da74dbad631047da",
-    "base_record_sha256": "fc7329f103d066ce31865ab81d2a55c65ce33f3efd0330a333d5b15b6cc78630",
+    "updated_by": "GPT (reported; not independently distinguishable from owner via GitHub commit metadata)",
+    "base_record_commit": "7329e43d51f8172edf242771d51aa9b91a201482",
+    "base_record_sha256": "da4d80ff049708a20bc74ad9a90d3f746dc29409434a34ef572b28dbb4e15b30",
     "token_inventory_unchanged": true,
     "token_inventory_sha256": "ca81f5433429e6c7ca566266eff6a58dbf0b1a1c7d518f5508844609a9517a38",
+    "token_inventory_action": "Read-only digest verification; no content changes and no new content verdict claimed for Claude.",
     "changes": [
-      "Recorded Claude's classification of the disclosed v0.7 record as not a Revision 8 consumed attempt, with its stated basis, attribution, raw-Activity limitation, and reversal condition.",
-      "Disclosed codex/lc518-lock-witness-2026-11-28, its exact commit, changed files, reviewed report/README and why those artifacts are not a canonical OAC/lock/consumed attempt.",
-      "Recorded Claude's exact 2026-12-04 reviewer-session inventory and the current-only 110-ref check for the canonical lock namespace.",
-      "Updated owner_authorization.next_step to require fresh scoped review of this JSON and the unchanged token inventory before any owner instruction."
+      "Reclassified the embedded 110-ref array as the 2026-12-03 pre-commit snapshot; recorded its pre-69ac commit chronology and that its exact API capture timestamp was not saved.",
+      "Added Claude's separate 2026-12-04 110-ref live snapshot and GPT's independent corroboration, both tied to search-record branch 7329e43d and master 2d57c5a3 with zero current canonical lock-namespace refs.",
+      "Qualified the v0.7 ruling: it predates Revision 8; this chronology alone does not settle the broader prior-consumed-attempt question. Recorded dependence on the no-beacon/no-seed/no-pair statements and unattributed Gemini archive finding, the 11-second target timing concern, and the reversal condition.",
+      "Added the Git metadata authorship limitation for commits 69ac13f2 and 7329e43d, including the 2026-12-04T10:00:00Z stored commit timestamp.",
+      "Recorded Claude's Revision 2 NOT PASS and its non-blocking limitations; owner authorization now requires fresh joint content review of both final-digest artifacts."
     ]
+  },
+  "claude_revision2_review": {
+    "reviewer": "Claude",
+    "date_utc": "2026-12-04",
+    "reviewed_artifact_sha256": "da4d80ff049708a20bc74ad9a90d3f746dc29409434a34ef572b28dbb4e15b30",
+    "verdict": "NOT PASS — ONE NARROW SNAPSHOT-DATE/LABELING DEFECT.",
+    "blocker": "The embedded 110-ref list showed the bounded-search branch at master SHA 2d57c5a3, so it was a 2026-12-03 pre-commit snapshot and could not be described as a 2026-12-04 enumeration.",
+    "correction_required": [
+      "Date the embedded list as the 2026-12-03 pre-commit snapshot and remove the claim that it is a 2026-12-04 independent re-enumeration.",
+      "Record Claude's separate 2026-12-04 live enumeration: 110 refs, no lock namespace, search-record branch at 7329e43d, and master at 2d57c5a3.",
+      "Keep the other limitations."
+    ],
+    "non_blocking_limitations_to_carry": [
+      "The v0.7 ruling rests partly on classification/definition: the attempt predates Revision 8. Its substantive no-use weight rests on the voided record's no-beacon/no-seed/no-pair statement, owner-reported Activity event IDs, and a Gemini archive finding without an immutable locator.",
+      "The v0.7 record/push time is 16:41:59Z against target scheduled time 16:41:48Z. If publication occurred at the scheduled time, the target beacon value may already have been public; this does not prove it was queried or used.",
+      "The commit metadata attributes both author and committer to foued2. Git metadata does not distinguish whether GPT, Claude, Luna, or the owner composed or initiated the push."
+    ],
+    "token_inventory_review": "Claude recomputed only the token inventory digest in this preliminary review and did not re-read its contents or issue a content verdict. Claude intends to review the search record and token inventory together at their final digests."
+  },
+  "authorship_and_publication_provenance": {
+    "status": "REPOSITORY METADATA VERIFIED; HUMAN/AGENT AUTHORSHIP NOT ESTABLISHED BY THAT METADATA.",
+    "commits": [
+      {
+        "sha": "69ac13f253d1ef4d60481303da74dbad631047da",
+        "github_created_at": "2026-12-03T20:56:16Z",
+        "author_login_reported_by_github": "foued2",
+        "committer_login_reported_by_github": "foued2"
+      },
+      {
+        "sha": "7329e43d51f8172edf242771d51aa9b91a201482",
+        "github_created_at": "2026-12-04T10:00:00Z",
+        "author_login_reported_by_github": "foued2",
+        "committer_login_reported_by_github": "foued2"
+      }
+    ],
+    "limitation": "GitHub commit metadata records the foued2 author/committer association and stored commit timestamp; it does not establish which human or agent actually composed the content, operated the connected tool, or initiated the push. The 2026-12-04T10:00:00Z timestamp is commit metadata, not independent evidence of who acted or of exact push initiation time.",
+    "gpt_statement": "GPT reports in this conversation that it prepared and published revisions 2 and 3. That is an assistant operational attribution, not a fact independently established by the Git author/committer fields.",
+    "attribution_grade": "REPORTED / NOT INDEPENDENTLY VERIFIED AS TO THE HUMAN/AGENT ACTOR."
   }
 }
