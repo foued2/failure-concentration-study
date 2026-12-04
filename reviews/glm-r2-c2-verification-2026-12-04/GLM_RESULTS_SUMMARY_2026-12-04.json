@@ -1,0 +1,278 @@
+{
+  "actor": "GLM (independent reviewer, custodian of the 2026-11-25 review record)",
+  "mandate": "Owner directive 2026-12-04: Claude off; GLM continues the science of R2/C2, producing results and tests",
+  "guardrails": {
+    "repo_footprint": "ZERO this turn (no commit/push/branch/merge; no owner push instruction outstanding for these artifacts)",
+    "beacon": "no production drand round queried",
+    "seed": "no production seed computed",
+    "pair_selection": "no production pair selected",
+    "solver": "no solver constructed or executed",
+    "scope": "all tests synthetic and offline; the only digest-to-index evaluations use the pinned synthetic seed 000102...1e1f and os.urandom stand-ins, clearly labeled"
+  },
+  "repo_state_verified": {
+    "master_head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
+    "pr23_head": "1723f7a0989a5e9202c4db869e5ab1898ea47312",
+    "pr23_state": "open, draft, unmerged (mergeable_state blocked)",
+    "authoritative_artifacts_rehashed_from_live_bytes": {
+      "Revision 9 (reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV9_DRAFT_2026-12-04.md)": "d8fdde062ccf84b31b7c6bbcbb347e3e439e92c13978c398acfaf87afdc966fc",
+      "bounded-search JSON (registry/LC518-R2-C2/search-records/LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA.json)": "d955af3f5b860239ec3a4a49eec58ee42fff235d04989b0726eeee65411d0fd9",
+      "registry entry (registry/LC518-R2-C2/LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA.json)": "2b7f8542edf2b5a503f684b93f5798f9e335c08c10ab7ffb8b097d605b5f5d5c",
+      "owner authorization (registry/LC518-R2-C2/OWNER_AUTHORIZATION_2026-12-04.md)": "39b0f06e241ffd6902936c3acd50b22371e2d8329ed88789359e7cbde99b9300"
+    },
+    "additional_inputs": {
+      "retained verifier verify_drand_c2_v05.mjs @ master": "2483027442339db0cc5cdd246f160c24a38bf86ab57842a88c4b598b6304068f",
+      "preregistration LC518_R2_C2_SELECTION_PREREGISTRATION_2026-11-27.md @ master": "ae12ec716ac3c664e996235e828551b2f2b42d5b2326a5d1548de5c6fd892a7a",
+      "v0.5 protocol LC518_R2_C2_SELECTION_PROTOCOL_v0.5_2026-11-27.md @ master": "9df211284645b080213124d907e3272e644dd1f8ed25507af1bcdda1d99803ed",
+      "attempt record LC518_R2_C2_SELECTION_ATTEMPT_2026-11-27.md @ master": "c5bd5439589881069bfa58bd9fed241844c66e2079c54fc070f8c7a685dbaa78"
+    }
+  },
+  "result_A_retained_verifier_rerun": {
+    "status": "PASS",
+    "exit_code": 0,
+    "checks_passed": 53,
+    "failures": 0,
+    "determinism": "output byte-identical to recorded RUN_OUTPUT.txt modulo generatedUtc/runtime fields",
+    "note": "v0.5 evidence status inside the run is BOUNDED_HISTORICAL_AND_FIXTURE_CHECKS_ONLY; NO_DRAW; network stages re-fetched pinned round 1 fixture data"
+  },
+  "result_B_selection_combinatorics": {
+    "status": "PASS",
+    "checks": 40,
+    "failures": 0,
+    "canonical_universe_sha256": "d5e54cd8a071fde1fd06a897b611fb9d39bfa28f5aeecb06e46537a2f93149bd",
+    "algorithm_as_implemented": {
+      "domain": "LC518-REV11-C2-v1",
+      "framing": "domain || 0x00 || seed(32B) || 0x00 || label(repeat-1|repeat-2) || 0x00 || counter(uint64 BE)",
+      "stage_1": "repeat-1: index into 28-pair universe",
+      "stage_2": "repeat-2: index into the REDUCED 27-pair universe (first pair removed)",
+      "rejection": "floor(2^256/n)*n boundary; counter increments per rejection",
+      "boundary_n28_and_n27": "2^256 - 16 (since 2^256 mod 28 = 2^256 mod 27 = 16)",
+      "per_attempt_rejection_probability": "16/2^256 ~= 1.38e-76"
+    },
+    "exact_values": {
+      "P(specific unordered set)": "1/378 (2 ordered representations each; 28*27=756 ordered outcomes)",
+      "P(shared mechanism)": "168/378 = 4/9",
+      "P(disjoint)": "210/378 = 5/9",
+      "P(pair repeated)": "27/378 = 1/14",
+      "P(d_m=0)": "210/378 = 5/9",
+      "P(d_m=1)": "147/378 = 7/18",
+      "P(d_m=2)": "21/378 = 1/18",
+      "E[d_m]": "1/2",
+      "Var(d_m)": "13/36",
+      "E[#mechanisms with d_m>=1]": "32/9",
+      "E[#mechanisms with d_m=2]": "4/9",
+      "sum of degrees per selection": "4 (deterministic)",
+      "old-pair retention": {
+        "both": "1/378",
+        "exactly_one": "52/378",
+        "neither": "325/378"
+      },
+      "quota_total": "30 (M01=3, M06=3, others=4)",
+      "E[N_m]": {
+        "M01": 10.5,
+        "M06": 10.5,
+        "others": 11.5
+      },
+      "Var(N_m)": "13/36",
+      "total planned single-mutation slots": "90, fixed for every selection (56 base + 4 repeat endpoints + 30 S-extra)"
+    },
+    "full_digests_of_pinned_vectors": {
+      "repeat-1_c0_n28": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a9970f659",
+      "repeat-1_c1_n28": "c59aff206cf93ecd342e7b6a70af095a0e40ff1d3cfffe38e13b74ec70fd0ddb",
+      "repeat-2_c0_n27": "bce13a787bba4cf2849ecc7f9291e17459543545a9162f34b0f37a7256474881",
+      "repeat-2_c1_n27": "8f096ae539624f40ea1ad9a5bf6272e0673c0e85d33f48971d7719edb55f3561"
+    },
+    "synthetic_selection": {
+      "first_pair": "M01/M07",
+      "second_pair": "M04/M07"
+    }
+  },
+  "result_C_monte_carlo_uniformity": {
+    "status": "CONSISTENT",
+    "draws": 500000,
+    "first_index_chi2": {
+      "stat": 31.789599999999997,
+      "df": 27,
+      "z_wh": 0.6935467373870736
+    },
+    "second_index_chi2": {
+      "stat": 36.210604000000004,
+      "df": 26,
+      "z_wh": 1.368636671090643
+    },
+    "unordered_set_chi2": {
+      "stat": 381.931672,
+      "df": 377,
+      "z_wh": 0.1972323233125941
+    },
+    "pair_marginal_chi2": {
+      "stat": 17.072656,
+      "df": 27,
+      "z_wh": 1.4367108784307545,
+      "bins": 28,
+      "target": "1/14 per pair"
+    },
+    "shared_vs_disjoint": {
+      "shared": 222561,
+      "p_hat": 0.445122,
+      "target": 0.4444444444444444,
+      "z": 0.9641784585853991
+    },
+    "old_pair_cases": {
+      "both": 1335,
+      "exact_one": 68780,
+      "neither": 429885,
+      "expected": {
+        "both": 1322.7513227513227,
+        "one": 68783.06878306878,
+        "neither": 429894.1798941799
+      }
+    },
+    "rejections_observed": 0,
+    "interpretation": "all Wilson-Hilferty Z scores within +-2; empirical distribution of the implemented mapping agrees with the exact uniform distribution over 378 unordered sets conditional on uniform seeds"
+  },
+  "result_D_allocation_feasibility": {
+    "status": "PASS",
+    "rule2_family_scenarios": 8385,
+    "rule2_failures": 0,
+    "rule2_expected_scenarios": 8385,
+    "hall_bounds_verified": {
+      "max_single_mechanism_forbidden_rows": 9,
+      "max_two_mechanism_jointly_forbidden_rows": 2,
+      "violations": 0
+    },
+    "explicit_perfect_matchings_constructed": 378,
+    "explicit_matching_failures": 0,
+    "lexicographic_minimal_sextra_constructed": 378,
+    "lex_min_failures": 0,
+    "lex_min_row_order_caveat": "proxy row order (base rows in canonical pair order, then repeat rows); the preregistration orders rows by parent ID, which is archive-dependent",
+    "conditionality": "conditional on the preregistration rules and the four recorded source rows; actual base families, base-vs-extra row designation, and original S_extra values live in the missing R2 archive"
+  },
+  "result_E_verifier_oracle_weakness": {
+    "status": "VERIFIED (GLM-independent reproduction)",
+    "classification": "test-oracle weakness in the retained verifier's selection-vector checks; NOT a defect in the production selection algorithm",
+    "location": "verify_drand_c2_v05.mjs line 509: digestHex.startsWith(prefix16) && digestHex.endsWith(suffix4) && index === expectedIndex; full 64-hex digest never compared",
+    "glm_forged_digests": {
+      "hex_space_forgeries": 16,
+      "byte_multiple_negative_tests": 4
+    },
+    "original_predicate_accepts_all_forgeries": true,
+    "patched_full_digest_predicate_rejects_all": true,
+    "real_function_harness": {
+      "checks": 26,
+      "failures": 0,
+      "source": "extracted_v05.mjs = mechanical truncation of the verifier's trailing main().catch block; production selectionDigest/selectPairIndices run unmodified"
+    },
+    "example": {
+      "real_repeat1_c0": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a9970f659",
+      "forged_repeat1_c0": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a998cf659",
+      "delta": "+65536x28x16^4",
+      "prefix_suffix_index_unchanged": true
+    },
+    "permuted_universe_hazard": {
+      "canonical_selection": [
+        "M01/M07",
+        "M04/M07"
+      ],
+      "permuted_universe_selection": [
+        "M05/M06",
+        "M02/M03"
+      ],
+      "hardened_wrapper_rejects": true
+    },
+    "recommended_fixes_validated": [
+      "compare the complete 64-character digest to the expected digest",
+      "negative test: alter an interior byte by a multiple of the universe size; must fail with prefix, suffix, and modulo index unchanged",
+      "selectPairIndices should enforce canonical universe order/content itself (hash gate)"
+    ]
+  },
+  "result_F_repo_state_findings": {
+    "r2_zip": {
+      "name": "LC518_A2_FRESH_PRIVATE_CANDIDATE_v0.2.1_2026-11-25_REVIEW_R2.zip",
+      "expected_sha256": "c0f3d4184397238d295da790abe7bfc1ba1a49828a8accea21f1a56e03521da7",
+      "expected_size": 87860,
+      "finding": "ABSENT from all indexed repo surfaces: code search returns only 4 markdown references; commit search returns 0; repo root and reviews/ listings contain no such file (other, differently-hashed ZIPs exist); Revision 9 never mentions it",
+      "consequence": "complete base-row mapping, base-vs-extra designation, orientation reversals, primary-path S_extra permutation, and derived-file consistency remain unverifiable"
+    },
+    "revision9_integration_gap": {
+      "finding": "CONFIRMED AND STRONGER THAN REPORTED: Revision 9 contains zero occurrences of S_extra, FRESH-PAIR, base row, remap, orientation, or deterministic-allocation-application content, and never cites LC518_R2_C2_SELECTION_PREREGISTRATION_2026-11-27.md (its only 2026-11-27 references are the v0.7 predecessor)",
+      "consequence": "the mapping from selected pair identities to the 30-row allocation is unpinned in the prospective operative protocol; a citation amendment (exact path + digest of the preregistration, or inline restatement) is required before any future lock or draw"
+    }
+  },
+  "joint_status_gpt_vs_glm": [
+    {
+      "gpt_result": "C2 selection uniform over 378 sets; 4/9 shared; 5/9 disjoint",
+      "glm_verdict": "AGREE (exact, independently re-derived; plus MC 500k draws consistent)"
+    },
+    {
+      "gpt_result": "canonical universe 28 pairs / 224 bytes / expected SHA-256",
+      "glm_verdict": "AGREE (d5e54cd8... reproduced)"
+    },
+    {
+      "gpt_result": "4 synthetic digest/index vectors reproduced",
+      "glm_verdict": "AGREE and EXTENDED (full 64-hex digests now recorded; JS and Python implementations agree byte-for-byte)"
+    },
+    {
+      "gpt_result": "2 injected rejection/counter paths reproduced",
+      "glm_verdict": "AGREE"
+    },
+    {
+      "gpt_result": "retention cases 1 / 52 / 325",
+      "glm_verdict": "AGREE"
+    },
+    {
+      "gpt_result": "family rule feasible in all 8,385 scenarios",
+      "glm_verdict": "AGREE (zero failures)"
+    },
+    {
+      "gpt_result": "lexicographically minimal source mapping exists (10 + 25 family cases)",
+      "glm_verdict": "AGREE"
+    },
+    {
+      "gpt_result": "S-extra quota assignment exists for all 378 selections (Hall)",
+      "glm_verdict": "AGREE and STRENGTHENED (explicit perfect matchings + lexicographically-minimal constructions for 378/378; Hall bounds 9/2 verified)"
+    },
+    {
+      "gpt_result": "verifier compares only prefix/suffix/index; 4 altered digests pass",
+      "glm_verdict": "AGREE (16 GLM forgeries + 4 byte-multiple negative tests through the REAL production functions)"
+    },
+    {
+      "gpt_result": "selectPairIndices does not enforce canonical universe",
+      "glm_verdict": "AGREE (reversed universe accepted; selection changes to M05/M06, M02/M03; hardened hash gate demonstrated)"
+    },
+    {
+      "gpt_result": "exact R2 ZIP missing; Rev 9 does not pin allocation-application rules",
+      "glm_verdict": "AGREE (ZIP absent from all indexed surfaces; Rev 9 gap confirmed and stronger)"
+    }
+  ],
+  "not_established": [
+    "R2/C2 remains NOT ESTABLISHED",
+    "no replacement production selection generated or validated",
+    "historical R2 repeated pairs' outcome-independence not established",
+    "Rev11 A2/C6 not passed; solver-correctness evidence not produced",
+    "population lineage question (legacy C2 vs current B1 population) still awaits adjudication"
+  ],
+  "open_gates": [
+    "Claude scoped verdicts on the four authoritative artifacts at PR head 1723f7a...",
+    "Revision 9 review + separate owner adoption",
+    "two registry JSONs joint dedicated master commit after scoped PASS",
+    "OAC and valid lock procedure",
+    "Stage 2 safeguards: memory enforcement, output capture, timeout/memory outcome policy",
+    "pre-draw citation amendment: pin the Nov-27 preregistration allocation-application rules (path + digest) in the operative protocol",
+    "recovery of the exact R2 ZIP (SHA-256 c0f3d418...) before allocation-level verification"
+  ],
+  "bundle_manifest_sha256": {
+    "GLM_VERIFICATION_REPORT_2026-12-04.md": "0ad3214052e4c1621f2f762ee86e67cbba5b8ac3af829c5629dcb2b66a14ff87",
+    "code/c2_core_verification.py": "912312c334b2c3825c6d54cf783b4db88cdd6f7bde40edf1c952cfa9d58d8a35",
+    "code/c2_mc_uniformity.py": "8fd7c01cb2c885f4d2ad2b010f0d00e7ddc840692531fbff1e60755b4225c695",
+    "code/r2_allocation_feasibility.py": "3f72e400d7170bdb88a6baeb696624437da2ab919d97e40572bc2175f04623ee",
+    "code/verifier_oracle_weakness.py": "4ff13bdaccc772265e67a7fce1bc61c462ad2d015c27cc256d7436859fa409e7",
+    "runs/core_run.log": "a2ff3709c266c338a309cc43ef72ab4e89ffb940ed412e26c1e9166ea9069784",
+    "runs/feasibility_run.log": "9eb7d7f4dca6bbfe083d108b9f776c8612f709e2ee6521bf74cfaf764c75ef0f",
+    "runs/glm_rerun_output.txt": "8dbb84d7d2dc35479e2fc655cc22b132a93d6d5d973b4361851a6ec503be047d",
+    "runs/mc_run.log": "7d2d0aa9786d07f1f80abfc7445166c5187d40997954c1b9ffd78ddd43fe2654",
+    "runs/oracle_run.log": "f6d1679a2e57513318205fcb91a7ec59dfc0de5164daf34cfe7181a09e43c528",
+    "node_harness/extracted_v05.mjs": "ab1dc80e490e6ecfa0650a4a7be26bcc54bae6bf7c1c617cc788a462d471e2a0",
+    "node_harness/harness.mjs": "5f84583c490c2e11450a4801c97be5f27d8f1a1c2b39279e1f592b9facbde8c5",
+    "node_harness/harness_output.json": "130c7659cfd0ad99c6abde04def3499efdfb5ebed4e8cfcda5b4d160721b3373"
+  }
+}

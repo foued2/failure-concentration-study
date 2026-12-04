@@ -1,0 +1,210 @@
+{
+  "total": 26,
+  "failures": 0,
+  "all_ok": true,
+  "rejectionLimit28_equals_2_256_minus_16": true,
+  "report": [
+    {
+      "test": "real-digest repeat-1 c0 n28",
+      "digestHex": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a9970f659",
+      "index": 5,
+      "originalPredicate": true
+    },
+    {
+      "test": "real-digest repeat-1 c1 n28",
+      "digestHex": "c59aff206cf93ecd342e7b6a70af095a0e40ff1d3cfffe38e13b74ec70fd0ddb",
+      "index": 23,
+      "originalPredicate": true
+    },
+    {
+      "test": "real-digest repeat-2 c0 n27",
+      "digestHex": "bce13a787bba4cf2849ecc7f9291e17459543545a9162f34b0f37a7256474881",
+      "index": 19,
+      "originalPredicate": true
+    },
+    {
+      "test": "real-digest repeat-2 c1 n27",
+      "digestHex": "8f096ae539624f40ea1ad9a5bf6272e0673c0e85d33f48971d7719edb55f3561",
+      "index": 13,
+      "originalPredicate": true
+    },
+    {
+      "test": "forged repeat-1 c0 n28",
+      "delta_kind": "+65536x28x16^4",
+      "forged": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a998cf659",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-1 c0 n28",
+      "delta_kind": "-65536x28x16^4",
+      "forged": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a9954f659",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-1 c0 n28",
+      "delta_kind": "+131072x28x16^4",
+      "forged": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a99a8f659",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-1 c0 n28",
+      "delta_kind": "-131072x28x16^4",
+      "forged": "996627683d5bd28b1445281d42762ae3c0fafaca315c33deb096582a9938f659",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-1 c1 n28",
+      "delta_kind": "+65536x28x16^4",
+      "forged": "c59aff206cf93ecd342e7b6a70af095a0e40ff1d3cfffe38e13b74ec71190ddb",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-1 c1 n28",
+      "delta_kind": "-65536x28x16^4",
+      "forged": "c59aff206cf93ecd342e7b6a70af095a0e40ff1d3cfffe38e13b74ec70e10ddb",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-1 c1 n28",
+      "delta_kind": "+131072x28x16^4",
+      "forged": "c59aff206cf93ecd342e7b6a70af095a0e40ff1d3cfffe38e13b74ec71350ddb",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-1 c1 n28",
+      "delta_kind": "-131072x28x16^4",
+      "forged": "c59aff206cf93ecd342e7b6a70af095a0e40ff1d3cfffe38e13b74ec70c50ddb",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-2 c0 n27",
+      "delta_kind": "+65536x27x16^4",
+      "forged": "bce13a787bba4cf2849ecc7f9291e17459543545a9162f34b0f37a7256624881",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-2 c0 n27",
+      "delta_kind": "-65536x27x16^4",
+      "forged": "bce13a787bba4cf2849ecc7f9291e17459543545a9162f34b0f37a72562c4881",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-2 c0 n27",
+      "delta_kind": "+131072x27x16^4",
+      "forged": "bce13a787bba4cf2849ecc7f9291e17459543545a9162f34b0f37a72567d4881",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-2 c0 n27",
+      "delta_kind": "-131072x27x16^4",
+      "forged": "bce13a787bba4cf2849ecc7f9291e17459543545a9162f34b0f37a7256114881",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-2 c1 n27",
+      "delta_kind": "+65536x27x16^4",
+      "forged": "8f096ae539624f40ea1ad9a5bf6272e0673c0e85d33f48971d7719edb57a3561",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-2 c1 n27",
+      "delta_kind": "-65536x27x16^4",
+      "forged": "8f096ae539624f40ea1ad9a5bf6272e0673c0e85d33f48971d7719edb5443561",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-2 c1 n27",
+      "delta_kind": "+131072x27x16^4",
+      "forged": "8f096ae539624f40ea1ad9a5bf6272e0673c0e85d33f48971d7719edb5953561",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "forged repeat-2 c1 n27",
+      "delta_kind": "-131072x27x16^4",
+      "forged": "8f096ae539624f40ea1ad9a5bf6272e0673c0e85d33f48971d7719edb5293561",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "byte-multiple repeat-1 c0 n28",
+      "byte_pos_lsb": 2,
+      "delta": "1835008",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "byte-multiple repeat-1 c1 n28",
+      "byte_pos_lsb": 2,
+      "delta": "1835008",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "byte-multiple repeat-2 c0 n27",
+      "byte_pos_lsb": 2,
+      "delta": "1769472",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "byte-multiple repeat-2 c1 n27",
+      "byte_pos_lsb": 2,
+      "delta": "1769472",
+      "originalAccepts": true,
+      "patchedAccepts": false,
+      "ok": true
+    },
+    {
+      "test": "permuted-universe hazard (REAL helper)",
+      "canonical": [
+        "M01/M07",
+        "M04/M07"
+      ],
+      "permutedUniverseSelection": [
+        "M05/M06",
+        "M02/M03"
+      ],
+      "helperAcceptedPermutedUniverse": true,
+      "ok": true
+    },
+    {
+      "test": "hardened wrapper",
+      "hardenedRejectedPermuted": true,
+      "hardenedAcceptedCanonical": true
+    }
+  ]
+}
