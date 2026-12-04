@@ -10,7 +10,7 @@
   "prior_registry_identifier_status": "UNLOCATED / UNKNOWN",
   "bounded_search_record": {
     "path": "registry/LC518-R2-C2/search-records/LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA.json",
-    "sha256": "88551c66f30779df839b6aad44c11c05026b5cf1e0f70347b805e38a4dbbb5c6",
+    "sha256": "d955af3f5b860239ec3a4a49eec58ee42fff235d04989b0726eeee65411d0fd9",
     "result": "NO_PRIOR_ENTRY_IDENTIFIED_WITHIN_DOCUMENTED_SEARCH_SCOPE"
   },
   "search_scope_limitations": [
