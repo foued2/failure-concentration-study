@@ -178,7 +178,10 @@
       "comparison": "2 commits ahead, 5 behind master; merge base a1ea722cf21ebd566742068fb16690ac6b55c7e1",
       "finding": "GLM's 2026-12-03 pin record says the owner did not know whether a registry ID had been issued outside the repository; status UNLOCATED / UNKNOWN, not a denial. The GLM v0.1.1 C2 item is a review condition, not the LC518-R2-C2 experiment ID. The record authorizes no repository change, selection, adoption, or execution.",
       "checksums": "The current SHA256SUMS file pins the three primary record digests shown in the manifest; these are the exact digests recorded in the current transfer note."
-    }
+    },
+    "search_method": "Read-only GitHub API inspection of the master recursive tree, explicit branch heads, branch comparisons, exact file bytes, and the named registry/protocol/hold/transfer records. Non-GitHub sources are included only at the evidence status stated for each source; inaccessible or un-reperformed sources are not represented as directly searched by GPT.",
+    "relevant_records_inspected": 14,
+    "relevant_record_count_definition": "Count of named file records listed in search_scope.records; this is not a count of every repository file or every branch object."
   },
   "generated_token_inventory": [
     {
@@ -240,5 +243,6 @@
     "scope": "Sole initial root for LC518-R2-C2; acceptance of all limitations enumerated in search_scope; no global absence or uniqueness claim and no waiver of Claude's exact reviews or the later adoption, OAC, lock, and execution gates.",
     "status": "ACCEPTED_BY_OWNER_2026-12-04"
   },
-  "inventory_scope": "The ordered inventory contains every complete candidate token found in the reviewed records within the documented search scope: D7B3 and BEFA. It is not a global inventory of every token that may exist in unsearched, inaccessible, private, external, historical, deleted, or unindexed sources. The owner has accepted those limitations. Any additional pre-OAC C2 registry ID, entry, OAC, lock-ref event, consumed-attempt record, or candidate token discovered before OAC publication requires the stop-and-lineage-review rule; no replacement or parallel root is permitted."
+  "inventory_scope": "The ordered inventory contains every complete candidate token found in the reviewed records within the documented search scope: D7B3 and BEFA. It is not a global inventory of every token that may exist in unsearched, inaccessible, private, external, historical, deleted, or unindexed sources. The owner has accepted those limitations. Any additional pre-OAC C2 registry ID, entry, OAC, lock-ref event, consumed-attempt record, or candidate token discovered before OAC publication requires the stop-and-lineage-review rule; no replacement or parallel root is permitted.",
+  "search_time_utc": "2026-12-04T14:02:26Z"
 }
