@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "record_type": "C2_INITIAL_ROOT_REGISTRY_ENTRY",
-  "record_status": "PROPOSAL_PENDING_EXACT_CLAUDE_REVIEW_AND_MASTER_COMMIT",
-  "effective_rule": "Proposal-only on non-master branch. Becomes immutable canonical initial-root registry entry only if exact bytes receive required scoped reviews and are committed to master under governing process.",
+  "record_status": "SELECTED_INITIAL_ROOT",
+  "effective_rule": "The owner has designated this exact existing identifier as the sole initial root for LC518-R2-C2. This branch copy is not yet the canonical registry record; it becomes immutable and canonical only after separate exact Claude PASS reviews of this entry and its bounded-search JSON, followed by one dedicated master commit containing both files together. It records administrative identity only and confers no protocol adoption, OAC, lock, draw, pair-selection, or solver-execution authority.",
   "study_purpose_key": "LC518-R2-C2",
   "experiment_id": "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
   "registration_relation": "INITIAL_ROOT",
@@ -10,15 +10,16 @@
   "prior_registry_identifier_status": "UNLOCATED / UNKNOWN",
   "bounded_search_record": {
     "path": "registry/LC518-R2-C2/search-records/LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA.json",
-    "sha256": "c3784f747c231f0a09b1cf4a85ff16afeb6e078a432a6beb5755f4d1496a6639",
+    "sha256": "88551c66f30779df839b6aad44c11c05026b5cf1e0f70347b805e38a4dbbb5c6",
     "result": "NO_PRIOR_ENTRY_IDENTIFIED_WITHIN_DOCUMENTED_SEARCH_SCOPE"
   },
   "search_scope_limitations": [
-    "No global nonexistence claim.",
+    "The search result is NO PRIOR ENTRY IDENTIFIED WITHIN THE DOCUMENTED SEARCH SCOPE, not a global nonexistence or uniqueness claim.",
     "Luna's local search was not a full-PC scan or all archives.",
-    "Existing collision-search record reports a second Drive account inaccessible (403).",
-    "GPT did not independently repeat Gmail/Drive or local PC searches.",
-    "Current branch listing and examined artifacts are not a complete scan of all historical/deleted/unadvertised refs."
+    "The existing collision-search record reports a second Drive account inaccessible (403).",
+    "GPT did not independently repeat Gmail/Drive or the full local PC searches.",
+    "The inspected GitHub refs/trees and transfer materials do not prove coverage of all historical, deleted, private, external, unadvertised, or unindexed sources.",
+    "The owner explicitly accepts these documented limitations; any relevant pre-OAC discovery invokes the stop-and-lineage-review rule."
   ],
   "identifier_role": {
     "type": "OPAQUE_ADMINISTRATIVE_LABEL",
@@ -45,7 +46,7 @@
       "format": "32 uppercase hex; UUIDv4 version/variant bit shape only",
       "provenance_status": "LITERAL_INSERTION_REPORTED_FIRST_HAND; source/time/context unknown",
       "prior_disposition": "RETIRED_NOT_SIGNABLE in hold record under prior draft rule; historical status preserved",
-      "proposed_disposition": "NOT_SELECTED_UNISSUED_HISTORICAL_PROPOSAL",
+      "proposed_disposition": "NOT_SELECTED_UNISSUED_HISTORICAL_PROPOSAL; prior RETIRED_NOT_SIGNABLE label is preserved only as historical disposition under the earlier draft rule",
       "evidence_refs": [
         "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_INITIAL_ROOT_HOLD_2026-12-04.md",
         "https://github.com/foued2/failure-concentration-study/commit/9284684e23d9f31821c955d8bf0e8819a78c2136"
@@ -65,7 +66,7 @@
       "format": "32 uppercase hex; UUIDv4 bit shape reported PASS by validator",
       "provenance_status": "REPORTED_NOT_INDEPENDENTLY_VERIFIED; not disproven",
       "prior_disposition": "UNSIGNED_CANDIDATE_NOT_ISSUED",
-      "proposed_disposition": "SELECTED_INITIAL_ROOT_PENDING_REVIEW",
+      "proposed_disposition": "SELECTED_INITIAL_ROOT",
       "evidence_refs": [
         "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json (Luna branch)",
         "registry/TEST_OUTPUT_2026-12-03.txt (Luna branch)",
@@ -76,9 +77,9 @@
   "selected_initial_root_token": "BEFAFCDDAE3F428080E0E5E904DDD2FA",
   "owner_authorization": {
     "path": "registry/LC518-R2-C2/OWNER_AUTHORIZATION_2026-12-04.md",
-    "sha256": "16aec585ffe89ba927a112e2386506125abaec388d883495246db719be51f686",
-    "exact_instruction": "NOW YOU CAN RESOLVE THE ISSUE AND DO THE MERGES AND WORK",
-    "contextual_interpretation": "The instruction immediately followed Luna's BEFA report and is read as advancing BEFA as the sole proposed administrative root, subject to exact Claude review; not a cryptographic signature."
+    "sha256": "39b0f06e241ffd6902936c3acd50b22371e2d8329ed88789359e7cbde99b9300",
+    "record_role": "IMMUTABLE_ARCHIVAL_OWNER_DESIGNATION_AND_LIMITS_ACCEPTANCE_RECORD",
+    "note": "This is a reference to the owner's historical authorization record, not a live command. The exact owner text is quoted in that Markdown record only."
   },
   "protocol_binding": "NONE",
   "authority_effects": {
