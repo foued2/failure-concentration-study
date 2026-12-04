@@ -1,0 +1,30 @@
+=== G1: fixed-quota exposure over all 378 selections ===
+[PASS] G1a M01/M06: N=10 in 210, 11 in 147, 12 in 21: {"12": 21, "11": 147, "10": 210}
+[PASS] G1b M02-05/M07-08: N=11 in 210, 12 in 147, 13 in 21: {"12": 147, "13": 21, "11": 210}
+[PASS] G1c E[N_M01]=E[N_M06]=10.5; E[N_others]=11.5
+[PASS] G1d Var(N_m) = 13/36 for every mechanism: 13/36
+[PASS] G1e Cov(N_m,N_n) = -13/252: -13/252
+[PASS] G1f corr(N_m,N_n) = -1/7: -1/7
+[PASS] G1g spread max-min: 1 in 57, 2 in 201, 3 in 120 (sum 378): {"2": 201, "1": 57, "3": 120}
+=== G2: corrected capacitated Hall condition (378 x 256 subsets) ===
+  capacitated-Hall checks: 96768 (= 378 x 256); violations: 0
+  max confined rows by |complement(S)|: {"0": 30, "1": 9, "2": 2, ">=3": 0}
+[PASS] G2a zero capacitated-Hall violations across 96,768 checks
+[PASS] G2b confined-row maxima: 0 / 2 / 9 / 30 for |C| >=3 / 2 / 1 / 0: {">=3": 0, "2": 2, "1": 9, "0": 30}
+[PASS] G2c full-universe case is tight (30 confined rows vs quota 30)
+=== G3: b-matching feasibility, fixed and adaptive quotas ===
+[PASS] G3a fixed quotas: feasible for 378/378: 378/378
+[PASS] G3b adaptive quotas: feasible for 378/378: 378/378
+=== G4: prospective adaptive quota rule ===
+[PASS] G4a adaptive rule: 378/378 give exactly two quota-3 mechanisms and N-counts {11: 6, 12: 2}: 378/378
+[PASS] G4b at most one mechanism per selection has d=2 (distinct pairs): selections with a d=2 mechanism: 168 (= 168 shared-pair sets)
+=== G5: protocol-lineage arithmetic (master modulo method) ===
+[PASS] G5a 2^256 mod 378 = 16: 16
+[PASS] G5b preimage split: 16 ranks with Q+1 preimages, 362 with Q
+  Q = 2^256 // 378; TV distance from uniform = 1.323299e-76
+[PASS] G5c TV distance ~ 1.32e-76 (within 5% of GPT's figure): 1.3233e-76
+[PASS] G5d rejection method (Rev9) is exactly uniform: 2^256 mod 28 = 16 < L handled by rejection
+=== G6: joint M01/M06 repeat-touch states ===
+[PASS] G6 M01/M06 both untouched 105, both touched 63, exactly one 210: 105/63/210
+
+TOTAL: ALL PASS
