@@ -166,9 +166,9 @@ Its tri-state aggregator accepts only two raw statuses in \(\{PASS,FAIL,UNRESOLV
 - canonical PASS only if both presentations are PASS;
 - canonical UNRESOLVED otherwise.
 
-**R6 infrastructure interface:** if either raw H6 presentation remains INFRASTRUCTURE_FAILURE/NOT OBSERVED after the permitted retry policy, the H6 canonical identity is **NOT OBSERVED**, not PASS, FAIL, or UNRESOLVED, until a valid re-execution resolves that presentation. This NOT OBSERVED rule takes precedence over the tri-state aggregation. In particular, a FAIL on one presentation does not permit the other, infrastructure-invalid presentation to be ignored.
+**R6 infrastructure interface:** if either raw H6 presentation remains INFRASTRUCTURE_FAILURE/NOT OBSERVED after the full Stage 2 v3 bounded retry-and-recurrence procedure, the H6 canonical identity is **NOT OBSERVED**, not PASS, FAIL, or UNRESOLVED, until that presentation is resolved. This NOT OBSERVED rule takes precedence over the tri-state aggregation. If the v3 repeated-signature rule resolves a raw presentation as FAIL — CANDIDATE_INDUCED_SUBSTRATE_FAULT, that is a terminal FAIL status and enters the adopted H6 aggregator as FAIL. A FAIL on one presentation does not permit the other, still-infrastructure-invalid presentation to be ignored.
 
-Only when both raw H6 presentations have valid candidate outcomes is the adopted H6 tri-state map applied. Preserve both raw states and the direction of PASS/FAIL discordance. Do not select one ordering, average binary values, or use a single presentation as the primary result.
+Only when both raw H6 presentations have valid terminal PASS, FAIL, or UNRESOLVED statuses under Stage 2 v3 is the adopted H6 tri-state map applied. This includes a FAIL attributed under the v3 repeated POST_RELEASE signature rule. Preserve both raw states and the direction of PASS/FAIL discordance. Do not select one ordering, average binary values, or use a single presentation as the primary result.
 
 The adopted H6 map is not a general permission to collapse repeated inputs or other order variants; it applies only to H6-P01 and H6-P02.
 
@@ -274,7 +274,7 @@ A future authorized outcome-coding procedure must refuse to create Y unless ever
 6. Join all records by `canonical_id`; verify exactly one canonical row per ID per version and no missing/extra IDs.
 7. Verify each raw presentation's source ID, pair role, canonical ID, source bytes/hash, and attempt ledger.
 8. Verify raw statuses under the adopted Stage 2 policy; no status may be inferred from candidate-produced text or missing files.
-9. Verify all permitted retries and their external-substrate triggers; no retry after a valid candidate outcome.
+9. Verify all permitted PRE_RELEASE/POST_RELEASE retries, fresh-environment identities, trusted failure signatures, matched pre/post controls, A_max accounting, candidate-output independence, terminal-valid-result rule, and repeated-signature FAIL attribution; no retry after a valid candidate outcome.
 10. Verify every H6 canonical outcome was computed only after both raw presentations resolved to valid candidate outcomes; otherwise mark NOT OBSERVED.
 11. Verify the binary mapping: PASS=1, FAIL=0 (including cause-coded resource FAIL under the adopted rule); UNRESOLVED/NOT OBSERVED have no Y value.
 12. Verify complete 78-row coverage for every scored version and identical scored record set across versions.
@@ -342,7 +342,7 @@ The 15 Stage 1 valid candidate source texts were reported as having identical no
 Source provenance for the records listed below:
 - B1 v1.7 plan, recovery/identity records, owner identity acceptance, v3 manifests/audit, and adopted H6/D6 records were read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`.
 - The v1.7 acceptance record was read from branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
-- The Stage 2 v3 proposal is recorded on branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains contingent and is not an adopted source policy.
+- The Stage 2 v3 proposal (Git blob `995c19f195526fac79e6620d02eb97097e58f117`) is recorded on branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains contingent and is not an adopted source policy.
 
 - B1 v1.7 symbolic analysis plan — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, blob `8c666e501a31726c728447d155045c0b20adc178`.
 - v1.7 acceptance record — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
@@ -353,4 +353,4 @@ Source provenance for the records listed below:
 - v3 78-ID audit — `reviews/analytical-validity-2026-11-18/B1_78_IDENTITY_AUDIT_2026-11-21_v3.md`, blob `87e1fba0d0a2528caa766aa9785bfed41a9119cf`.
 - Adopted H6 canonical-outcome record — `reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md`, blob `f72e440289796a5c928afa8fe18fcd0d2cd7feaa`.
 - Adopted measurement/D6 addendum — `reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md`, blob `e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3`.
-- Stage 2 v3 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md`, created on the separate Stage 2 review branch; contingent and not adopted. Stage 2 v3 remains the historical predecessor.
+- Stage 2 v3 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md`, Git blob `995c19f195526fac79e6620d02eb97097e58f117`; contingent and not adopted. Stage 2 v2 is retained as its historical predecessor.
