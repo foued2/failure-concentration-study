@@ -1,0 +1,147 @@
+# B1 diagnostic exposure and D6 paired-record measurement addendum
+
+**Date:** 2026-12-05  
+**Status:** DRAFT FOR CLAUDE REVIEW — NOT ADOPTED  
+**Scope:** B1 diagnostic exposure measurement, D6 paired diagnostic records, and mandatory outcome-blind reporting  
+**Record type:** Append-only decision addendum; no existing frozen artifact is edited or replaced
+
+## 0. Status, authority, and non-claims
+
+This draft records Claude's 2026-12-05 rulings that (i) record-level diagnostic exposure is primary, (ii) canonical-level exposure is a mandatory labelled sensitivity, and (iii) D6 pair dependence is a scoped mismatch in the Rev 1.4 record-independence model. The rulings were supplied in the project conversation. This GPT 1 draft is not itself evidence that Claude has adopted these exact bytes; adoption requires Claude's separate review of this file.
+
+This addendum is subordinate to the frozen B1 analysis plan and does not amend B1 v1.7, Rev 1.4, or Rev 11. It authorizes no parent acquisition, variant generation, solver construction or execution, diagnostic collection, outcome construction, fitting, permutation, calibration, simulation, or power analysis.
+
+## 1. Keep diagnostic exposure and held-out outcome units distinct
+
+Rev 11 defines the counting unit for diagnostic exposure as diagnostic-bank **records per solver body**, not unique mathematical inputs. The counting unit remains the delivered bank record even when the bank contains repeated or permuted presentations.
+
+The diagnostic exposure bank has eight strata, D1–D8, with eight raw records in each stratum:
+
+| Diagnostic basis | Exposure vector \(R_1,\ldots,R_8\) | \(N\) | D6 representation |
+|---|---:|---:|---|
+| Record-level | \((8,8,8,8,8,8,8,8)\) | 64 | 4 canonical inputs × 2 ordered presentations |
+| Canonical-level | \((8,8,8,8,8,4,8,8)\) | 60 | 4 unique canonical inputs |
+
+The B1 likelihood outcome unit is different: one version × one canonical held-out development identity, with 78 canonical rows. In B1 v1.7, “canonical-record row” refers to this held-out outcome side only. It does not redefine the diagnostic exposure basis, and no 64-to-78 row alignment is intended or required.
+
+## 2. Primary statistic and mandatory sensitivity
+
+### 2.1 Primary: record-level N = 64
+
+For each version v, supply all eight record-level definite-failure counts \(f^{(r)}_{v,j}\) and unresolved counts \(u^{(r)}_{v,j}\). Define
+
+\[
+k^{(r)}_{\mathrm{fail}}(v)=\sum_{j=1}^{8}f^{(r)}_{v,j},
+\qquad
+C^{(r)}_D(v)=
+\frac{\max_j f^{(r)}_{v,j}}{k^{(r)}_{\mathrm{fail}}(v)}
+\]
+
+when \(k^{(r)}_{\mathrm{fail}}(v)>0\). The exposure basis is fixed at N = 64 and R_j = 8 for every stratum. This is the primary B1 diagnostic statistic.
+
+The raw D6 records both count. Thus, when both presentations of one D6 canonical input are definite failures, that pair contributes two to \(f^{(r)}_{v,6}\) and two to \(k^{(r)}_{\mathrm{fail}}(v)\). This is record-weighted measurement; it is **not** a claim that the two records are independent observations.
+
+### 2.2 Mandatory sensitivity: canonical-level N = 60
+
+For every version, separately construct a canonical failure vector and recompute
+
+\[
+k^{(c)}_{\mathrm{fail}}(v)=\sum_{j=1}^{8}f^{(c)}_{v,j},
+\qquad
+C^{(c)}_D(v)=
+\frac{\max_j f^{(c)}_{v,j}}{k^{(c)}_{\mathrm{fail}}(v)}
+\]
+
+when \(k^{(c)}_{\mathrm{fail}}(v)>0\), using \(R^{(c)}=(8,8,8,8,8,4,8,8)\) and N = 60. This is a mandatory, labelled sensitivity, not an alternative primary basis. It must be recomputed from its own canonical failure vector. It must not be obtained by averaging the two record-level values, selecting one ordering, or transforming a record-level C_D after the fact.
+
+**Canonical D6 collapse still requires an explicit operational rule.** Claude's ruling makes the 60-input calculation mandatory but does not, by itself, state how the two raw D6 statuses become one canonical D6 status. This draft proposes the robust operator below for review; it is not silently presented as already adopted:
+
+- canonical D6 status is FAIL if either ordered presentation is FAIL;
+- it is PASS only if both ordered presentations are PASS;
+- otherwise it is UNRESOLVED.
+
+Under this proposed operator, a D6 pair contributes at most one canonical failure and at most one canonical unresolved. A pair with two definite failures contributes two failures to the record-level vector but one to the canonical vector. A pair with one definite failure and one unresolved contributes one record-level failure and one record-level unresolved, and one canonical failure. A PASS/UNRESOLVED pair contributes one record-level unresolved and one canonical unresolved. Claude must accept or replace this operator before the mandatory canonical sensitivity is calculated. The two raw statuses remain preserved regardless of the canonical operator.
+
+### 2.3 Locking and capacity reporting
+
+The primary and sensitivity bases are fixed before any B1 diagnostic manifest or outcome exists. Neither basis may be changed, promoted, demoted, or selected after either exists. Every version and every exact cell is reported on both bases in separate columns/tables. The two vectors, denominators, capacity envelopes, support counts, and C_D values must never be mixed.
+
+The existing capacity addendum reports distinct static envelopes: the record-level contrast envelope is \(2\le k_{\mathrm{fail}}\le56\), while the canonical-level contrast envelope is \(2\le k_{\mathrm{fail}}\le53\). These are combinatorial attainable-value bounds, not empirical feasibility or observed population support. Under the present ruling, the record-level envelope applies to the primary exposure audit and the canonical envelope applies to the mandatory sensitivity. The earlier capacity-addendum recommendation to use canonical counting as the capacity basis does not displace the newly ruled record-level primary measurement basis; it remains relevant to the canonical sensitivity and to dependence-aware interpretation. Neither envelope is a prediction that any parent population will realize the required contrasts.
+
+## 3. Mandatory outcome-blind argmax reporting
+
+For every version with a complete failure vector and k_fail > 0, report the full set-valued argmax for each basis:
+
+\[
+A^{(b)}(v)=\{j:f^{(b)}_{v,j}=\max_{1\le s\le8}f^{(b)}_{v,s}\},
+\qquad b\in\{r,c\}.
+\]
+
+Do not break ties or force one winning stratum. For each basis separately, report:
+
+1. the full argmax set for every version;
+2. the number and share of defined-C_D versions for which D6 is in the argmax set;
+3. the number and share for which D6 is the sole argmax;
+4. the number and share for which D6 is tied with at least one other stratum;
+5. the denominator, the number of complete versions with k_fail > 0, and the number of complete zero-failure versions excluded from that denominator.
+
+The D6-in-argmax share is
+
+\[
+\frac{\#\{v:k_{\mathrm{fail}}(v)>0,\;6\in A^{(b)}(v)\}}
+{\#\{v:k_{\mathrm{fail}}(v)>0\}}
+\]
+
+on the stated basis. Report sole-D6 and tied-D6 membership as a decomposition of this share. These summaries use diagnostic failure vectors only; no held-out outcome, correctness label, likelihood fit, or score may enter them. The canonical-basis argmax uses the separately constructed canonical failure vector and the accepted canonical D6 operator.
+
+## 4. D6 raw-pair manifest and nine ordered states
+
+D6 contains four canonical inputs, each represented by two ordered presentations. The manifest must retain one row per raw presentation and preserve the source ordering role exactly (original versus permutation). At minimum, each row must retain the version identity, parent identity, q, Z, D6 canonical identifier, presentation role/order, and raw status in {PASS, FAIL, UNRESOLVED}. Do not replace the two rows by a pair-level label in the raw manifest.
+
+For each D6 canonical input, derive and report the ordered pair state. The nine possible states are:
+
+| First presentation | Second presentation | Ordered pair state |
+|---|---|---|
+| PASS | PASS | PASS/PASS |
+| PASS | FAIL | PASS/FAIL |
+| PASS | UNRESOLVED | PASS/UNRESOLVED |
+| FAIL | PASS | FAIL/PASS |
+| FAIL | FAIL | FAIL/FAIL |
+| FAIL | UNRESOLVED | FAIL/UNRESOLVED |
+| UNRESOLVED | PASS | UNRESOLVED/PASS |
+| UNRESOLVED | FAIL | UNRESOLVED/FAIL |
+| UNRESOLVED | UNRESOLVED | UNRESOLVED/UNRESOLVED |
+
+The pair state is ordered, not sorted: PASS/FAIL and FAIL/PASS remain distinct. The record-level f6 is the count of raw D6 records with definite FAIL; record-level u6 is the count with UNRESOLVED. The raw pair state is retained alongside those counts.
+
+## 5. What D6 dependence changes — and what it does not
+
+The two D6 records are different order presentations of the same canonical input. Their outcomes are therefore paired/dependent. Rev 1.4 §2.5's conditional-independence assumption for diagnostic records does not represent this known within-pair dependence. Any stochastic calibration or power simulation that uses the independent-record D6 law is stale and must be replaced before it is used.
+
+The scope is deliberately narrow:
+
+- The record-level primary statistic remains record-weighted. It is not changed to canonical weighting merely because the two D6 records are dependent.
+- The B1 permutation mechanics reassign realized version-level C_D labels. They condition on realized labels; they do not require the two raw records inside D6 to be independent.
+- D6 pair dependence alone neither establishes nor refutes V1. V1 concerns the joint assignment law of version-level C_D labels across versions/parents within exact cells, and their independence from attached outcome vectors under the declared null. The pair-level dependence model and V1 are separate obligations.
+
+Any stochastic calibration must use a joint pair-level model for the two ordered D6 statuses, with a canonical-input effect shared within the pair and an explicit order effect. The pooling rule across versions/parents/canonical inputs must be fixed before calibration. Do not estimate a per-version intraclass correlation from only four D6 pairs per version. If a parent-by-order response is allowed, it must be represented in the model; if it is excluded, the exclusion requires a prespecified substantive justification. No such model is approved or executed by this draft.
+
+The D6 reversal-only design measures behaviour across the two supplied order presentations. It must not be described as a general test of arbitrary-order invariance.
+
+## 6. Limits and execution boundary
+
+This addendum does not establish the actual parent-level distribution of C_D, within-cell variation, exchangeability, predictive value, or any scientific result. It does not create a B1 manifest or Y(v,r) matrix. Existing B1 gates and execution restrictions remain in force. The three Stage 2 engineering blockers—memory enforcement, output capture, and timeout/memory outcome policy—remain open.
+
+## 7. Source snapshot inspected for this draft
+
+All source references below were read from master at commit 2d57c5a33fb1071fe7203f51234dcb36967e19e6:
+
+| Source | Path | Git blob |
+|---|---|---|
+| Rev 11 audit protocol | LC518_A2_AUDIT_PROTOCOL_DRAFT_2026-11-06.md | fde945063260f340a4383c2ee9f7cd275d0637c3 |
+| Rev 1.4 probability specification | lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_M1_JOINT_INCIDENCE_FEASIBILITY_SPEC_2026-11-12_v1.4.md | 3728146356a74363a94fe75a87fd06c483954ee2 |
+| B1 v1.7 analysis plan | lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md | 8c666e501a31726c728447d155045c0b20adc178 |
+| C_D measurement register | reviews/analytical-validity-2026-11-18/CD_MEASUREMENT_SPEC_2026-11-19.md | 923655f20337b99f11e400f3428d1d18ac34c96d |
+| Capacity and power addendum | LC518_CAPACITY_AND_POWER_ADDENDUM_2026-11-10.md | 77fa72cf37702f64081b0558e23a6765a6b53082 |
+
+**End of GPT 1 draft. Not adopted; no execution authorized.**
