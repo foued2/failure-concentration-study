@@ -39,26 +39,26 @@ The 78 identities are already source-recovered and owner-accepted. This is an id
 
 The controlling identity source is the v3 canonical identity manifest:
 
-- JSON: \`reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json\`
-  - Git blob: \`4d2dfe3cf103f210c63b1e9476edf9b9fecfd131\`
-  - SHA-256 recorded by the v3 identity audit: \`f3289fec5749b76ec4abc743e23f61b889d8831fc055590b034656f4d6bd1989\`
-- CSV: \`reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.csv\`
-  - Git blob: \`d9d85a6672bdb125469fe838614c94157616f7d7\`
-  - SHA-256 recorded by the v3 identity audit: \`af9c0d5adc2977cc8f3c0dc5053ab80c808bdb38bccf388416362fa6ac2bf95f\`
-- Sorted canonical-ID set digest, LF-terminated: \`01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd\`
-- Source archive: GitHub Actions workflow run \`41591572358\`, artifact \`13210063805\`, 75,523 bytes, SHA-256 \`6e6d60c1cb703ed80c1d4fc8191ad764a81b3c06517caeff9db15bf52db2bbe2\`.
+- JSON: `reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json`
+  - Git blob: `4d2dfe3cf103f210c63b1e9476edf9b9fecfd131`
+  - SHA-256 recorded by the v3 identity audit: `f3289fec5749b76ec4abc743e23f61b889d8831fc055590b034656f4d6bd1989`
+- CSV: `reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.csv`
+  - Git blob: `d9d85a6672bdb125469fe838614c94157616f7d7`
+  - SHA-256 recorded by the v3 identity audit: `af9c0d5adc2977cc8f3c0dc5053ab80c808bdb38bccf388416362fa6ac2bf95f`
+- Sorted canonical-ID set digest, LF-terminated: `01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd`
+- Source archive: GitHub Actions workflow run `41591572358`, artifact `13210063805`, 75,523 bytes, SHA-256 `6e6d60c1cb703ed80c1d4fc8191ad764a81b3c06517caeff9db15bf52db2bbe2`.
 
 The accepted source contains 80 raw held-out presentations and 78 unique canonical identities. The corresponding oracle attachment contains 78 oracle objects with exactly the same canonical-ID key set. The two-row difference is exactly the two H6 duplicate-presentation pairs; it is not a reason to use 80 Y rows.
 
-The owner-acceptance record is \`reviews/analytical-validity-2026-11-18/B1_IDENTITY_ACCEPTANCE_ADDENDUM_2026-11-22.md\`, Git blob \`b5d8f03dfcb4120c534cbac2ed13de1dee145986\`. It accepts the documentary identity and attribution of the fixed 78 canonical identities; it does not adopt outcome coding or authorize execution.
+The owner-acceptance record is `reviews/analytical-validity-2026-11-18/B1_IDENTITY_ACCEPTANCE_ADDENDUM_2026-11-22.md`, Git blob `b5d8f03dfcb4120c534cbac2ed13de1dee145986`. It accepts the documentary identity and attribution of the fixed 78 canonical identities; it does not adopt outcome coding or authorize execution.
 
 ### 2.2 Join key and reporting order
 
-- \`canonical_id\` is the only authoritative join key between the 78-row identity roster, the oracle attachment, raw held-out presentations, and any future outcome table.
-- \`B1_identity_reporting_index\` is a lexicographic reporting index from 1 to 78. It is not recovered historical B1 row numbering and must never be described as the historical \(r=1,\ldots,78\) order.
-- \`input_id\` (for example, H057) identifies a raw presentation, not a canonical Y row.
+- `canonical_id` is the only authoritative join key between the 78-row identity roster, the oracle attachment, raw held-out presentations, and any future outcome table.
+- `B1_identity_reporting_index` is a lexicographic reporting index from 1 to 78. It is not recovered historical B1 row numbering and must never be described as the historical \(r=1,\ldots,78\) order.
+- `input_id` (for example, H057) identifies a raw presentation, not a canonical Y row.
 - Amount/coin payloads are useful integrity fields, not join substitutes.
-- The oracle's integer answer is the expected solver output, **not** a binary correctness label. The manifest explicitly marks \`oracle_answer_is_binary_label\` false. Do not copy \`oracle_answer_integer\` into \(Y\).
+- The oracle's integer answer is the expected solver output, **not** a binary correctness label. The manifest explicitly marks `oracle_answer_is_binary_label` false. Do not copy `oracle_answer_integer` into \(Y\).
 
 ### 2.3 Stratum counts and H6 construction
 
@@ -78,8 +78,8 @@ The two H6 pairs are:
 
 | Pair | Original presentation | Permutation presentation | One canonical Y row |
 |---|---|---|---|
-| H6-P01 | H057 | H058 | \`C-22b6be364c68bfb475d20ac4e6111547c34188805fbee30ef94405471526fc9c\` |
-| H6-P02 | H059 | H060 | \`C-188a2a3c0b6404b5f4b11943eb68e1a6355f45a8d35cbb987f4cca6f3af61a92\` |
+| H6-P01 | H057 | H058 | `C-22b6be364c68bfb475d20ac4e6111547c34188805fbee30ef94405471526fc9c` |
+| H6-P02 | H059 | H060 | `C-188a2a3c0b6404b5f4b11943eb68e1a6355f45a8d35cbb987f4cca6f3af61a92` |
 
 These are two canonical identities, not four Y rows. Both raw statuses must remain in the evidence store. Neither presentation is privileged.
 
@@ -140,9 +140,9 @@ No singleton identity may be omitted because its candidate execution was difficu
 
 The adopted H6 record is:
 
-\`reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md\`
+`reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md`
 
-Git blob: \`f72e440289796a5c928afa8fe18fcd0d2cd7feaa\`; SHA-256: \`366fdf529888e01b308085cd54085f10a5ae49d7abcfe98afc0f75eb0fb648ad\`.
+Git blob: `f72e440289796a5c928afa8fe18fcd0d2cd7feaa`; SHA-256: `366fdf529888e01b308085cd54085f10a5ae49d7abcfe98afc0f75eb0fb648ad`.
 
 Its tri-state aggregator accepts only two raw statuses in \(\{PASS,FAIL,UNRESOLVED\}\):
 
@@ -258,11 +258,11 @@ All rules must be adopted before any Y labels are generated or inspected.
 A future authorized outcome-coding procedure must refuse to create Y unless every check below passes:
 
 1. Verify the v3 identity manifest's recorded SHA-256 and Git blob against the pinned repository source.
-2. Reconstruct the canonical-ID set from the accepted source archive and verify its exact digest \`01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd\`.
+2. Reconstruct the canonical-ID set from the accepted source archive and verify its exact digest `01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd`.
 3. Verify 80 raw presentations, 78 unique canonical IDs, 78 oracle objects, and exact canonical-ID set equality between bank and oracle.
 4. Verify the only duplicate groups are H6-P01 (H057/H058) and H6-P02 (H059/H060).
 5. Verify H1–H8 raw/canonical counts equal §2.3.
-6. Join all records by \`canonical_id\`; verify exactly one canonical row per ID per version and no missing/extra IDs.
+6. Join all records by `canonical_id`; verify exactly one canonical row per ID per version and no missing/extra IDs.
 7. Verify each raw presentation's source ID, pair role, canonical ID, source bytes/hash, and attempt ledger.
 8. Verify raw statuses under the adopted Stage 2 policy; no status may be inferred from candidate-produced text or missing files.
 9. Verify all permitted retries and their external-substrate triggers; no retry after a valid candidate outcome.
@@ -326,15 +326,15 @@ The 15 Stage 1 valid candidate source texts were reported as having identical no
 
 ## 13. Source records
 
-Repository files were read from master commit \`95d1a7dd13c97045af01dead1bb548e2759f7b29\`:
+Repository source files were read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`, except the v1.7 acceptance record, which was read from branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14` at its recorded blob:
 
-- B1 v1.7 symbolic analysis plan — \`lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md\`, blob \`8c666e501a31726c728447d155045c0b20adc178\`.
-- v1.7 acceptance record — \`lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md\`, blob \`ea51d72f4f85c5d832d72add561b4c93472c364a\`.
-- 78-row recovery record — \`reviews/analytical-validity-2026-11-18/B1_78_ROW_IDENTITY_RECOVERY_2026-11-21.md\`, blob \`b35de072adf02fe0539629eba7f6ec7ed6656e62\`.
-- Owner identity-acceptance addendum — \`reviews/analytical-validity-2026-11-18/B1_IDENTITY_ACCEPTANCE_ADDENDUM_2026-11-22.md\`, blob \`b5d8f03dfcb4120c534cbac2ed13de1dee145986\`.
-- v3 78-ID JSON manifest — \`reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json\`, blob \`4d2dfe3cf103f210c63b1e9476edf9b9fecfd131\`.
-- v3 78-ID CSV manifest — \`reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.csv\`, blob \`d9d85a6672bdb125469fe838614c94157616f7d7\`.
-- v3 78-ID audit — \`reviews/analytical-validity-2026-11-18/B1_78_IDENTITY_AUDIT_2026-11-21_v3.md\`, blob \`87e1fba0d0a2528caa766aa9785bfed41a9119cf\`.
-- Adopted H6 canonical-outcome record — \`reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md\`, blob \`f72e440289796a5c928afa8fe18fcd0d2cd7feaa\`.
-- Adopted measurement/D6 addendum — \`reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md\`, blob \`e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3\`.
-- Stage 2 v2 proposal — \`reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V2_DRAFT_2026-12-05.md\`, created on the separate Stage 2 review branch; not adopted.
+- B1 v1.7 symbolic analysis plan — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, blob `8c666e501a31726c728447d155045c0b20adc178`.
+- v1.7 acceptance record — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
+- 78-row recovery record — `reviews/analytical-validity-2026-11-18/B1_78_ROW_IDENTITY_RECOVERY_2026-11-21.md`, blob `b35de072adf02fe0539629eba7f6ec7ed6656e62`.
+- Owner identity-acceptance addendum — `reviews/analytical-validity-2026-11-18/B1_IDENTITY_ACCEPTANCE_ADDENDUM_2026-11-22.md`, blob `b5d8f03dfcb4120c534cbac2ed13de1dee145986`.
+- v3 78-ID JSON manifest — `reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json`, blob `4d2dfe3cf103f210c63b1e9476edf9b9fecfd131`.
+- v3 78-ID CSV manifest — `reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.csv`, blob `d9d85a6672bdb125469fe838614c94157616f7d7`.
+- v3 78-ID audit — `reviews/analytical-validity-2026-11-18/B1_78_IDENTITY_AUDIT_2026-11-21_v3.md`, blob `87e1fba0d0a2528caa766aa9785bfed41a9119cf`.
+- Adopted H6 canonical-outcome record — `reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md`, blob `f72e440289796a5c928afa8fe18fcd0d2cd7feaa`.
+- Adopted measurement/D6 addendum — `reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md`, blob `e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3`.
+- Stage 2 v2 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V2_DRAFT_2026-12-05.md`, created on the separate Stage 2 review branch; not adopted.
