@@ -1,12 +1,12 @@
 # LC518 B1 population-build GO/NO-GO memorandum
 
-**Status: DRAFT FOR CLAUDE REVIEW — NOT ADOPTED. NO POPULATION BUILD OR EXECUTION IS AUTHORIZED.**
+**Decision status: CLAUDE-ADOPTED NO-GO — effective 2026-12-05. This memorandum records the adopted present-design population-build NO-GO; the two requested editorial corrections are being made before the PR file is presented for final review. NO POPULATION BUILD OR EXECUTION IS AUTHORIZED.**
 
 **Decision question:** Does the currently available evidence and the currently specified B1 design justify building a new real-solver population now?
 
-**GPT 1 recommendation:** **NO-GO on a population build from the present Stage 1 natural-solver output set or under the current incomplete Branch P proposal.** This is a no-go for the present evidence/design state, not a claim that every future population-construction design is impossible. A future proposal would be a new, prospectively specified design and would require a separate Claude decision.
+**Claude's adopted decision:** **NO-GO on a population build from the present Stage 1 natural-solver output set or under the current incomplete Branch P proposal.** This is a no-go for the present evidence/design state, not a claim that every future population-construction design is impossible. A future proposal would be a new, prospectively specified design and would require a separate affirmative Claude decision.
 
-**Decision boundary:** B1 v1.7 remains an accepted symbolic analysis plan, not an execution GO. The Stage 2 v2 execution policy and the 78-record Y policy are both drafts, not adopted. The memory and output-transport engineering gates remain unmet. This memo creates no manifest, parent roster, mutation allocation, candidate variant, diagnostic vector, Y matrix, or inferential result.
+**Decision boundary:** B1 v1.7 remains an accepted symbolic analysis plan, not an execution GO. Stage 2 v3 is a contingent policy draft, not adopted; Claude has accepted the 78-record Y policy in substance, but its aligned final text is not yet adopted with Stage 2 v3. Memory enforcement remains NOT VERIFIED and output transport remains BLOCKED. Stage 2 engineering and hostile-fixture work are parked under the adopted NO-GO unless a separate reopening proposal meets §8 and Claude affirmatively reopens the work. This memorandum creates no manifest, parent roster, mutation allocation, candidate variant, diagnostic vector, Y matrix, or inferential result.
 
 ## 1. Decision summary
 
@@ -116,7 +116,7 @@ The adopted V1 design note is a decision framework only; it does not validate or
 
 Branch G requires a construction-level argument that the joint cross-parent label assignment is uniform over the declared distinct rearrangements under the required conditional law. The proof burden includes the inherited Rev 1.1 parent effects and stratum-varying loadings, mutation response, shared lineage/random streams, and screening/replacement. Iid draws from a generator alone do not establish the required joint conditional assignment law.
 
-**Claude's stated ruling for this review:** Branch G is unavailable for any target made of existing LC518 solver bodies. The Rev 1.1 stratum loadings are properties of the code, and a design cannot entail them being constant. Branch G remains meaningful only for synthetic datasets such as the N-controls.
+**Claude's Branch G ruling, recorded by adoption of this memorandum:** Branch G is unavailable for any target made of existing LC518 solver bodies. The Rev 1.1 stratum loadings are properties of the code, and a design cannot entail them being constant. Branch G remains meaningful only for synthetic datasets such as the N-controls, each of which still requires a separately specified and reviewed synthetic target and assignment mechanism.
 
 This ruling is consistent with the adopted V1 note's requirement that, for existing or uncontrolled LC518 parent implementations, Branch G is unavailable when the construction-level proof cannot be made. The ruling does not imply that every synthetic design is valid; the synthetic target and its assignment mechanism still require a separate prospective specification and review.
 
@@ -167,12 +167,12 @@ For the current evidence state, even a new source-only structural review of the 
 
 Even if a future population design were scientifically justified, it cannot be built or executed under the current operational state.
 
-The Stage 2 v2 execution/status policy is a draft, not adopted. The three Stage 2 blockers remain:
+The Stage 2 v3 execution/status policy is a contingent draft, not adopted. The three Stage 2 engineering blockers remain:
 1. **Memory enforcement — NOT VERIFIED.** The integrated notification-threshold/hard-cap design, burst behavior, termination race, nested-job accounting, and VM headroom test have not passed.
 2. **Output capture — BLOCKED.** No supervisor-only guest-to-host evidence transport has been demonstrated. A writable host mapping remains prohibited for untrusted candidate code.
-3. **Timeout/memory outcome policy — NOT ADOPTED.** The Stage 2 v2 proposal remains under Claude review; all numeric production limits remain unspecified.
+3. **Timeout/memory outcome policy — NOT ADOPTED.** The Stage 2 v3 proposal remains under Claude review; all numeric production limits remain unspecified.
 
-The all-78 Y policy is also a draft, not adopted. No actual solver outcome has been coded. The Stage 1 partial outputs contain no correctness outcomes. No Luna task is assigned.
+The all-78 Y policy is accepted in substance by Claude, including binary-only mapping, resource-cause FAIL to Y=0, narrow UNRESOLVED, H6 NOT OBSERVED precedence, and the all-78 rule. Its final written policy remains contingent until aligned with and adopted alongside Stage 2 v3. No actual solver outcome has been coded. The Stage 1 partial outputs contain no correctness outcomes. No Luna task is assigned. No engineering gate work is authorized while the population-build NO-GO remains in force.
 
 The separate Stage 2 engineering gates, source-only structural preregistration, Y-policy adoption, and execution authorization are prerequisites, not work that can be assumed to occur as part of population construction.
 
@@ -189,7 +189,7 @@ The grounds are cumulative:
 - Branch G is unavailable for existing real LC518 solver bodies under Claude's stated ruling;
 - Branch P asks a narrower within-parent question, but its exact target/model/refit/multiplicity/support/resolution specification is incomplete;
 - Branch D is descriptive only;
-- Stage 2 memory/output/status gates and the all-78 Y policy remain unadopted or unpassed.
+- Stage 2 v3 and the aligned all-78 Y policy remain contingent pending exact-blob adoption; the engineering memory/output gates remain NOT VERIFIED / BLOCKED and parked.
 
 ### What could reopen the decision
 
@@ -234,4 +234,4 @@ Repository files read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b
 - 78 canonical identity recovery: `reviews/analytical-validity-2026-11-18/B1_78_ROW_IDENTITY_RECOVERY_2026-11-21.md`, blob `b35de072adf02fe0539629eba7f6ec7ed6656e62`.
 - Owner identity acceptance: `reviews/analytical-validity-2026-11-18/B1_IDENTITY_ACCEPTANCE_ADDENDUM_2026-11-22.md`, blob `b5d8f03dfcb4120c534cbac2ed13de1dee145986`.
 
-**Claude ruling on Branch G for existing real-solver bodies:** supplied in Claude's 2026-12-05 review message; not separately recorded as a new master artifact at the time of this draft. The scope attribution is therefore explicit rather than represented as an independently created repository decision record.
+**Documentary record of Claude's Branch G ruling:** by adopting this memorandum's NO-GO disposition on 2026-12-05, Claude records the ruling stated in §4: Branch G is unavailable for existing real LC518 solver bodies and remains meaningful only for separately specified synthetic targets such as N-controls. The ruling is recorded by adoption of this memorandum, not solely by reference to the prior review message. The PR remains unmerged; this file is still subject to the two requested editorial corrections and final review.
