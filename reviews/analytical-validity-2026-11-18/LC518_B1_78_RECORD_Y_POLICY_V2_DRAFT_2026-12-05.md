@@ -275,8 +275,8 @@ A future authorized outcome-coding procedure must refuse to create Y unless ever
 7. Verify each raw presentation's source ID, pair role, canonical ID, source bytes/hash, and attempt ledger.
 8. Verify raw statuses under the adopted Stage 2 policy; no status may be inferred from candidate-produced text or missing files.
 9. Verify all permitted PRE_RELEASE/POST_RELEASE retries, fresh-environment identities, trusted failure signatures, matched pre/post controls, A_max accounting, candidate-output independence, terminal-valid-result rule, and repeated-signature FAIL attribution; no retry after a valid candidate outcome.
-10. Verify every H6 canonical outcome was computed only after both raw presentations resolved to valid candidate outcomes; otherwise mark NOT OBSERVED.
-11. Verify the binary mapping: PASS=1, FAIL=0 (including cause-coded resource FAIL under the adopted rule); UNRESOLVED/NOT OBSERVED have no Y value.
+10. Verify every H6 canonical outcome was computed only after both raw presentations resolved to valid terminal PASS/FAIL/UNRESOLVED statuses under Stage 2 v3, including a cause-coded candidate-induced FAIL; otherwise mark NOT OBSERVED.
+11. Verify the binary mapping: PASS=1, FAIL=0 (including cause-coded resource FAIL and CANDIDATE_INDUCED_SUBSTRATE_FAULT under the adopted rule); UNRESOLVED/NOT OBSERVED have no Y value.
 12. Verify complete 78-row coverage for every scored version and identical scored record set across versions.
 13. Verify cause-code composition and PRE_RELEASE/POST_RELEASE missingness reports by candidate/version and H stratum.
 14. Write a source-pinned audit report separately from Y; preserve inputs, source manifests, raw records, derived statuses, and all hashes. The audit report must not silently repair missing values or mutate source records.
