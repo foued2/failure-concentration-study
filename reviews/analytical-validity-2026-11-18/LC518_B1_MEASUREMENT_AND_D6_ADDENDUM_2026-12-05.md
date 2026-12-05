@@ -64,7 +64,7 @@ Under this proposed operator, a D6 pair contributes at most one canonical failur
 
 ### 2.3 Zero-failure versions and B1 primary eligibility
 
-For both exposure bases, when (k_{\mathrm{fail}}=0), (C_D) is undefined. Retain the complete version row with the explicit status **NO OBSERVED FAILURES**, but do not assign a numeric zero to (C_D), do not include it in any defined-(C_D) distribution or argmax denominator, and do not pass a numeric (C_D=0) from Rev 11's legacy convention into the B1 v1.7 likelihood. The B1 primary support population excludes zero-failure versions; its eligible exact cells require (k_{\mathrm{fail}}\ge2). This preserves the distinction between Rev 11's legacy reporting convention and the B1 instrument.
+For both exposure bases, when `k_fail = 0`, `C_D` is undefined. Retain the complete version row with the explicit status **NO OBSERVED FAILURES**, but do not assign a numeric zero to `C_D`, do not include it in any defined-`C_D` distribution or argmax denominator, and do not pass a numeric `C_D = 0` from Rev 11's legacy convention into the B1 v1.7 likelihood. The B1 primary support population excludes zero-failure versions; its eligible exact cells require `k_fail >= 2`. This preserves the distinction between Rev 11's legacy reporting convention and the B1 instrument.
 
 ### 2.4 Locking and capacity reporting
 
