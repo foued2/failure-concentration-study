@@ -73,7 +73,7 @@ Revision 9 statements attributing the 944-record / ten-page Activity observation
 ## 8. Continuing holds
 
 - Legacy C2 remains **NOT ESTABLISHED** and separate from B1.
-- The exact R2 archive remains missing from the inspected repository surfaces; no substitute may be used.
+- A targeted exact-title Library search returned adjacent checksum sidecars for the non-R2 REVIEW.zip and R1.zip variants, but did not return the expected R2 ZIP or its duplicate. No R2 archive bytes were fetched or hashed in this turn. The expected R2 digest and size remain unreconciled to an available file. Status: NOT LOCATED / NOT VERIFIED within the current search scope; not proof of global absence. No substitute archive is acceptable.
 - The final owner attestation for the regenerated bounded search remains absent.
 - The retained-v0.5 full-`main()` regression reproducer remains unexecuted.
 - B1 remains blocked by exposure-basis reconciliation, D6 dependence treatment, H6 aggregation/outcome coding, real-target exchangeability, and the absent population manifest/support census.
