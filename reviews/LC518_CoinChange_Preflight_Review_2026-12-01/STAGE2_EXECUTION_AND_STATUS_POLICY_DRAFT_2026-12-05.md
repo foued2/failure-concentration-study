@@ -49,8 +49,9 @@ Every invocation must fail closed unless all of the following are established be
 4. The trusted supervisor creates and configures the candidate Job Object, installs the resource limits and event monitoring, associates the completion port while the job is inactive, and verifies the worker's membership before releasing candidate execution.
 5. Candidate source loading is itself inside the measured execution window. Import-time and module-level source execution are candidate execution and must not occur before the Job Object is assigned.
 6. Candidate-controlled processes cannot break away from the Job Object or escape the declared resource accounting. The job must not permit JOB_OBJECT_LIMIT_BREAKAWAY_OK or JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK. The runner must verify membership and account for all candidate-created processes, not just the initial worker.
-7. The raw stdout/stderr readers, event monitor, and evidence writer are live before candidate execution starts. A capture failure before or during the invocation invalidates the trial; it must not be recast as a candidate failure.
-8. The candidate result channel is separate from the trusted supervisor's control/status channel. Candidate-controlled stdout/stderr must never be accepted as proof of worker exit, Job Object membership, oracle identity, timeout, or memory-limit events.
+7. The trusted supervisor, Job Object event monitor, stdout/stderr drainers, evidence writer, and oracle scorer remain outside the candidate Job Object. They retain the control handles; those handles and host evidence-sink endpoints are not inherited by or exposed to candidate code. The candidate worker and all candidate-controlled descendants are treated as untrusted.
+8. The raw stdout/stderr readers, event monitor, and evidence writer are live before candidate execution starts. A capture failure before or during the invocation invalidates the trial; it must not be recast as a candidate failure.
+9. The candidate result channel is separate from the trusted supervisor's control/status channel. Candidate-controlled stdout/stderr must never be accepted as proof of worker exit, Job Object membership, oracle identity, timeout, or memory-limit events.
 
 If any precondition fails before candidate source is started, record INFRASTRUCTURE_FAILURE and do not run the candidate. If the precondition cannot be established or verified, candidate execution remains blocked.
 
@@ -72,7 +73,7 @@ No production candidate resource limits are adopted by this draft. The following
 | B_output | Maximum combined candidate stdout plus stderr bytes per invocation. | UNSPECIFIED |
 | M_vm | Windows Sandbox virtual-machine memory ceiling, recorded separately from the candidate Job Object limits. | UNSPECIFIED |
 
-The profile must also pin the Windows build, Python/runtime build and executable, Job Object configuration, completion-port setup, sandbox configuration, runner/worker hashes, output capture transport version, and all relevant command-line arguments.
+The profile must also pin the Windows build, Python/runtime build and executable, Job Object configuration, completion-port setup, sandbox configuration, runner/worker hashes, output capture transport version, and all relevant command-line arguments. Record any pre-existing parent Job Objects or nested-job membership and verify the effective limits inherited by the candidate job. If the effective job hierarchy or limits cannot be established, the invocation is infrastructure-invalid.
 
 The 128 MiB value used by earlier resource-control fixtures is **not** an adopted LC518 candidate limit. The 2048 MiB Sandbox memory setting in earlier fixtures is also not an adopted production setting. The earlier 1.5-second timeout and 180-second guest-report wait are fixture/watchdog values, not candidate wall-time limits. None may be reused as a production value merely because it appears in an earlier test.
 
@@ -128,7 +129,7 @@ A captured JOB_OBJECT_MSG_JOB_MEMORY_LIMIT event correlated to the candidate job
 | PeakJobMemoryUsed exceeds M_hard but no verified limit event or attributable candidate termination is available | INFRASTRUCTURE_FAILURE pending investigation | The peak counter alone is not a candidate FAIL and must not be used to infer a successful or failed commit. |
 | Memory event monitoring/query/termination is not operational or cannot be correlated to the candidate job | INFRASTRUCTURE_FAILURE | The trial is not valid for memory-outcome classification. |
 
-The per-job limit is a limit on the job-wide sum of committed memory, not a measure of physical RAM or merely a process working set. M_vm is the separate outer Sandbox VM ceiling. VM exhaustion, host pressure, and job-level memory events must not be conflated.
+The per-job limit is a limit on the job-wide sum of committed memory, not a measure of physical RAM or merely a process working set. M_vm is the separate outer Sandbox VM ceiling. VM exhaustion, host pressure, and job-level memory events must not be conflated. The candidate Job Object must contain the candidate worker and all candidate-controlled descendants, but must not contain the trusted supervisor, event monitor, capture writers, or oracle scorer. Record and validate any parent/nested-job limits that affect the effective candidate-job budget.
 
 The current fixture's hard-limit completion-port path is not sufficient evidence for this design: the last completion-port attempts did not return guest reports, and the prior completed attempt did not capture the hard-limit event. The proposed guaranteed-notification-plus-hard-cap design is a design requirement for review, not a claim that it has been implemented or tested.
 
