@@ -1,6 +1,6 @@
 # LC518 B1 population-build GO/NO-GO memorandum
 
-**Decision status: CLAUDE-ADOPTED NO-GO — effective 2026-12-05. This memorandum records the adopted present-design population-build NO-GO; the two requested editorial corrections are being made before the PR file is presented for final review. NO POPULATION BUILD OR EXECUTION IS AUTHORIZED.**
+**Decision status: CLAUDE-ADOPTED NO-GO — effective 2026-12-05. This memorandum records the adopted present-design population-build NO-GO and the Branch G ruling; the two requested editorial corrections are included in this revision, which remains subject to final review. NO POPULATION BUILD OR EXECUTION IS AUTHORIZED.**
 
 **Decision question:** Does the currently available evidence and the currently specified B1 design justify building a new real-solver population now?
 
@@ -23,7 +23,7 @@ The inferential design also has unresolved structural choices:
 - Branch P's target, model, refitting/scoring rule, finite multiplicity table, active-block support, fold-level estimability, and admissible reference-set resolution have not been fully fixed for a real population.
 - Until those are fixed before a manifest, Branch D is the only defensible inferential disposition: descriptive reporting, with no confirmatory permutation test or p-value.
 
-**Recommendation:** do not construct/acquire parents, allocate mutations, generate variants, or build a candidate population under the present design. Do not try to repair the terminal Stage 1 run. Reconsider only after a fully specified alternative target and population-generation design has independently demonstrated its pre-outcome support and resolution feasibility and after the Stage 2 and Y-policy gates are adopted and technically passed.
+**Adopted action:** do not construct/acquire parents, allocate mutations, generate variants, or build a candidate population under the present design. Do not try to repair the terminal Stage 1 run. Reconsider only after a fully specified alternative target and population-generation design has independently demonstrated its pre-outcome support and resolution feasibility and after the Stage 2 and Y-policy gates are adopted and technically passed.
 
 ## 2. Verified Stage 1 evidence and its meaning
 
@@ -178,15 +178,15 @@ The separate Stage 2 engineering gates, source-only structural preregistration, 
 
 ## 8. Decision and conditions for reconsideration
 
-### Current recommendation
+### Adopted disposition
 
-**NO-GO for a B1 real-solver population build under the present candidate set and present Branch P specification.**
+**NO-GO for a B1 real-solver population build under the present candidate set and present Branch P specification. This decision is adopted and effective 2026-12-05.**
 
 The grounds are cumulative:
 
 - Stage 1 produced one unique solver body among 15 valid outputs, with its formal diversity screen unevaluated;
 - the current source set does not supply real parent/version/mutation diversity or observed diagnostic/outcome variation;
-- Branch G is unavailable for existing real LC518 solver bodies under Claude's stated ruling;
+- Branch G is unavailable for existing real LC518 solver bodies under the adopted ruling in §4;
 - Branch P asks a narrower within-parent question, but its exact target/model/refit/multiplicity/support/resolution specification is incomplete;
 - Branch D is descriptive only;
 - Stage 2 v3 and the aligned all-78 Y policy remain contingent pending exact-blob adoption; the engineering memory/output gates remain NOT VERIFIED / BLOCKED and parked.
@@ -218,7 +218,7 @@ This memo does not claim:
 
 It does not authorize a manifest, parent acquisition, variant generation, mutation allocation, population build, solver execution, outcome coding, Y matrix, fitting, permutation, calibration, simulation, or publication of a scientific conclusion.
 
-**End of GPT 1 recommendation. DRAFT FOR CLAUDE REVIEW — NOT ADOPTED. CURRENT POPULATION-BUILD DISPOSITION: NO-GO.**
+**End of memorandum. Claude's present-design population-build NO-GO is adopted and effective 2026-12-05. This memorandum records that decision and the associated Branch G ruling. The PR remains open/draft and unmerged pending final documentary review; no master change is made here.**
 
 ## 10. Source records
 
