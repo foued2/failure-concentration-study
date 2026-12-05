@@ -7,7 +7,9 @@
 
 ## 0. Status and authority
 
-This draft records Claude's 2026-12-05 ruling that the H6 target is robust correctness across both supplied presentations, with a definite failure on either presentation making the canonical problem incorrect. It also records the express reservation that the treatment of canonical UNRESOLVED in Y, and the binary-versus-three-category outcome model, remain undecided. This GPT 1 draft is not itself evidence of adoption; Claude must review these exact bytes.
+**Review provenance and change disclosure.** Claude first reviewed the earlier H6 draft at commit `f041032bc39a34ab807778f482628eca1e801f27`, Git blob `6ea41c73d42a9d099326cfb20c19bb9e619a2c6f`. Before the later head `a4e902c924a1b55b67d39e2448b2604a9ca7a297`, three edits had already been introduced: (i) the scope was narrowed to “correctness across both designated H6 presentations”; (ii) a paragraph defined a definite FAIL as protocol-valid and solver-attributable and excluded automatic classification of infrastructure events; and (iii) precondition 6 required the execution/status policy to identify solver-attributable failures. GPT 1's earlier report that H6 was unchanged was incorrect; these three edits are disclosed here.
+
+Claude subsequently read the current pre-reissue H6 blob `a75e1a36e1c4100f642e5c069b1f7b12c00173cd` and accepted it in substance. This reissue fixes the §2 lead-in and adds the H6 contribution breakdown plus the all-78-record outcome-policy requirement. The current and reissued bytes remain **DRAFT FOR CLAUDE REVIEW — NOT ADOPTED**; neither the earlier acceptance in substance nor the current reissue is an adoption decision.
 
 No Y(v,r) matrix is created or accepted by this record. No solver outcome is collected, recoded, or inferred here.
 
@@ -26,9 +28,11 @@ Both raw statuses must remain stored and auditable. The canonical result is a de
 
 ## 2. Canonical tri-state aggregation
 
-Let S1,S2 ∈ {PASS, FAIL, UNRESOLVED} be the raw statuses for the two designated H6 presentations, recorded in their source-defined order. The canonical status is:
+Let S1,S2 ∈ {PASS, FAIL, UNRESOLVED} be the raw statuses for the two designated H6 presentations, recorded in their source-defined order.
 
 The mapping applies only after each raw result has been classified under an adopted execution/status policy. A **definite FAIL** here means a protocol-valid, solver-attributable failure. A timeout, memory-limit event, output-capture failure, malformed transport, or other infrastructure event is not automatically a definite FAIL; its classification remains subject to the separate Stage 2 outcome policy.
+
+The canonical status is:
 
 - **FAIL** if either raw presentation is a definite FAIL;
 - **PASS** only if both raw presentations are PASS;
@@ -63,6 +67,42 @@ For every version and H6 canonical identity:
 
 Do not select one presentation as primary, average binary values, or overwrite raw statuses with the canonical status. The canonical status is a robustness summary for the two designated H6 presentations, not a claim that the solver is invariant to arbitrary input order.
 
+### 3.1 Descriptive contribution of the two H6 identities to the unchanged primary statistic
+
+The two canonical identities H6-P01 and H6-P02 must be explicitly flagged in any future 78-record outcome and score report. Their contribution to the B1 primary statistic must be reported separately as an **additive descriptive sensitivity**, without changing the primary endpoint, the 78-record denominator, the LOPO folds, the scoring rows, or either fitted model.
+
+Let \(R_{H6}\) be the two canonical identities in §1, \(R_{\mathrm{other}}=R_{78}\setminus R_{H6}\), and let \(\ell^{(m)}_{v,r}\) be the per-record log loss for model \(m\in\{0,1\}\) on version \(v\), record \(r\). For each scored parent \(g\), define the H6 and non-H6 portions using the original 78-record denominator:
+\[
+L^{H6,\mathrm{part}}_{m,g}
+=
+\frac{1}{|\mathcal V_g^{\mathrm{score}}|\,78}
+\sum_{v\in\mathcal V_g^{\mathrm{score}}}
+\sum_{r\in R_{H6}}\ell^{(m)}_{v,r},
+\qquad
+L^{\mathrm{other},\mathrm{part}}_{m,g}
+=
+\frac{1}{|\mathcal V_g^{\mathrm{score}}|\,78}
+\sum_{v\in\mathcal V_g^{\mathrm{score}}}
+\sum_{r\in R_{\mathrm{other}}}\ell^{(m)}_{v,r}.
+\]
+Then report
+\[
+\Delta LL_{H6}^{\mathrm{part}}
+=
+\frac{1}{|\mathcal G_{\mathrm{score}}|}
+\sum_{g\in\mathcal G_{\mathrm{score}}}
+\left(L^{H6,\mathrm{part}}_{0,g}-L^{H6,\mathrm{part}}_{1,g}\right)
+\]
+and the corresponding \(\Delta LL_{\mathrm{other}}^{\mathrm{part}}\). By construction,
+\[
+\Delta LL
+=
+\Delta LL_{H6}^{\mathrm{part}}
++
+\Delta LL_{\mathrm{other}}^{\mathrm{part}}.
+\]
+This is a decomposition of the unchanged primary \(\Delta LL\), not a second model, test, estimand, or p-value. Do not refit after deleting H6, renormalize either subset by its own number of rows, or promote the H6 contribution to a separate confirmatory claim. It is reported descriptively only, after a complete and adopted 78-record Y policy makes the required scores defined.
+
 ## 4. Canonical UNRESOLVED is not yet a Y value
 
 The canonical tri-state map does **not** resolve how UNRESOLVED enters the B1 response matrix. The current B1 v1.7 primary outcome model is binary, but this record does not authorize any of the following:
@@ -81,6 +121,14 @@ A three-category alternative would require a complete specification of its respo
 
 No mapping from timeout, memory-limit, or other Stage 2 execution events to PASS, FAIL, or UNRESOLVED is made here. The timeout/memory outcome policy is still open. Infrastructure or capture failures must not be converted into solver correctness outcomes by convenience.
 
+### All-78-record outcome-policy scope
+
+The H6 rule above covers only two of the 78 canonical identities. The remaining 76 identities have a single designated presentation each; their canonical status is the status of that single raw presentation after classification under the same adopted execution/status policy. The B1 response matrix is defined over all 78 canonical identities, so the response-coding policy must cover **every** \(r\in R_{78}\), not only H6-P01 and H6-P02.
+
+Before constructing \(Y_{v,r}\), the outcome record must provide a complete, reproducible mapping for all 78 identities from raw event/status to canonical status and then to the response representation used by the adopted model. The same general status semantics must apply to the 76 singleton identities and the two H6 aggregates. The H6 pair rule is the aggregation exception; it is not a complete response-coding policy for the other 76 records.
+
+B1 v1.7 specifies a binary \(Y_{v,r}\in\{0,1\}\), but it does not supply a general rule for an UNRESOLVED held-out outcome. PASS-to-1 and definite-FAIL-to-0 do not decide what happens to UNRESOLVED, whether on an H6 identity or any of the other 76 identities. The binary-versus-three-category choice, the unresolved disposition, and the resulting target/scored-row consequences must therefore be decided for the full 78-record bank before any \(Y\) matrix is constructed. No H6-only rule may silently determine singleton outcomes; no unresolved row may be coerced, imputed, or removed by convenience.
+
 ## 5. Preconditions for building Y
 
 Before any Y(v,r) construction:
@@ -91,6 +139,7 @@ Before any Y(v,r) construction:
 4. The Stage 2 timeout/memory outcome policy must be adopted and reconciled with the raw status vocabulary.
 5. The raw status records, canonical mapping, and canonical_id join must be reproducible from the retained source artifacts.
 6. The execution/status policy must identify which raw events qualify as protocol-valid, solver-attributable definite failures before the tri-state mapping is applied.
+7. The adopted outcome-coding policy must cover all 78 canonical identities, including the 76 singleton presentations and the two H6 paired identities, and state the response representation and unresolved disposition for every record.
 
 Until these decisions are complete, the H6 canonical status can be specified descriptively, but the canonical outcome matrix is not ready to be built. This is not a blocker to a strictly outcome-free diagnostic support census; it is a blocker to canonical outcome construction and predictive fitting.
 
