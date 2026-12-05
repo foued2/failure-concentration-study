@@ -20,13 +20,15 @@ The accepted join key is canonical_id. The two H6 groups are:
 | H6-P01 | H057 / H058 | one canonical identity | original / permutation |
 | H6-P02 | H059 / H060 | one canonical identity | original / permutation |
 
-Neither presentation is privileged. The outcome target for each H6 canonical identity is robust correctness across both supplied presentations. A solver is not counted correct on the canonical problem if it definitely fails either presentation.
+Neither presentation is privileged. The outcome target for each H6 canonical identity is **correctness across both designated H6 presentations**. A solver is not counted correct on the canonical problem if it definitely fails either designated presentation. This is a two-presentation robustness endpoint, not a claim of invariance across arbitrary permutations or all possible input orderings.
 
 Both raw statuses must remain stored and auditable. The canonical result is a derived field, never a replacement for the two raw records. All joins use canonical_id; B1_identity_reporting_index is a reporting index, not recovered historical row numbering.
 
 ## 2. Canonical tri-state aggregation
 
-Let S1,S2 ∈ {PASS, FAIL, UNRESOLVED} be the raw statuses for the original and permutation presentations, in that fixed order. The canonical status is:
+Let S1,S2 ∈ {PASS, FAIL, UNRESOLVED} be the raw statuses for the two designated H6 presentations, recorded in their source-defined order. The canonical status is:
+
+The mapping applies only after each raw result has been classified under an adopted execution/status policy. A **definite FAIL** here means a protocol-valid, solver-attributable failure. A timeout, memory-limit event, output-capture failure, malformed transport, or other infrastructure event is not automatically a definite FAIL; its classification remains subject to the separate Stage 2 outcome policy.
 
 - **FAIL** if either raw presentation is a definite FAIL;
 - **PASS** only if both raw presentations are PASS;
@@ -59,7 +61,7 @@ For every version and H6 canonical identity:
 3. join the canonical status to the 78-record outcome table using canonical_id;
 4. report discordant PASS/FAIL pairs as an order-sensitivity secondary, including which presentation failed.
 
-Do not select one presentation as primary, average binary values, or overwrite raw statuses with the canonical status. The canonical status is a robust correctness summary, not a claim that the solver is invariant to input order.
+Do not select one presentation as primary, average binary values, or overwrite raw statuses with the canonical status. The canonical status is a robustness summary for the two designated H6 presentations, not a claim that the solver is invariant to arbitrary input order.
 
 ## 4. Canonical UNRESOLVED is not yet a Y value
 
@@ -88,6 +90,7 @@ Before any Y(v,r) construction:
 3. The handling of canonical UNRESOLVED must be explicit, including its effect on the target population, scored rows, and common-scored-set rule. Resolved-only handling is not an implicit default.
 4. The Stage 2 timeout/memory outcome policy must be adopted and reconciled with the raw status vocabulary.
 5. The raw status records, canonical mapping, and canonical_id join must be reproducible from the retained source artifacts.
+6. The execution/status policy must identify which raw events qualify as protocol-valid, solver-attributable definite failures before the tri-state mapping is applied.
 
 Until these decisions are complete, the H6 canonical status can be specified descriptively, but the canonical outcome matrix is not ready to be built. This is not a blocker to a strictly outcome-free diagnostic support census; it is a blocker to canonical outcome construction and predictive fitting.
 

@@ -52,7 +52,7 @@ C^{(c)}_D(v)=
 \frac{\max_j f^{(c)}_{v,j}}{k^{(c)}_{\mathrm{fail}}(v)}
 \]
 
-when \(k^{(c)}_{\mathrm{fail}}(v)>0\), using \(R^{(c)}=(8,8,8,8,8,4,8,8)\) and N = 60. This is a mandatory, labelled sensitivity, not an alternative primary basis. It must be recomputed from its own canonical failure vector. It must not be obtained by averaging the two record-level values, selecting one ordering, or transforming a record-level C_D after the fact.
+when \(k^{(c)}_{\mathrm{fail}}(v)>0\), using \(R^{(c)}=(8,8,8,8,8,4,8,8)\) and N = 60. This is a mandatory, labelled **measurement/support sensitivity only**, not an alternative primary basis and not a second predictive-model sensitivity. It must be recomputed from its own canonical failure vector. It must not be obtained by averaging the two record-level values, selecting one ordering, or transforming a record-level C_D after the fact. The B1 v1.7 confirmatory predictive model uses only the record-primary N=64 C_D unless a separate, prospectively reviewed amendment defines a distinct canonical-level predictive estimand, model, reference procedure, and multiplicity treatment. The N=60 results in this addendum do not generate a second confirmatory test, p-value, or model comparison.
 
 **Canonical D6 collapse still requires an explicit operational rule.** Claude's ruling makes the 60-input calculation mandatory but does not, by itself, state how the two raw D6 statuses become one canonical D6 status. This draft proposes the robust operator below for review; it is not silently presented as already adopted:
 
@@ -62,7 +62,11 @@ when \(k^{(c)}_{\mathrm{fail}}(v)>0\), using \(R^{(c)}=(8,8,8,8,8,4,8,8)\) and N
 
 Under this proposed operator, a D6 pair contributes at most one canonical failure and at most one canonical unresolved. A pair with two definite failures contributes two failures to the record-level vector but one to the canonical vector. A pair with one definite failure and one unresolved contributes one record-level failure and one record-level unresolved, and one canonical failure. A PASS/UNRESOLVED pair contributes one record-level unresolved and one canonical unresolved. Claude must accept or replace this operator before the mandatory canonical sensitivity is calculated. The two raw statuses remain preserved regardless of the canonical operator.
 
-### 2.3 Locking and capacity reporting
+### 2.3 Zero-failure versions and B1 primary eligibility
+
+For both exposure bases, when (k_{\mathrm{fail}}=0), (C_D) is undefined. Retain the complete version row with the explicit status **NO OBSERVED FAILURES**, but do not assign a numeric zero to (C_D), do not include it in any defined-(C_D) distribution or argmax denominator, and do not pass a numeric (C_D=0) from Rev 11's legacy convention into the B1 v1.7 likelihood. The B1 primary support population excludes zero-failure versions; its eligible exact cells require (k_{\mathrm{fail}}\ge2). This preserves the distinction between Rev 11's legacy reporting convention and the B1 instrument.
+
+### 2.4 Locking and capacity reporting
 
 The primary and sensitivity bases are fixed before any B1 diagnostic manifest or outcome exists. Neither basis may be changed, promoted, demoted, or selected after either exists. Every version and every exact cell is reported on both bases in separate columns/tables. The two vectors, denominators, capacity envelopes, support counts, and C_D values must never be mixed.
 
@@ -83,7 +87,10 @@ Do not break ties or force one winning stratum. For each basis separately, repor
 2. the number and share of defined-C_D versions for which D6 is in the argmax set;
 3. the number and share for which D6 is the sole argmax;
 4. the number and share for which D6 is tied with at least one other stratum;
-5. the denominator, the number of complete versions with k_fail > 0, and the number of complete zero-failure versions excluded from that denominator.
+5. the denominator, the number of complete versions with (k_{\mathrm{fail}}>0), and the number of complete zero-failure versions excluded from that denominator;
+6. the number of versions with incomplete or missing failure/unresolved vectors, broken down by missing field/stratum and recorded reason, including incomplete D6 pairs.
+
+The manifest-level accounting must reconcile all candidate versions into mutually exclusive statuses: complete with (k_{\mathrm{fail}}>0), complete with (k_{\mathrm{fail}}=0), and incomplete/invalid. The incomplete category must never disappear from the denominator audit or be treated as all-zero. Such rows are missing evidence, not PASS, FAIL, UNRESOLVED, or (C_D=0) by default.
 
 The D6-in-argmax share is
 
@@ -116,7 +123,11 @@ The pair state is ordered, not sorted: PASS/FAIL and FAIL/PASS remain distinct. 
 
 ## 5. What D6 dependence changes — and what it does not
 
-The two D6 records are different order presentations of the same canonical input. Their outcomes are therefore paired/dependent. Rev 1.4 §2.5's conditional-independence assumption for diagnostic records does not represent this known within-pair dependence. Any stochastic calibration or power simulation that uses the independent-record D6 law is stale and must be replaced before it is used.
+The two D6 records are treated in the current measurement ruling as ordered presentations of the same canonical input; their outcomes are therefore paired/dependent. Rev 1.4 §2.5's conditional-independence assumption for diagnostic records does not represent this known within-pair dependence. Any stochastic calibration or power simulation that uses the independent-record D6 law is stale and must be replaced before it is used.
+
+**Presentation provenance is not yet established for the B1 diagnostic bank.** This addendum therefore does not describe the pair as an exact reversal, and does not assert that the B1-specific second presentation is generated by a particular permutation operation. The owner-accepted v0.21 operational taxonomy v0.4 defines its own D6 as one original ordering plus one **non-identity permutation**. That acceptance is scoped to the v0.21 route, not B1 Rev 1.4/v1.7. The separate v0.21 generation-protocol amendment v0.2.1 specifies member B as the **exact reverse** of member A, but that amendment is explicitly draft-only, not frozen, and carries no generation or execution GO. The v0.4 owner-acceptance record expressly excludes generation-protocol freeze and execution authorization. Neither v0.21 document establishes the B1 diagnostic bank's exact ordering rule.
+
+Accordingly, preserve the two actual B1 D6 input arrays and their source role labels in any future authorized manifest. Describe only the two supplied ordered presentations unless and until a B1-specific authoritative construction record is identified, pinned, and shown to apply. Do not import the v0.21 non-identity or exact-reversal rule into B1 by analogy.
 
 The scope is deliberately narrow:
 
@@ -126,7 +137,7 @@ The scope is deliberately narrow:
 
 Any stochastic calibration must use a joint pair-level model for the two ordered D6 statuses, with a canonical-input effect shared within the pair and an explicit order effect. The pooling rule across versions/parents/canonical inputs must be fixed before calibration. Do not estimate a per-version intraclass correlation from only four D6 pairs per version. If a parent-by-order response is allowed, it must be represented in the model; if it is excluded, the exclusion requires a prespecified substantive justification. No such model is approved or executed by this draft.
 
-The D6 reversal-only design measures behaviour across the two supplied order presentations. It must not be described as a general test of arbitrary-order invariance.
+The two supplied D6 presentations can support only a comparison of those presentations as actually specified and supplied. They must not be described as a reversal-only design without B1-specific authoritative provenance, or as a general test of arbitrary-order invariance.
 
 ## 6. Limits and execution boundary
 
@@ -143,5 +154,13 @@ All source references below were read from master at commit 2d57c5a33fb1071fe720
 | B1 v1.7 analysis plan | lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md | 8c666e501a31726c728447d155045c0b20adc178 |
 | C_D measurement register | reviews/analytical-validity-2026-11-18/CD_MEASUREMENT_SPEC_2026-11-19.md | 923655f20337b99f11e400f3428d1d18ac34c96d |
 | Capacity and power addendum | LC518_CAPACITY_AND_POWER_ADDENDUM_2026-11-10.md | 77fa72cf37702f64081b0558e23a6765a6b53082 |
+
+The following separate v0.21 records were inspected solely to adjudicate the provenance claim above; they are **not** controlling B1 sources:
+
+| Separate v0.21 source | Path | Branch | Git blob |
+|---|---|---|---|
+| Owner-accepted operational taxonomy v0.4 | docs/LC518_V0_21_OPERATIONAL_DIAGNOSTIC_STRATA_SPEC_2026-11-21_v0.4.md | gpt/lc518-v021-operational-strata-spec-2026-11-21 | 8873389a0b38a7c9a1307f1c4f9fe4f7dee13def |
+| v0.4 owner-acceptance record (acceptance scoped to v0.4 only) | docs/LC518_V021_V04_OWNER_ACCEPTANCE_2026-11-21.md | gpt/lc518-v021-operational-strata-spec-2026-11-21 | 472b7f1f94ee6fa1792f3f833a5418a77e93e9e9 |
+| v0.2.1 generation-protocol amendment (DRAFT; not frozen; no GO) | docs/LC518_V021_DIAGNOSTIC_BANK_GENERATION_PROTOCOL_2026-11-21_v0.2.1_AMENDMENT.md | gpt/lc518-v021-generation-protocol-2026-11-21 | e0f05509f56b81afe3efefdec525450fc1eb7872 |
 
 **End of GPT 1 draft. Not adopted; no execution authorized.**
