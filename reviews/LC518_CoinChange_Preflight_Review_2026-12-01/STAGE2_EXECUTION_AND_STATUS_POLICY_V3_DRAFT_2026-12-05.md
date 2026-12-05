@@ -286,11 +286,7 @@ The M2/M3 same-profile stress tests must demonstrate the guest retains the decla
 
 Define Delta_overshoot = M_hard − M_notice. Measure O_max as the maximum Job Object committed-usage excess above M_notice from threshold crossing through confirmed exit of every process in the candidate job, across predeclared race/burst fixture repetitions. Define U_race as an upper bound on sampling, counter, event-timestamp, and measurement uncertainty, and S_race as a positive safety reserve frozen before testing.
 
-Require:
-
-[
-Delta_{mathrm{overshoot}}ge O_{max}+U_{mathrm{race}}+S_{mathrm{race}}.
-]
+Require: `Delta_overshoot >= O_max + U_race + S_race`.
 
 Freeze the number of repetitions, allocation sizes, burst concurrency, sampling interval, notification-to-TerminateJobObject latency ceiling, and TerminateJobObject-to-whole-job-exit ceiling before testing. Include: (a) a single large allocation crossing M_notice; (b) concurrent allocation bursts immediately after notification; (c) short-lived/transient threshold crossings where current usage falls below the threshold before closeout; (d) repeated crossings in fresh Job Objects; and (e) predeclared worst-case supervisor scheduling/monitor load. Correlate each notification to the exact job, retain it even if current usage later falls below M_notice, and measure termination.
 
