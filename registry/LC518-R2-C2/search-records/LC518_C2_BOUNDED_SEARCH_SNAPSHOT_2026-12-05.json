@@ -1,71 +1,67 @@
 {
   "schema_version": "1.0",
-  "record_type": "C2_BOUNDED_SEARCH_SNAPSHOT_SUPPLEMENT",
+  "record_type": "C2_BRANCH_LISTING_OBSERVATION_ONLY",
   "study_purpose_key": "LC518-R2-C2",
-  "snapshot_date": "2026-12-05",
-  "search_actor": "GPT 1 independent reviewer",
-  "result": "NO_PRIOR_ENTRY_IDENTIFIED_WITHIN_DOCUMENTED_SEARCH_SCOPE; OWNER_ACCEPTANCE_INSUFFICIENT",
-  "prior_registry_identifier_status": "UNLOCATED / UNKNOWN",
-  "search_scope": {
-    "repository": "foued2/failure-concentration-study",
-    "observed_at_utc": "2026-12-05T06:38:40Z",
-    "master_head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
-    "pr23_head": "61e6cc405916849c0847b8ae0b58abb4c0355760",
-    "branch_head_count": 113,
-    "branch_listing_pages": [
-      {"page": 1, "per_page": 100, "returned": 100},
-      {"page": 2, "per_page": 100, "returned": 13}
-    ],
-    "branch_list_observation_is_atomic": false,
-    "refs_inspected": [
-      {
-        "ref": "master",
-        "head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
-        "scope": "retained v0.5 verifier source and repository design records; no recursive all-branches scan"
-      },
-      {
-        "ref": "gpt/lc518-c2-revision9-admin-id-resolution-2026-12-04",
-        "head": "61e6cc405916849c0847b8ae0b58abb4c0355760",
-        "scope": "PR #23 protocol, old bounded-search JSON, registry entry, owner record, new verifier/harness files"
-      },
-      {
-        "ref": "glm/r2-c2-verification-evidence-2026-12-04",
-        "head": "38410895f63cdf02970d4b94fc3882766d9d302f",
-        "scope": "GLM parent report, correction addendum, and their manifests; paired report inspection"
-      }
-    ],
-    "search_method": "Read-only paginated GitHub branch listing and exact-file inspection at the refs listed above. The branch count records refs observed, not recursive inspection of every branch tree or every Git object.",
-    "limitations": [
-      "The branch listing is a time-stamped, non-atomic observation.",
-      "Only the refs and exact file scopes listed above were inspected; unlisted branch trees were not recursively inspected.",
-      "No global nonexistence, uniqueness, or exhaustive external-source claim is made.",
-      "External sources, inaccessible repositories, deleted records, private systems, unindexed sources, and sources outside the stated GitHub scopes are not covered."
-    ]
-  },
-  "owner_limits_acceptance": {
-    "historical_record_date": "2026-12-04",
-    "historical_record_path": "registry/LC518-R2-C2/OWNER_AUTHORIZATION_2026-12-04.md",
-    "status": "INSUFFICIENT; FRESH_OWNER_ATTESTATION_REQUIRED",
-    "reason": "Claude ruled that the 2026-12-04 owner message does not constitute a fresh owner statement naming the exact root and accepting the final bounded-search snapshot.",
-    "required_owner_line": "The owner must expressly name LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA as the sole initial root and accept the limitations in this exact final snapshot.",
-    "live_instruction_embedded": false
-  },
-  "token_inventory_disposition": {
-    "befa": {
-      "token": "BEFAFCDDAE3F428080E0E5E904DDD2FA",
-      "experiment_id": "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
-      "status": "PROPOSED_ONLY_PENDING_FRESH_OWNER_ATTESTATION",
-      "provenance": "Python secrets.token_bytes(16) origin REPORTED / NOT INDEPENDENTLY VERIFIED"
+  "repository": "foued2/failure-concentration-study",
+  "observation_date": "2026-12-05",
+  "observed_at_utc": "2026-12-05T06:38:40Z",
+  "master_head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
+  "pr23_head_at_observation": "61e6cc405916849c0847b8ae0b58abb4c0355760",
+  "branch_head_count": 113,
+  "branch_listing_pages": [
+    {
+      "page": 1,
+      "per_page": 100,
+      "returned": 100
     },
-    "d7b3": {
-      "token": "D7B3FF9DF2324B538B7EBCDE4465BAD3",
-      "status": "UNSELECTED_UNISSUED_HISTORICAL_PROPOSAL; PRIOR DISPOSITION PRESERVED"
+    {
+      "page": 2,
+      "per_page": 100,
+      "returned": 13
     }
-  },
-  "prohibited_inferences": [
-    "No global absence or uniqueness conclusion.",
-    "No CSPRNG claim for BEFA beyond its reported, unverified provenance.",
-    "No owner selection or acceptance is inferred from the historical 2026-12-04 message.",
-    "No protocol adoption, OAC, lock, beacon query, production seed, pair selection, allocation, solver execution, or scientific result is authorized."
+  ],
+  "branch_list_observation_is_atomic": false,
+  "branch_count_observations": [
+    {
+      "count": 110,
+      "observed_at_utc": "2026-12-04T14:02:26Z",
+      "source": "prior GitHub bounded-search observation"
+    },
+    {
+      "count": 111,
+      "observed_at_utc": "NOT_RECORDED",
+      "source": "Claude review message dated 2026-12-05",
+      "evidence_status": "REPORTED"
+    },
+    {
+      "count": 113,
+      "observed_at_utc": "2026-12-05T06:38:40Z",
+      "source": "paginated GitHub branch-list observation"
+    }
+  ],
+  "refs_inspected_at_observation": [
+    {
+      "ref": "master",
+      "head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
+      "scope": "retained v0.5 verifier source and repository design records; no recursive all-branches scan"
+    },
+    {
+      "ref": "gpt/lc518-c2-revision9-admin-id-resolution-2026-12-04",
+      "head": "61e6cc405916849c0847b8ae0b58abb4c0355760",
+      "scope": "PR #23 Revision 9 draft, previous bounded-search record, registry proposal, historical owner record, verifier/harness files"
+    },
+    {
+      "ref": "glm/r2-c2-verification-evidence-2026-12-04",
+      "head": "38410895f63cdf02970d4b94fc3882766d9d302f",
+      "scope": "GLM parent report, correction addendum, and manifests; read as a pair"
+    }
+  ],
+  "method": "Read-only paginated GitHub branch listing; page 1 returned 100 refs and page 2 returned 13 refs. The observation is non-atomic and time-specific; it is not recursive inspection of all 113 branch trees, all histories, or all Git objects.",
+  "limitations": [
+    "The listing is time-stamped and non-atomic; refs may change while pages are read.",
+    "Counts 110, 111, and 113 are separate observations and not stable repository constants.",
+    "The count records refs observed, not recursive inspection of all listed refs.",
+    "Only the exact refs and file scopes stated above were inspected.",
+    "No global absence, uniqueness, or exhaustive external-source conclusion is made."
   ]
 }
