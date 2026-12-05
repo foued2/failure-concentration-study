@@ -121,6 +121,16 @@ For each D6 canonical input, derive and report the ordered pair state. The nine 
 
 The pair state is ordered, not sorted: PASS/FAIL and FAIL/PASS remain distinct. The record-level f6 is the count of raw D6 records with definite FAIL; record-level u6 is the count with UNRESOLVED. The raw pair state is retained alongside those counts.
 
+### 4.1 Diagnostic failure attribution
+
+A raw diagnostic record may contribute to the record-level definite-failure count \(f^{(r)}_{v,j}\) only after it has been classified under an adopted execution/status policy as a **protocol-valid, solver-attributable failure**. The same attribution standard stated in the separate H6 decision record applies here; the diagnostic exposure count must not treat every non-PASS event as a solver failure.
+
+The occurrence of a timeout or memory-limit event is not, by itself, sufficient to classify a diagnostic record as a definite \(\mathrm{FAIL}\). Output-capture failures, malformed transport, and other infrastructure or measurement failures must not be converted into solver correctness failures. These events do not enter \(f^{(r)}_{v,j}\) merely because the run did not produce an ordinary PASS result.
+
+This addendum does **not** decide whether any such event is ultimately classified as \(\mathrm{UNRESOLVED}\), incomplete/invalid, or another policy-defined state. That mapping belongs to the separate Stage 2 execution/status policy, which remains open. Preserve the raw event and reason code. Until the policy is adopted, do not assign a default PASS, definite FAIL, UNRESOLVED, or zero-count contribution by convenience. A vector containing records whose required classification is unavailable must be reported as incomplete/invalid rather than silently treated as complete.
+
+The proposed canonical D6 operator, if later adopted, applies only after both raw presentation statuses have been classified under the applicable status policy. This subsection does not adopt that operator or authorize either measurement calculation.
+
 ## 5. What D6 dependence changes — and what it does not
 
 The two D6 records are treated in the current measurement ruling as ordered presentations of the same canonical input; their outcomes are therefore paired/dependent. Rev 1.4 §2.5's conditional-independence assumption for diagnostic records does not represent this known within-pair dependence. Any stochastic calibration or power simulation that uses the independent-record D6 law is stale and must be replaced before it is used.
