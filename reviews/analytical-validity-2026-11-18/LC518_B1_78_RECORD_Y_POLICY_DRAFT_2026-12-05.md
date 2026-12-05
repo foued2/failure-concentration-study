@@ -326,7 +326,10 @@ The 15 Stage 1 valid candidate source texts were reported as having identical no
 
 ## 13. Source records
 
-Repository source files were read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`, except the v1.7 acceptance record, which was read from branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14` at its recorded blob:
+Source provenance for the records listed below:
+- B1 v1.7 plan, recovery/identity records, owner identity acceptance, v3 manifests/audit, and adopted H6/D6 records were read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`.
+- The v1.7 acceptance record was read from branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
+- The Stage 2 v2 proposal was read from branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains a draft and is not an adopted source policy.
 
 - B1 v1.7 symbolic analysis plan — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, blob `8c666e501a31726c728447d155045c0b20adc178`.
 - v1.7 acceptance record — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
