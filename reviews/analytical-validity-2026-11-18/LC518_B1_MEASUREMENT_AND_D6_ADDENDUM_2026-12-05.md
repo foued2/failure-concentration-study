@@ -9,7 +9,9 @@
 
 **Repository Master review and provenance.** Claude, acting as Repository Master, reviewed the earlier version of this record at branch commit `f041032bc39a34ab807778f482628eca1e801f27`, whose Measurement/D6 Git blob was `2e847a5050d6aca5d9d0790765f11e0d3648523f`. The recorded disposition was **“accept in substance, adopt after two small edits”**: the record-level N = 64 primary basis, mandatory N = 60 measurement/support sensitivity, D6 pair-dependence treatment, and the canonical D6 operator stated in §2.2 were accepted in substance; exact-cell re-derivation and this digest-pinned attribution were required before adoption. This paragraph cites the Repository Master's disposition against the exact reviewed Git object, not against a project-conversation summary.
 
-The present file incorporates those two requested edits and the separately notified diagnostic-failure-attribution clarification in §4.1. It remains **DRAFT FOR CLAUDE REVIEW — NOT ADOPTED**: the Repository Master's in-substance acceptance of the earlier blob does not adopt these amended bytes. Final adoption requires Claude's diff-only check and an explicit Repository Master adoption of the final SHA-256 digest reported with that check. No adoption of the present digest is inferred here.
+The present file incorporates the two requested edits and the separately notified diagnostic-failure-attribution clarification. For full change disclosure relative to the version Claude first reviewed, this revision also contains: (i) the restriction that N = 60 is measurement/support sensitivity only, not a second predictive model or confirmatory test (§2.2); (ii) explicit zero-failure handling with undefined C_D and no numeric zero in the B1 likelihood (§2.3); (iii) mandatory set-valued argmax reporting and complete/incomplete-vector accounting, including the incomplete/invalid category (§3, items 1–6); and (iv) the B1-specific D6 provenance distinction, including why neither v0.21 source establishes B1 ordering (§5). The diagnostic attribution rule is in §4.1. These additions are now disclosed rather than presented as though the only changes were the two requested edits and §4.1.
+
+The file remains **DRAFT FOR CLAUDE REVIEW — NOT ADOPTED**. The Repository Master's in-substance acceptance of the earlier blob does not adopt these amended bytes. Final adoption requires Claude's diff-only check and an explicit Repository Master adoption of the final raw-byte SHA-256 digest reported with that check. No adoption of the present digest is inferred here.
 
 This addendum is subordinate to the frozen B1 analysis plan and does not amend B1 v1.7, Rev 1.4, or Rev 11. It authorizes no parent acquisition, variant generation, solver construction or execution, diagnostic collection, outcome construction, fitting, permutation, calibration, simulation, or power analysis.
 
@@ -56,7 +58,7 @@ C^{(c)}_D(v)=
 
 when \(k^{(c)}_{\mathrm{fail}}(v)>0\), using \(R^{(c)}=(8,8,8,8,8,4,8,8)\) and N = 60. This is a mandatory, labelled **measurement/support sensitivity only**, not an alternative primary basis and not a second predictive-model sensitivity. It must be recomputed from its own canonical failure vector. It must not be obtained by averaging the two record-level values, selecting one ordering, or transforming a record-level C_D after the fact. The B1 v1.7 confirmatory predictive model uses only the record-primary N=64 C_D unless a separate, prospectively reviewed amendment defines a distinct canonical-level predictive estimand, model, reference procedure, and multiplicity treatment. The N=60 results in this addendum do not generate a second confirmatory test, p-value, or model comparison.
 
-**Canonical D6 collapse rule (accepted in substance by the Repository Master; exact-byte adoption remains subject to the digest check described in §0).** For each D6 canonical input, apply the following rule to its two raw statuses in source-defined order:
+**Canonical D6 collapse operator (accepted in substance, not adopted).** The Repository Master accepted this operator in substance. For each D6 canonical input, apply the following rule to its two raw statuses in source-defined order:
 
 - canonical D6 status is FAIL if either ordered presentation is FAIL;
 - it is PASS only if both ordered presentations are PASS;
@@ -101,19 +103,21 @@ Do not break ties or force one winning stratum. For each basis separately, repor
 2. the number and share of defined-C_D versions for which D6 is in the argmax set;
 3. the number and share for which D6 is the sole argmax;
 4. the number and share for which D6 is tied with at least one other stratum;
-5. the denominator, the number of complete versions with (k_{\mathrm{fail}}>0), and the number of complete zero-failure versions excluded from that denominator;
+5. the denominator \(|\mathcal V_b^+|\), the number of complete versions with \(k^{(b)}_{\mathrm{fail}}(v)>0\), and the number of complete zero-failure versions with \(k^{(b)}_{\mathrm{fail}}(v)=0\) excluded from that denominator;
 6. the number of versions with incomplete or missing failure/unresolved vectors, broken down by missing field/stratum and recorded reason, including incomplete D6 pairs.
 
 The manifest-level accounting must reconcile all candidate versions into mutually exclusive statuses: complete with (k_{\mathrm{fail}}>0), complete with (k_{\mathrm{fail}}=0), and incomplete/invalid. The incomplete category must never disappear from the denominator audit or be treated as all-zero. Such rows are missing evidence, not PASS, FAIL, UNRESOLVED, or (C_D=0) by default.
 
-The D6-in-argmax share is
+For basis \(b\in\{r,c\}\), let \(\mathcal V_b^+\) be the set of versions with a complete failure vector and \(k^{(b)}_{\mathrm{fail}}(v)>0\). The D6-in-argmax share is
 
 \[
-\frac{\#\{v:k_{\mathrm{fail}}(v)>0,\;6\in A^{(b)}(v)\}}
-{\#\{v:k_{\mathrm{fail}}(v)>0\}}
+S^{(b)}_{D6}
+=
+\frac{\#\{v\in\mathcal V_b^+:6\in A^{(b)}(v)\}}
+{|\mathcal V_b^+|}.
 \]
 
-on the stated basis. Report sole-D6 and tied-D6 membership as a decomposition of this share. These summaries use diagnostic failure vectors only; no held-out outcome, correctness label, likelihood fit, or score may enter them. The canonical-basis argmax uses the separately constructed canonical failure vector and the accepted canonical D6 operator.
+Report sole-D6 and tied-D6 membership as a decomposition of this share. These summaries use diagnostic failure vectors only; no held-out outcome, correctness label, likelihood fit, or score may enter them. The canonical-basis argmax uses the separately constructed canonical failure vector and the D6 collapse operator accepted in substance, not adopted.
 
 ## 4. D6 raw-pair manifest and nine ordered states
 
@@ -143,7 +147,7 @@ The occurrence of a timeout or memory-limit event is not, by itself, sufficient 
 
 This addendum does **not** decide whether any such event is ultimately classified as \(\mathrm{UNRESOLVED}\), incomplete/invalid, or another policy-defined state. That mapping belongs to the separate Stage 2 execution/status policy, which remains open. Preserve the raw event and reason code. Until the policy is adopted, do not assign a default PASS, definite FAIL, UNRESOLVED, or zero-count contribution by convenience. A vector containing records whose required classification is unavailable must be reported as incomplete/invalid rather than silently treated as complete.
 
-The proposed canonical D6 operator, if later adopted, applies only after both raw presentation statuses have been classified under the applicable status policy. This subsection does not adopt that operator or authorize either measurement calculation.
+The canonical D6 collapse operator is **accepted in substance, not adopted**; it applies only after both raw presentation statuses have been classified under the applicable status policy. This wording is consistent with §2.2. This subsection does not itself adopt the operator or authorize either measurement calculation.
 
 ## 5. What D6 dependence changes — and what it does not
 
@@ -178,6 +182,8 @@ All source references below were read from master at commit 2d57c5a33fb1071fe720
 | B1 v1.7 analysis plan | lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md | 8c666e501a31726c728447d155045c0b20adc178 |
 | C_D measurement register | reviews/analytical-validity-2026-11-18/CD_MEASUREMENT_SPEC_2026-11-19.md | 923655f20337b99f11e400f3428d1d18ac34c96d |
 | Capacity and power addendum | LC518_CAPACITY_AND_POWER_ADDENDUM_2026-11-10.md | 77fa72cf37702f64081b0558e23a6765a6b53082 |
+
+The symbolic plan's frozen status is established by the separate GPT acceptance record (not by the v1.7 draft-time header): `GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md`, branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14`, Git blob `ea51d72f4f85c5d832d72add561b4c93472c364a`, raw-byte SHA-256 `b65ac7270cbcfa7df14441c0fe8d8699d8c87ef1a77bf83391a1b5b71828792f`. The accepted scope is symbolic-plan freeze only, not an execution GO.
 
 The following separate v0.21 records were inspected solely to adjudicate the provenance claim above; they are **not** controlling B1 sources:
 
