@@ -145,7 +145,6 @@ No numeric production limits are adopted here. Before the first candidate manife
 | \(B_{\mathrm{job},0}\) | Measured no-op candidate-job committed-memory baseline | Same runtime, worker, and Job Object setup |
 | \(\Delta_{\mathrm{candidate}}\) | Frozen incremental candidate-job commit budget above the no-op baseline | Numerically fixed before fixtures/manifests |
 | \(M_{\mathrm{notice}}\) | Absolute job-wide committed-memory notification threshold, \(B_{\mathrm{job},0}+\Delta_{\mathrm{candidate}}\) | JobObjectNotificationLimitInformation |
-
 | \(M_{\mathrm{hard}}\) | Independent job-wide committed-memory hard cap; \(M_{\mathrm{hard}}>M_{\mathrm{notice}}\) | `JOB_OBJECT_LIMIT_JOB_MEMORY` |
 | C_guest_limit and C_guest_0 | Measured guest commit limit and no-candidate guest commit baseline | Guest OS commit counters/API under the exact Sandbox profile |
 | MemoryInMB | Sandbox VM memory setting, recorded as configuration only | Same-profile guest commit measurements; not used as a direct M_hard multiplier |
@@ -156,7 +155,7 @@ No numeric production limits are adopted here. Before the first candidate manife
 | O_max | Maximum measured memory overshoot from M_notice crossing through whole-job exit | Predeclared burst/transient/latency fixture |
 | U_race | Upper bound on sampling/counter/timestamp uncertainty | Frozen measurement and uncertainty procedure |
 | S_race | Positive overshoot safety reserve | Numerically fixed before memory fixtures |
-| Delta_overshoot | M_hard minus M_notice | Must exceed O_max + U_race + S_race |
+| Delta_overshoot | M_hard minus M_notice | Must satisfy Delta_overshoot >= O_max + U_race + S_race |
 | \(B_{\mathrm{output}}\) | Combined stdout/stderr byte ceiling | Concurrent trusted drainers and streaming byte counters |
 | \(P_{\max}\) | Maximum active candidate-job process count | Job Object active-process limit |
 | \(D_{\mathrm{guest}}\) | Maximum candidate guest-disk growth | Guest-only quota or bounded guest volume |
@@ -266,7 +265,7 @@ Delta_candidate is the incremental candidate-job committed-memory budget above t
 
 ### 7.3 R7/M5: measured guest commit headroom
 
-MemoryInMB is retained as Sandbox configuration metadata, not as the headroom proof. Do not compare it to M_hard using an assumed 2× conversion. Measure guest-wide commit in bytes using a documented guest OS counter/API (for example, GetPerformanceInfo CommitLimit and CommitTotal with the returned page size) under the exact Sandbox image/configuration and full trusted supervisor/worker/monitor stack.
+MemoryInMB is retained as Sandbox configuration metadata, not as the headroom proof. Do not compare it to M_hard using an assumed conversion factor. Measure guest-wide commit in bytes using a documented guest OS counter/API (for example, GetPerformanceInfo CommitLimit and CommitTotal with the returned page size) under the exact Sandbox image/configuration and full trusted supervisor/worker/monitor stack.
 
 Define:
 
@@ -277,11 +276,7 @@ Define:
 - G_nonjob: predeclared upper bound on non-candidate guest commit growth above C_guest_0, measured with the exact supervisor/monitor/transport stack under its declared stress workload.
 - S_guest: positive, numerically frozen guest-commit safety reserve.
 
-Available guest commit headroom is H_guest = C_guest_limit − C_guest_0. Require:
-
-[
-H_{mathrm{guest}}ge J_{mathrm{increment}}+G_{mathrm{nonjob}}+S_{mathrm{guest}}.
-]
+Available guest commit headroom is H_guest = C_guest_limit − C_guest_0. Require: `H_guest >= J_increment + G_nonjob + S_guest`.
 
 All terms use the same byte units and pinned measurement code, sample frequency, baseline repetition count, and summary rule. Record raw samples, CommitLimit, CommitTotal, PageSize, page-size conversion, paging-file configuration, process/job counters, and uncertainty. Re-query CommitLimit throughout each stress fixture; if the observed limit falls below the frozen lower bound or the paging-file policy changes, the guest-headroom gate fails. The baseline includes the suspended-to-assigned worker startup footprint in §5.4; that footprint is not silently treated as candidate-job memory if committed before assignment.
 
