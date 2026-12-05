@@ -2,24 +2,23 @@
   "schema_version": "1.0",
   "record_type": "C2_INITIAL_ROOT_REGISTRY_ENTRY",
   "record_status": "PROPOSED_INITIAL_ROOT_PENDING_FRESH_OWNER_ATTESTATION",
-  "effective_rule": "BEFA is recorded only as a proposed initial-root identifier pending a fresh owner line expressly naming this exact value and accepting the limitations in the regenerated 2026-12-05 bounded-search snapshot. This branch copy is not the canonical registry record and confers no protocol adoption, OAC, lock, draw, pair-selection, allocation, or solver-execution authority.",
+  "effective_rule": "BEFA is recorded only as a proposed initial-root identifier pending a fresh owner line expressly naming this exact value as the sole initial root and accepting the limitations in the exact canonical bounded-search record by path and SHA-256. This branch copy is not canonical and confers no protocol adoption, OAC, lock, draw, pair-selection, allocation, or solver-execution authority.",
   "study_purpose_key": "LC518-R2-C2",
   "experiment_id": "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
   "registration_relation": "INITIAL_ROOT_PROPOSAL",
   "predecessor_experiment_id": null,
   "prior_registry_identifier_status": "UNLOCATED / UNKNOWN",
   "bounded_search_record": {
-    "path": "registry/LC518-R2-C2/search-records/LC518_C2_BOUNDED_SEARCH_SNAPSHOT_2026-12-05.json",
-    "sha256": "3c84956b2a38b55aa4748924a2191dff792e265654668171259a933f0ba81353",
-    "result": "NO_PRIOR_ENTRY_IDENTIFIED_WITHIN_DOCUMENTED_SEARCH_SCOPE; OWNER_ACCEPTANCE_INSUFFICIENT"
+    "path": "registry/LC518-R2-C2/search-records/LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA.json",
+    "sha256": "43de64ed168888b7d0f1849a5aff738edc3841efde358e8a26ec8939ff27d225",
+    "result": "NO PRIOR ENTRY IDENTIFIED WITHIN THE DOCUMENTED SEARCH SCOPE"
   },
   "search_scope_limitations": [
-    "The search snapshot records a non-atomic paginated observation of 113 branch refs at 2026-12-05T06:38:40Z, anchored to PR #23 head 61e6cc405916849c0847b8ae0b58abb4c0355760.",
-    "The branch count is a count of refs observed, not recursive inspection of every branch tree or every Git object.",
-    "Only the exact refs/scopes listed in the 2026-12-05 snapshot were inspected; unlisted branch trees were not recursively inspected.",
-    "No global absence, uniqueness, or exhaustive external-source claim is made.",
-    "The historical 2026-12-04 owner message predates the regenerated snapshot and Claude ruled it insufficient; a fresh owner line is required.",
-    "The existing collision-search record reports one Drive account inaccessible (403); no broader access claim is made."
+    "The canonical search record combines historical exact-file/source-search evidence with the separate non-atomic 113-ref branch-list observation at 2026-12-05T06:38:40Z.",
+    "The 113-ref count is a time-specific API observation (100 + 13), not recursive inspection of every listed branch tree or Git object; other counts 110 and 111 are separate observations.",
+    "Only the exact refs, branches, and files listed in the canonical search record were inspected.",
+    "The record makes no global absence, uniqueness, or exhaustive external-source claim.",
+    "The second connected Drive account returned 403 insufficient authentication scopes and was not searched; Gmail, accessible Drive, Luna-local, other-agent, and Library findings retain the evidence status and source attribution stated in the search record."
   ],
   "identifier_role": {
     "type": "OPAQUE_ADMINISTRATIVE_LABEL",
@@ -74,12 +73,6 @@
       ]
     }
   ],
-  "owner_authorization": {
-    "path": "registry/LC518-R2-C2/OWNER_AUTHORIZATION_2026-12-04.md",
-    "sha256": "39b0f06e241ffd6902936c3acd50b22371e2d8329ed88789359e7cbde99b9300",
-    "record_role": "HISTORICAL_OWNER_MESSAGE_RECORD; INSUFFICIENT_FOR_FINAL_SEARCH_SNAPSHOT",
-    "note": "The 2026-12-04 message is preserved as historical text. Claude ruled it insufficient to establish the exact initial-root designation and acceptance of the regenerated 2026-12-05 bounded-search snapshot. Do not treat it as fresh acceptance; owner must provide the required new line."
-  },
   "protocol_binding": "NONE",
   "authority_effects": {
     "creates_canonical_registry_entry_before_master_commit": false,
@@ -93,5 +86,10 @@
     "establishes_scientific_result": false
   },
   "immutable_record_rule": "After qualifying master commit, preserve these exact bytes; later findings require separate append-only audit records.",
-  "proposed_initial_root_token": "BEFAFCDDAE3F428080E0E5E904DDD2FA"
+  "proposed_initial_root_token": "BEFAFCDDAE3F428080E0E5E904DDD2FA",
+  "owner_authorization_record": {
+    "path": "registry/LC518-R2-C2/OWNER_AUTHORIZATION_2026-12-04.md",
+    "sha256": "39b0f06e241ffd6902936c3acd50b22371e2d8329ed88789359e7cbde99b9300",
+    "record_role": "HISTORICAL_OWNER_MESSAGE_SOURCE_RECORD"
+  }
 }
