@@ -31,19 +31,19 @@ The inferential design also has unresolved structural choices:
 
 The operative Stage 1 final-status addendum is:
 
-\`reviews/LC518_CoinChange_Preflight_Review_2026-12-01/ADDENDUM_STAGE1_FINAL_STATUS_2026-12-02.md\`
+`reviews/LC518_CoinChange_Preflight_Review_2026-12-01/ADDENDUM_STAGE1_FINAL_STATUS_2026-12-02.md`
 
-Git blob: \`cd7777c5031ae3d7d850e6ecd850afabca0c2740\`, read from master at commit \`95d1a7dd13c97045af01dead1bb548e2759f7b29\`.
+Git blob: `cd7777c5031ae3d7d850e6ecd850afabca0c2740`, read from master at commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`.
 
 It records:
 
 - 30 requests were planned and 17 were started.
 - 15 responses met the frozen valid-completion rule.
 - Attempt 16 was rejected as invalid candidate content because it had two nonempty visible non-thought text parts and did not meet the one-admissible-text-part collector rule.
-- Attempt 17 ended with HTTP 429 \`RESOURCE_EXHAUSTED\`; collection stopped.
+- Attempt 17 ended with HTTP 429 `RESOURCE_EXHAUSTED`; collection stopped.
 - There were no retries or replacements; the run is terminal and no restart/replacement is permitted.
 - Stage 1 is closed as a terminal partial exploratory generation run.
-- The formal state is \`NOT_EVALUATED_COLLECTION_STOPPED\`, not a pass/fail decision on the diversity screen.
+- The formal state is `NOT_EVALUATED_COLLECTION_STOPPED`, not a pass/fail decision on the diversity screen.
 - No candidate execution, Sandbox candidate run, correctness scoring, Y matrix, fitting, or scientific inference occurred.
 
 ### 2.2 The 15 valid outputs provide one source body
@@ -55,9 +55,9 @@ The same addendum distinguishes raw response bytes from extracted candidate sour
 | Raw response files | 15 distinct SHA-256 values |
 | Valid extracted candidate source texts | 15 |
 | Distinct extracted source texts | 1 |
-| Common extracted-source SHA-256 | \`aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2\` |
+| Common extracted-source SHA-256 | `aa60245556890df1e96f2b0cdcc4f9c262b44f71a7f8692ccb17cbcf7859eac2` |
 | Distinct normalized ASTs | 1 |
-| Common normalized-AST SHA-256 | \`2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9\` |
+| Common normalized-AST SHA-256 | `2ac2798fbcbfb1698f3d12be000a136c7771ca6c6373efada5efb3d31d20b3f9` |
 
 The source texts were byte-identical, and their location-free normalized ASTs were also identical. Different raw model response hashes do not create distinct solver bodies when the extracted candidate source is the same.
 
@@ -222,16 +222,16 @@ It does not authorize a manifest, parent acquisition, variant generation, mutati
 
 ## 10. Source records
 
-Repository files read from master commit \`95d1a7dd13c97045af01dead1bb548e2759f7b29\`:
+Repository files read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`:
 
-- Stage 1 terminal partial-run status: \`reviews/LC518_CoinChange_Preflight_Review_2026-12-01/ADDENDUM_STAGE1_FINAL_STATUS_2026-12-02.md\`, blob \`cd7777c5031ae3d7d850e6ecd850afabca0c2740\`.
-- Stage 1 review scope/prerequisite: \`reviews/LC518_CoinChange_Preflight_Review_2026-12-01/README.md\`, blob \`8218a4020fa716418d77872f0748feea23c964aa\`.
-- Adopted V1 exchangeability decision framework: \`reviews/analytical-validity-2026-11-18/LC518_B1_V1_EXCHANGEABILITY_DESIGN_NOTE_2026-12-05.md\`, blob \`4723ba7dbe5c91af322788ef04d04f7508984541\`. This is a framework only; neither Branch G nor Branch P is validated or authorized.
-- Adopted B1 measurement/D6 record: \`reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md\`, blob \`e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3\`.
-- Adopted H6 canonical-outcome record: \`reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md\`, blob \`f72e440289796a5c928afa8fe18fcd0d2cd7feaa\`.
-- B1 v1.7 symbolic analysis plan: \`lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md\`, blob \`8c666e501a31726c728447d155045c0b20adc178\`.
-- B1 v1.7 acceptance record: branch \`gpt/b1-m1-rev1.2-review-chain-2026-11-14\`, blob \`ea51d72f4f85c5d832d72add561b4c93472c364a\`. It accepts v1.7 as a symbolic analysis plan only, not execution GO.
-- 78 canonical identity recovery: \`reviews/analytical-validity-2026-11-18/B1_78_ROW_IDENTITY_RECOVERY_2026-11-21.md\`, blob \`b35de072adf02fe0539629eba7f6ec7ed6656e62\`.
-- Owner identity acceptance: \`reviews/analytical-validity-2026-11-18/B1_IDENTITY_ACCEPTANCE_ADDENDUM_2026-11-22.md\`, blob \`b5d8f03dfcb4120c534cbac2ed13de1dee145986\`.
+- Stage 1 terminal partial-run status: `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/ADDENDUM_STAGE1_FINAL_STATUS_2026-12-02.md`, blob `cd7777c5031ae3d7d850e6ecd850afabca0c2740`.
+- Stage 1 review scope/prerequisite: `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/README.md`, blob `8218a4020fa716418d77872f0748feea23c964aa`.
+- Adopted V1 exchangeability decision framework: `reviews/analytical-validity-2026-11-18/LC518_B1_V1_EXCHANGEABILITY_DESIGN_NOTE_2026-12-05.md`, blob `4723ba7dbe5c91af322788ef04d04f7508984541`. This is a framework only; neither Branch G nor Branch P is validated or authorized.
+- Adopted B1 measurement/D6 record: `reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md`, blob `e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3`.
+- Adopted H6 canonical-outcome record: `reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md`, blob `f72e440289796a5c928afa8fe18fcd0d2cd7feaa`.
+- B1 v1.7 symbolic analysis plan: `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, blob `8c666e501a31726c728447d155045c0b20adc178`.
+- B1 v1.7 acceptance record: branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`. It accepts v1.7 as a symbolic analysis plan only, not execution GO.
+- 78 canonical identity recovery: `reviews/analytical-validity-2026-11-18/B1_78_ROW_IDENTITY_RECOVERY_2026-11-21.md`, blob `b35de072adf02fe0539629eba7f6ec7ed6656e62`.
+- Owner identity acceptance: `reviews/analytical-validity-2026-11-18/B1_IDENTITY_ACCEPTANCE_ADDENDUM_2026-11-22.md`, blob `b5d8f03dfcb4120c534cbac2ed13de1dee145986`.
 
 **Claude ruling on Branch G for existing real-solver bodies:** supplied in Claude's 2026-12-05 review message; not separately recorded as a new master artifact at the time of this draft. The scope attribution is therefore explicit rather than represented as an independently created repository decision record.
