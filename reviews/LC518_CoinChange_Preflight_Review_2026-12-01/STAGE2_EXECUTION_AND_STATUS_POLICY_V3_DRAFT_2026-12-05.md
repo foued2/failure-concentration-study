@@ -112,7 +112,7 @@ The release-phase field is mandatory for every INFRASTRUCTURE_FAILURE. After A_m
 
 The candidate entry point must return a value whose exact runtime type is the required built-in integer type. In Python, the predicate is type(value) is int; bool is rejected even though it is a subclass of int. The trusted worker inspects the returned object directly before building its authenticated result envelope. Candidate stdout/stderr is not the return-value channel and cannot substitute for the function result.
 
-A wrong integer value is FAIL — WRONG_RESULT. A non-integer, bool, None, missing return, malformed result, or unrecognized candidate result form is FAIL — INVALID_RETURN_TYPE or INVALID_RESULT_ENVELOPE, as fixed by the closed cause-code schema. A candidate exception or crash is FAIL under its corresponding cause.
+A wrong integer value is FAIL — WRONG_RESULT. A non-integer, bool, None, missing return, or otherwise non-exact-int candidate return is FAIL — INVALID_RETURN_TYPE. A malformed or unauthenticated worker result envelope, by contrast, is an infrastructure/evidence failure and must not be attributed to the candidate. A candidate exception or crash is FAIL under its corresponding cause.
 
 Do not assign UNRESOLVED because candidate output is malformed, unrecognized, absent, or difficult to parse. If the worker, authenticated envelope, transport, or trusted evidence path fails before the candidate return can be reliably observed, classify INFRASTRUCTURE_FAILURE with phase/reason; do not impute a candidate return value.
 
@@ -147,6 +147,14 @@ No numeric production limits are adopted here. Before the first candidate manife
 | \(M_{\mathrm{hard}}\) | Independent job-wide committed-memory hard cap; \(M_{\mathrm{hard}}>M_{\mathrm{notice}}\) | `JOB_OBJECT_LIMIT_JOB_MEMORY` |
 | C_guest_limit and C_guest_0 | Measured guest commit limit and no-candidate guest commit baseline | Guest OS commit counters/API under the exact Sandbox profile |
 | MemoryInMB | Sandbox VM memory setting, recorded as configuration only | Same-profile guest commit measurements; not used as a direct M_hard multiplier |
+| J_increment | M_hard minus B_job,0; incremental candidate-job commit capacity | Same-profile Job Object counters and frozen hard cap |
+| G_nonjob | Upper bound on non-candidate guest commit growth | Same-profile supervisor/monitor/transport stress measurements |
+| S_guest | Positive guest commit reserve | Numerically fixed before memory fixtures |
+| H_guest | C_guest_limit minus C_guest_0 | Guest commit measurements under the exact Sandbox profile |
+| O_max | Maximum measured memory overshoot from M_notice crossing through whole-job exit | Predeclared burst/transient/latency fixture |
+| U_race | Upper bound on sampling/counter/timestamp uncertainty | Frozen measurement and uncertainty procedure |
+| S_race | Positive overshoot safety reserve | Numerically fixed before memory fixtures |
+| Delta_overshoot | M_hard minus M_notice | Must exceed O_max + U_race + S_race |
 | \(B_{\mathrm{output}}\) | Combined stdout/stderr byte ceiling | Concurrent trusted drainers and streaming byte counters |
 | \(P_{\max}\) | Maximum active candidate-job process count | Job Object active-process limit |
 | \(D_{\mathrm{guest}}\) | Maximum candidate guest-disk growth | Guest-only quota or bounded guest volume |
@@ -361,7 +369,6 @@ Proposed primary codes:
 
 - `WRONG_RESULT`;
 - `INVALID_RETURN_TYPE`;
-- `INVALID_RESULT_ENVELOPE`;
 - `CANDIDATE_INDUCED_SUBSTRATE_FAULT`;
 - `CANDIDATE_EXCEPTION`;
 - `CANDIDATE_CRASH`;
