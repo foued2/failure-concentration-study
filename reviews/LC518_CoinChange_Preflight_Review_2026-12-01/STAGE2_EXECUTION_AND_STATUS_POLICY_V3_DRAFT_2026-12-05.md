@@ -143,7 +143,9 @@ No numeric production limits are adopted here. Before the first candidate manife
 | \(T_{\mathrm{wall}}(x)\) | Input-specific wall-time ceiling | Trusted monotonic supervisor clock |
 | \(T_{\mathrm{CPU}}\) | Optional aggregate CPU-time ceiling, if adopted | Job Object accounting/limit event |
 | \(B_{\mathrm{job},0}\) | Measured no-op candidate-job committed-memory baseline | Same runtime, worker, and Job Object setup |
-| \(M_{\mathrm{notice}}\) | Candidate memory-budget threshold above no-op baseline | Job Object notification-limit information |
+| \(\Delta_{\mathrm{candidate}}\) | Frozen incremental candidate-job commit budget above the no-op baseline | Numerically fixed before fixtures/manifests |
+| \(M_{\mathrm{notice}}\) | Absolute job-wide committed-memory notification threshold, \(B_{\mathrm{job},0}+\Delta_{\mathrm{candidate}}\) | JobObjectNotificationLimitInformation |
+
 | \(M_{\mathrm{hard}}\) | Independent job-wide committed-memory hard cap; \(M_{\mathrm{hard}}>M_{\mathrm{notice}}\) | `JOB_OBJECT_LIMIT_JOB_MEMORY` |
 | C_guest_limit and C_guest_0 | Measured guest commit limit and no-candidate guest commit baseline | Guest OS commit counters/API under the exact Sandbox profile |
 | MemoryInMB | Sandbox VM memory setting, recorded as configuration only | Same-profile guest commit measurements; not used as a direct M_hard multiplier |
@@ -258,7 +260,7 @@ The ordinary `JOB_OBJECT_MSG_JOB_MEMORY_LIMIT` message for the hard memory cap i
 | Trusted supervisor/monitor/capture process raises MemoryError or fails | INFRASTRUCTURE_FAILURE with phase | Never classify as candidate memory FAIL |
 | VM exhaustion or Sandbox reset occurs before a verified candidate Job Object event | POST_RELEASE INFRASTRUCTURE_FAILURE if after release | Preserve as potentially informative missingness and apply only §2.4 recurrence rule |
 
-M_notice is the proposed operational candidate-memory budget and detection threshold. Its notification event is the signal requiring immediate supervisor termination. M_hard is an independent Job Object committed-memory containment cap; it prevents further job commit beyond the effective hard limit but is not a reliable event detector. Ordinary JOB_OBJECT_MSG_JOB_MEMORY_LIMIT delivery is not guaranteed; absence of that message proves nothing. Do not classify a candidate as FAIL merely because M_hard refused an allocation if the candidate handles the refusal and returns a correct exact-int result with no M_notice or other contract breach. An uncaught MemoryError remains FAIL under the bounded contract.
+Delta_candidate is the incremental candidate-job committed-memory budget above the measured no-op job baseline. M_notice is the absolute job-wide commit threshold, defined before execution as M_notice = B_job,0 + Delta_candidate. Configure that absolute threshold through JobObjectNotificationLimitInformation. M_hard is an absolute job-wide hard cap and must satisfy M_hard > M_notice. Its notification event is the signal requiring immediate supervisor termination. M_hard is an independent Job Object committed-memory containment cap; it prevents further job commit beyond the effective hard limit but is not a reliable event detector. Ordinary JOB_OBJECT_MSG_JOB_MEMORY_LIMIT delivery is not guaranteed; absence of that message proves nothing. Do not classify a candidate as FAIL merely because M_hard refused an allocation if the candidate handles the refusal and returns a correct exact-int result with no M_notice or other contract breach. An uncaught MemoryError remains FAIL under the bounded contract.
 
 **Normative M2 fixture:** under the exact proposed worker/runtime/profile, measure the no-op Job Object baseline, consume committed memory to a predeclared point near M_hard, then request one allocation larger than the remaining M_hard allowance. The trusted test body must catch the refusal and return a predeclared correct exact-int result. Under the same guest headroom, a matched uncapped or higher-cap control must show that the requested allocation would otherwise be satisfiable. Verify the capped job remains alive long enough to return the correct result, no M_notice event is falsely inferred from refusal, guest/job commit remains within measured bounds, and evidence is complete. Repeat with uncaught refusal and verify FAIL — UNCAUGHT_MEMORY_ERROR. Distinguish Job Object refusal from guest/VM exhaustion; a bare MemoryError is insufficient proof of M_hard containment.
 
@@ -268,7 +270,7 @@ MemoryInMB is retained as Sandbox configuration metadata, not as the headroom pr
 
 Define:
 
-- C_guest_limit: minimum measured guest commit limit across the predeclared baseline trials.
+- C_guest_limit: conservative minimum measured guest CommitLimit, converted from pages to bytes using the returned PageSize, across all predeclared baseline and same-profile stress-fixture samples. GetPerformanceInfo reports CommitLimit as the current maximum commit without paging-file extension; it may be a soft limit when the paging file can extend. Freeze the guest paging-file policy and record its configured minimum/maximum/automatic-growth settings. Either use a fixed non-growing capacity or establish and test an explicit upper bound on any allowed growth; unbounded automatic growth is not accepted as the capacity proof. Continue sampling CommitLimit during all fixtures and require it never to fall below the frozen C_guest_limit.
 - C_guest_0: maximum measured guest committed bytes across those same no-candidate baseline trials, with production supervisor, trusted worker bootstrap, event monitor, output drainers, and evidence path active.
 - B_job,0: measured no-op candidate Job Object commit baseline under the same runtime/worker/profile.
 - J_increment = M_hard − B_job,0: additional candidate-job commit available between the no-op baseline and frozen Job Object hard cap.
@@ -281,9 +283,9 @@ Available guest commit headroom is H_guest = C_guest_limit − C_guest_0. Requir
 H_{mathrm{guest}}ge J_{mathrm{increment}}+G_{mathrm{nonjob}}+S_{mathrm{guest}}.
 ]
 
-All terms use the same byte units and pinned measurement code, sample frequency, baseline repetition count, and summary rule. Record raw samples, CommitLimit, CommitTotal, page-size conversion, process/job counters, and uncertainty. The baseline includes the suspended-to-assigned worker startup footprint in §5.4; that footprint is not silently treated as candidate-job memory if committed before assignment.
+All terms use the same byte units and pinned measurement code, sample frequency, baseline repetition count, and summary rule. Record raw samples, CommitLimit, CommitTotal, PageSize, page-size conversion, paging-file configuration, process/job counters, and uncertainty. Re-query CommitLimit throughout each stress fixture; if the observed limit falls below the frozen lower bound or the paging-file policy changes, the guest-headroom gate fails. The baseline includes the suspended-to-assigned worker startup footprint in §5.4; that footprint is not silently treated as candidate-job memory if committed before assignment.
 
-The M2/M3 same-profile stress tests must demonstrate the guest retains the declared reserve while the candidate Job Object reaches its hard cap and while notification/termination runs. MemoryInMB remains recorded and must be sufficient for measured guest commit capacity, but its nominal value alone is not proof. If guest commit capacity/headroom cannot be measured or reconciled, the Sandbox design is ineligible.
+The M2/M3 same-profile stress tests must demonstrate the guest retains the declared reserve while the candidate Job Object reaches its hard cap and while notification/termination runs. Any paging-file expansion counted toward capacity must be bounded by the frozen maximum and observed in the raw CommitLimit series; a soft initial CommitLimit must not be treated as a hard ceiling or silently credited with unbounded future growth. MemoryInMB remains recorded and must be sufficient for measured guest commit capacity, but its nominal value alone is not proof. If guest commit capacity/headroom cannot be measured or reconciled, the Sandbox design is ineligible.
 
 ### 7.4 M3: notification race, transient crossings, and overshoot allowance
 
@@ -472,6 +474,7 @@ All above repository sources were inspected at master commit `95d1a7dd13c97045af
 - Job Object active-process and kill-on-job-close flags: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information
 - Job Object basic accounting, including user/kernel CPU time and active/terminated process counts: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information
 - Job memory notification limits: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_notification_limit_information
+- Guest commit counters and page-size conversion: https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-performance_information
 - Completion-port notification delivery: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_associate_completion_port
 - Querying job limit violations: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_limit_violation_information
 - Terminating all processes in a job: https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-terminatejobobject
