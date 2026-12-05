@@ -7,7 +7,9 @@
 
 ## 0. Status, authority, and non-claims
 
-This draft records Claude's 2026-12-05 rulings that (i) record-level diagnostic exposure is primary, (ii) canonical-level exposure is a mandatory labelled sensitivity, and (iii) D6 pair dependence is a scoped mismatch in the Rev 1.4 record-independence model. The rulings were supplied in the project conversation. This GPT 1 draft is not itself evidence that Claude has adopted these exact bytes; adoption requires Claude's separate review of this file.
+**Repository Master review and provenance.** Claude, acting as Repository Master, reviewed the earlier version of this record at branch commit `f041032bc39a34ab807778f482628eca1e801f27`, whose Measurement/D6 Git blob was `2e847a5050d6aca5d9d0790765f11e0d3648523f`. The recorded disposition was **“accept in substance, adopt after two small edits”**: the record-level N = 64 primary basis, mandatory N = 60 measurement/support sensitivity, D6 pair-dependence treatment, and the canonical D6 operator stated in §2.2 were accepted in substance; exact-cell re-derivation and this digest-pinned attribution were required before adoption. This paragraph cites the Repository Master's disposition against the exact reviewed Git object, not against a project-conversation summary.
+
+The present file incorporates those two requested edits and the separately notified diagnostic-failure-attribution clarification in §4.1. It remains **DRAFT FOR CLAUDE REVIEW — NOT ADOPTED**: the Repository Master's in-substance acceptance of the earlier blob does not adopt these amended bytes. Final adoption requires Claude's diff-only check and an explicit Repository Master adoption of the final SHA-256 digest reported with that check. No adoption of the present digest is inferred here.
 
 This addendum is subordinate to the frozen B1 analysis plan and does not amend B1 v1.7, Rev 1.4, or Rev 11. It authorizes no parent acquisition, variant generation, solver construction or execution, diagnostic collection, outcome construction, fitting, permutation, calibration, simulation, or power analysis.
 
@@ -54,13 +56,25 @@ C^{(c)}_D(v)=
 
 when \(k^{(c)}_{\mathrm{fail}}(v)>0\), using \(R^{(c)}=(8,8,8,8,8,4,8,8)\) and N = 60. This is a mandatory, labelled **measurement/support sensitivity only**, not an alternative primary basis and not a second predictive-model sensitivity. It must be recomputed from its own canonical failure vector. It must not be obtained by averaging the two record-level values, selecting one ordering, or transforming a record-level C_D after the fact. The B1 v1.7 confirmatory predictive model uses only the record-primary N=64 C_D unless a separate, prospectively reviewed amendment defines a distinct canonical-level predictive estimand, model, reference procedure, and multiplicity treatment. The N=60 results in this addendum do not generate a second confirmatory test, p-value, or model comparison.
 
-**Canonical D6 collapse still requires an explicit operational rule.** Claude's ruling makes the 60-input calculation mandatory but does not, by itself, state how the two raw D6 statuses become one canonical D6 status. This draft proposes the robust operator below for review; it is not silently presented as already adopted:
+**Canonical D6 collapse rule (accepted in substance by the Repository Master; exact-byte adoption remains subject to the digest check described in §0).** For each D6 canonical input, apply the following rule to its two raw statuses in source-defined order:
 
 - canonical D6 status is FAIL if either ordered presentation is FAIL;
 - it is PASS only if both ordered presentations are PASS;
 - otherwise it is UNRESOLVED.
 
-Under this proposed operator, a D6 pair contributes at most one canonical failure and at most one canonical unresolved. A pair with two definite failures contributes two failures to the record-level vector but one to the canonical vector. A pair with one definite failure and one unresolved contributes one record-level failure and one record-level unresolved, and one canonical failure. A PASS/UNRESOLVED pair contributes one record-level unresolved and one canonical unresolved. Claude must accept or replace this operator before the mandatory canonical sensitivity is calculated. The two raw statuses remain preserved regardless of the canonical operator.
+Under this accepted operator, a D6 pair contributes at most one canonical failure and at most one canonical unresolved. A pair with two definite failures contributes two failures to the record-level vector but one to the canonical vector. A pair with one definite failure and one unresolved contributes one record-level failure and one record-level unresolved, and one canonical failure. A PASS/UNRESOLVED pair contributes one record-level unresolved and one canonical unresolved. The two raw statuses and their order remain preserved regardless of the canonical operator.
+
+**Canonical exact cells and support must be re-derived.** For every version, construct the full canonical eight-stratum failure and unresolved vectors by applying the accepted D6 operator to each pair and retaining the single-record statuses in D1–D5 and D7–D8. From those canonical vectors, recompute both
+\[
+k^{(c)}_{\mathrm{fail}}(v)=\sum_{j=1}^{8}f^{(c)}_{v,j}
+\quad\text{and}\quad
+k^{(c)}_{\mathrm{unres}}(v)=\sum_{j=1}^{8}u^{(c)}_{v,j}.
+\]
+Then derive that version's canonical-basis exact cell independently as
+\[
+c^{(c)}(v)=\bigl(q(v),Z(v),k^{(c)}_{\mathrm{fail}}(v),k^{(c)}_{\mathrm{unres}}(v)\bigr).
+\]
+Re-evaluate canonical-basis cell membership, B1 support counts, and any canonical-basis fold/support diagnostics from these canonical vectors and cells. Do not carry over the record-primary cell label, \(k_{\mathrm{fail}}\), \(k_{\mathrm{unres}}\), parent/version incidence, or support/eligibility decision: both totals can change when the pair is collapsed. This re-derivation belongs only to the labelled N = 60 measurement/support sensitivity; it does not create a canonical-level predictive model, alter the record-primary confirmatory model, or authorize a support census or other calculation before the required project decisions and GO.
 
 ### 2.3 Zero-failure versions and B1 primary eligibility
 
