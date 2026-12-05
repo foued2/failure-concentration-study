@@ -3,18 +3,73 @@
   "record_type": "C2_BOUNDED_INITIAL_ROOT_IDENTITY_SEARCH",
   "study_purpose_key": "LC518-R2-C2",
   "candidate_experiment_id": "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
-  "search_date": "2026-12-04",
-  "search_actor": "GPT independent reviewer",
-  "result": "NO_PRIOR_ENTRY_IDENTIFIED_WITHIN_DOCUMENTED_SEARCH_SCOPE",
+  "search_date": "2026-12-05",
+  "search_actor": "GPT 1 independent reviewer for GitHub inspection; external/local search findings retain source attribution",
+  "result": "NO PRIOR ENTRY IDENTIFIED WITHIN THE DOCUMENTED SEARCH SCOPE",
   "prior_registry_identifier_status": "UNLOCATED / UNKNOWN",
   "identity_role": "ADMINISTRATIVE_IDENTIFIER_ONLY",
   "search_scope": {
     "repository": "foued2/failure-concentration-study",
-    "master_head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
-    "master_tree": "eea612c98c64a78f2c43a037388c8193ffc3e0be",
-    "master_finding": "No canonical registry/LC518-R2-C2/ entry or adoptions/LC518-R2-C2/ OAC subtree in inspected master tree.",
-    "current_branch_heads_observed": 110,
-    "refs_inspected": [
+    "repository_created_at_utc": "2026-10-14T09:37:17Z",
+    "master_observation": {
+      "head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
+      "tree": "eea612c98c64a78f2c43a037388c8193ffc3e0be",
+      "finding": "No canonical registry/LC518-R2-C2/ entry or adoptions/LC518-R2-C2/ OAC subtree was found in the inspected master tree at that snapshot."
+    },
+    "branch_count_observations": [
+      {
+        "count": 110,
+        "observed_at_utc": "2026-12-04T14:02:26Z",
+        "source": "prior GitHub bounded-search observation"
+      },
+      {
+        "count": 111,
+        "observed_at_utc": "NOT_RECORDED",
+        "source": "Claude review message dated 2026-12-05",
+        "evidence_status": "REPORTED"
+      },
+      {
+        "count": 113,
+        "observed_at_utc": "2026-12-05T06:38:40Z",
+        "source": "two-page GitHub branch-list observation",
+        "pages": [
+          {
+            "page": 1,
+            "per_page": 100,
+            "returned": 100
+          },
+          {
+            "page": 2,
+            "per_page": 100,
+            "returned": 13
+          }
+        ],
+        "atomic": false
+      }
+    ],
+    "branch_listing_observation_record": {
+      "path": "registry/LC518-R2-C2/search-records/LC518_C2_BOUNDED_SEARCH_SNAPSHOT_2026-12-05.json",
+      "sha256": "f797f243b5fcdb9e1f0e53336f5fa5bd1014408f08bcd37f9df9c9ec8918bb94",
+      "role": "TIME_SPECIFIC_BRANCH_REF_COUNT_AND_LISTING_METADATA"
+    },
+    "refs_inspected_at_2026_12_05_063840Z": [
+      {
+        "ref": "master",
+        "head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
+        "scope": "retained v0.5 verifier source and repository design records; no recursive all-branches scan"
+      },
+      {
+        "ref": "gpt/lc518-c2-revision9-admin-id-resolution-2026-12-04",
+        "head": "61e6cc405916849c0847b8ae0b58abb4c0355760",
+        "scope": "PR #23 Revision 9 draft, previous bounded-search record, registry proposal, historical owner record, verifier/harness files"
+      },
+      {
+        "ref": "glm/r2-c2-verification-evidence-2026-12-04",
+        "head": "38410895f63cdf02970d4b94fc3882766d9d302f",
+        "scope": "GLM parent report, correction addendum, and manifests; read as a pair"
+      }
+    ],
+    "historical_ref_inspections": [
       {
         "branch": "master",
         "head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
@@ -33,216 +88,274 @@
       {
         "branch": "luna/lc518-issuance-record-2026-12-03",
         "head": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
-        "scope": "candidate, issuance, collision-search, owner record, validator, test output"
+        "scope": "candidate, issuance note, collision search, prior chat record, validator, test output"
       },
       {
         "branch": "gpt/lc518-registry-candidate-final-2026-12-03",
         "head": "50f8178a5068c5299728ecd63a7aaf6ebcee5b6f",
-        "scope": "branch comparison shows registry proposal files, not master issuance"
+        "scope": "branch comparison found proposed registry files, not master issuance"
       },
       {
         "branch": "gpt/lc518-c2-revision6-draft-2026-12-03",
         "head": "7f5814da5235c0c716a2b8e3a32d9b0bad7b739b",
-        "scope": "Revision 6 draft/branch comparison"
+        "scope": "Revision 6 draft and branch comparison"
       },
       {
         "branch": "gpt/lc518-c2-revision7-draft-2026-12-03",
         "head": "e388dc4f8872dd89724e7036251c4830f3b6cc32",
-        "scope": "Revision 7 draft/branch comparison"
+        "scope": "Revision 7 draft and branch comparison"
       },
       {
         "branch": "review/lc518-provenance-transfer-2026-12-03",
         "head": "38dd5d32226472a3fa7f542a6a7d629101e44f44",
-        "scope": "read-only comparison with master: diverged, 2 commits ahead and 5 behind; merge base a1ea722cf21ebd566742068fb16690ac6b55c7e1; all five additive transfer files inspected from this branch"
+        "scope": "read-only comparison 2 commits ahead, 5 behind; merge base a1ea722cf21ebd566742068fb16690ac6b55c7e1; five additive transfer files inspected"
       }
     ],
-    "pr22": {
+    "aliases_and_terms_searched": {
+      "exact_identifiers": [
+        "LC518-R2-C2",
+        "LC518-EXPERIMENT",
+        "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
+        "LC518-EXPERIMENT-20261203-D7B3FF9DF2324B538B7EBCDE4465BAD3"
+      ],
+      "short_token_aliases": [
+        "BEFAFCDDAE3F428080E0E5E904DDD2FA",
+        "D7B3FF9DF2324B538B7EBCDE4465BAD3",
+        "BEFA",
+        "D7B3"
+      ],
+      "relevant_record_terms": [
+        "registry",
+        "experiment-ID",
+        "Owner Adoption Charter",
+        "OAC",
+        "adoption",
+        "lock-ref",
+        "consumed-attempt",
+        "ISSUANCE_RECORD",
+        "COLLISION_SEARCH"
+      ],
+      "gmail_terms_reported_in_collision_search": [
+        "LC518-R2-C2",
+        "LC518-EXPERIMENT",
+        "registry/experiment-ID",
+        "OAC references"
+      ],
+      "drive_terms_reported_in_collision_search": [
+        "C2 key",
+        "candidate tokens",
+        "registry filenames",
+        "OAC terms"
+      ],
+      "distinction": "Terms above reproduce those recorded in the named source and reviewed artifacts. This does not claim every term was a separate literal query to every source."
+    },
+    "github_method": "Read-only GitHub API inspection of the master recursive tree, explicit branch heads, branch comparisons, paginated branch-list observations, and exact file bytes. The original search record defined 14 named records as its relevant-record count. Branch-list counts are not recursive inspection of all ref trees.",
+    "pr22_observation": {
       "state": "CLOSED",
       "merged": false,
       "url": "https://github.com/foued2/failure-concentration-study/pull/22",
       "head": "849c76c039e3b8d6d9cffbd104389d9ddf7c6658",
-      "finding": "PR #22 did not issue an ID; proposed files remained unmerged."
+      "finding": "The reviewed PR #22 proposal files remained unmerged; no issuance was identified in that PR."
     },
-    "records": [
+    "records_inspected": [
       {
         "path": "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_INITIAL_ROOT_HOLD_2026-12-04.md",
         "blob": "3b44aa38e1f8693208fccee4fc3e5e58d3875960",
-        "finding": "D7B3 and BEFA provenance dispositions"
+        "finding": "D7B3 and BEFA provenance histories"
       },
       {
         "path": "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json",
         "branch": "luna/lc518-issuance-record-2026-12-03",
         "blob": "01c27b143d541cca1db2fce51a2eb897384601ba",
-        "finding": "BEFA unsigned/unissued; CSPRNG origin reported, not verified"
+        "finding": "BEFA candidate record; unsigned/unissued in that source snapshot; generator origin reported, not verified"
       },
       {
         "path": "registry/ISSUANCE_RECORD_2026-12-03.md",
         "branch": "luna/lc518-issuance-record-2026-12-03",
-        "finding": "proposal only; gate unresolved"
+        "blob": "dd5d698b658e0e1e85a49513abbae6c3c9ba3b38",
+        "finding": "candidate review note, explicitly not an issuance record"
       },
       {
         "path": "registry/COLLISION_SEARCH_2026-12-03.md",
         "branch": "luna/lc518-issuance-record-2026-12-03",
         "blob": "1bc16938d7ff2e5d802849bc952926534e3dbad6",
-        "finding": "bounded search and limitations"
+        "finding": "bounded collision-search source describing GitHub, Gmail, Drive, local and other-agent search scopes"
       },
       {
         "path": "registry/OWNER_SIGNATURE_RECORD_2026-12-03.md",
         "branch": "luna/lc518-issuance-record-2026-12-03",
-        "finding": "prior chat instruction, not cryptographic signature"
+        "finding": "prior chat instruction source; not a cryptographic signature"
       },
       {
         "path": "registry/TEST_OUTPUT_2026-12-03.txt",
         "branch": "luna/lc518-issuance-record-2026-12-03",
-        "finding": "25/25 format/status checks; not CSPRNG evidence"
+        "finding": "25/25 format/status checks; not provenance evidence"
       },
       {
         "path": "reviews/LC518_R2_C2_SELECTION_PROTOCOL_v0.7_OWNER_ADOPTION_LOCK_2026-11-27.md",
         "branch": "master",
         "blob": "19306f19d481aa930a5d00a807ade74eb9d22fdb",
-        "finding": "prior attempt void; 11-second late recording; no production beacon/seed/pair"
+        "finding": "prior attempt void; no production beacon, seed, or pair"
       },
       {
         "path": "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV5_COMPOSITE_2026-11-28.md",
         "branch": "master",
         "blob": "e90b255501154a071d8693196e70b918261f6f87",
-        "finding": "unadopted draft; pre-existing ID rule"
+        "finding": "unadopted draft with pre-existing ID rule"
       },
       {
         "path": "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_SELECTION_PROTOCOL_REV8_DRAFT_2026-12-03.md",
         "branch": "gpt/lc518-c2-revision8-draft-2026-12-03",
         "blob": "e32c8310fb0272fe044f82e40706ab2184ae0f32",
-        "finding": "unadopted; §9.1.1 selected-token CSPRNG requirement"
+        "finding": "unadopted Revision 8 draft; predecessor selected-token CSPRNG wording"
       },
       {
         "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/SHA256SUMS",
+        "branch": "review/lc518-provenance-transfer-2026-12-03",
         "blob": "40273d4c2965fceac216472a0c3a3ccb9c69e0bc",
-        "role": "checksum manifest for three primary GLM records",
-        "branch": "review/lc518-provenance-transfer-2026-12-03"
+        "role": "checksum manifest for three GLM records"
       },
       {
         "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/TRANSFER_NOTE_2026-12-03.md",
+        "branch": "review/lc518-provenance-transfer-2026-12-03",
         "blob": "06a93e92b725bc67a539c4e3f2810104b40b1cdd",
-        "role": "transfer note and byte inventory; current exact version inspected",
-        "branch": "review/lc518-provenance-transfer-2026-12-03"
+        "role": "transfer note and byte inventory"
       },
       {
         "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/lc518-glm-record-c2-provenance-pin-registry-id-unlocated-2026-12-03.md",
+        "branch": "review/lc518-provenance-transfer-2026-12-03",
         "blob": "d1bd88d8ad99ca09e13d71e87f2a8ecca1b1f542",
         "sha256": "a7f92f7267b10144063c2b0cb15bfe32e9d8d8b38945d198f2c20835935c3fed",
-        "role": "GLM record: registry ID UNLOCATED / UNKNOWN; no authorization consequence",
-        "branch": "review/lc518-provenance-transfer-2026-12-03"
+        "role": "GLM C2 provenance pin; registry ID UNLOCATED/UNKNOWN"
       },
       {
         "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/lc518-glm-workflow-disposition-note-2026-11-25.md",
+        "branch": "review/lc518-provenance-transfer-2026-12-03",
         "blob": "516294509eaeeabc2364854fc546cb0efb090f66",
         "sha256": "9acbc9c85118ec45a1263462094252381a7a8ff6091980dbe8587bfc74d19faf",
-        "role": "GLM workflow disposition note",
-        "branch": "review/lc518-provenance-transfer-2026-12-03"
+        "role": "GLM workflow disposition note"
       },
       {
         "path": "reviews/LC518_V011_REVIEW_RECORDS_2026-12-03/lc518-v011-independent-review-2026-11-25.md",
+        "branch": "review/lc518-provenance-transfer-2026-12-03",
         "blob": "20c67ec2062536174abfd10131ed011905b022b3",
         "sha256": "3b912b3dc59b13ef4749028fb5680125d63595f4ec8f9049b2fecb5a66e251a7",
-        "role": "GLM independent review; C2 condition in that review is not the LC518-R2-C2 experiment ID",
-        "branch": "review/lc518-provenance-transfer-2026-12-03"
+        "role": "GLM independent review; its C2 condition is not this experiment ID"
       }
     ],
-    "non_GitHub_searches": {
-      "luna_local": {
-        "status": "REPORTED_NOT_INDEPENDENTLY_REPERFORMED",
-        "scope": "current review project, relevant Junie transcript/events, w/registry, targeted sources, top-level Downloads filename check",
-        "result": "No original BEFA call, returned bytes, conversion trace, GPT session/tool export, or matching Downloads trace found.",
-        "limitations": "Not a full-PC scan or every folder/archive; GPT account/session history not accessed."
+    "non_github_sources": {
+      "gmail": {
+        "evidence_status": "REPORTED_IN_2026_12_03_COLLISION_SEARCH_ARTIFACT; NOT_REPERFORMED_BY_GPT_IN_THIS_SNAPSHOT",
+        "source_record": "registry/COLLISION_SEARCH_2026-12-03.md",
+        "source_branch": "luna/lc518-issuance-record-2026-12-03",
+        "exact_terms": [
+          "LC518-R2-C2",
+          "LC518-EXPERIMENT",
+          "registry/experiment-ID",
+          "OAC references"
+        ],
+        "method": "Connected Gmail mailbox search, including Trash, as described in the source record.",
+        "reported_extent": {
+          "trash_messages_enumerated": 191,
+          "lc518_mentions_in_trash": 5
+        },
+        "reported_finding": "No prior C2 registry issuance or OAC was identified in the searched mailbox; the five Trash messages mentioning LC518 were described as GitHub workflow/PR notifications, not registry issuance records.",
+        "limitations": "GPT did not independently rerun the Gmail query in this snapshot."
       },
-      "gmail_drive": {
-        "status": "REPORTED_IN_EXISTING_COLLISION_SEARCH_ARTIFACT",
-        "result": "Existing collision-search record reports searches with no prior C2 issuance identified.",
-        "limitations": "Second connected Drive account returned 403; not independently reperformed."
+      "google_drive": {
+        "evidence_status": "REPORTED_IN_2026_12_03_COLLISION_SEARCH_ARTIFACT; NOT_REPERFORMED_BY_GPT_IN_THIS_SNAPSHOT",
+        "source_record": "registry/COLLISION_SEARCH_2026-12-03.md",
+        "source_branch": "luna/lc518-issuance-record-2026-12-03",
+        "exact_terms": [
+          "C2 key",
+          "candidate tokens",
+          "registry filenames",
+          "OAC terms"
+        ],
+        "reported_finding": "The accessible connected Drive account was searched; no prior issuance artifact was reported.",
+        "inaccessible_sources": [
+          {
+            "source": "second connected Drive account",
+            "result": "403 insufficient authentication scopes",
+            "searched": false
+          }
+        ],
+        "limitations": "The second account was not searched. GPT did not independently rerun either Drive search."
+      },
+      "luna_local": {
+        "evidence_status": "REPORTED_NOT_INDEPENDENTLY_REPERFORMED",
+        "source_record": "registry/COLLISION_SEARCH_2026-12-03.md",
+        "scope": "current review project, relevant Junie transcript/events, w/registry, targeted sources, and top-level Downloads filename check",
+        "reported_finding": "No original BEFA call, returned bytes, conversion trace, GPT session/tool export, or matching Downloads trace found.",
+        "limitations": "Not a full-PC scan or every folder/archive; GPT account/session history was not accessed."
       },
       "other_agents": {
-        "status": "OWNER_REPORTED_NOT_INDEPENDENTLY_VERIFIED",
-        "result": "Owner-reported GLM Library and Luna PC searches found no prior ID."
+        "evidence_status": "OTHER_PARTY_REPORTED_NOT_INDEPENDENTLY_VERIFIED",
+        "source_record": "registry/COLLISION_SEARCH_2026-12-03.md",
+        "reported_finding": "GLM Library and Luna PC searches were reported as finding no prior ID.",
+        "limitations": "GPT did not independently perform those agent searches."
       },
       "gpt_library": {
-        "status": "SEARCHED_BUT_NOT_EXHAUSTIVE",
-        "result": "Library semantic search did not surface a BEFA generation trace.",
-        "limitations": "Not an exhaustive export of all conversations/tool traces."
+        "evidence_status": "SEARCHED_BUT_NOT_EXHAUSTIVE_IN_PRIOR_RECORD",
+        "source_record": "prior bounded-search record",
+        "reported_finding": "Library semantic search did not surface a BEFA generation trace.",
+        "limitations": "Not an exhaustive export of all ChatGPT conversations, sessions, or tool traces. The targeted 2026-12-05 exact-title archive search concerned archive names only and is not evidence about identifier generation."
       }
     },
-    "inventory_scope": "The ordered inventory contains every complete candidate token found in the reviewed records within the documented search scope: D7B3 and BEFA. It is not a global inventory of every token that may exist in unsearched, inaccessible, private, external, historical, deleted, or unindexed sources. The owner has accepted those limitations. Any additional pre-OAC C2 registry ID, entry, OAC, lock-ref event, consumed-attempt record, or candidate token discovered before OAC publication requires the stop-and-lineage-review rule; no replacement or parallel root is permitted.",
-    "glm_transfer_verification": {
-      "status": "VERIFIED_FROM_CURRENT_GITHUB_BRANCH_BYTES",
+    "glm_transfer_record": {
       "branch": "review/lc518-provenance-transfer-2026-12-03",
       "head": "38dd5d32226472a3fa7f542a6a7d629101e44f44",
       "comparison": "2 commits ahead, 5 behind master; merge base a1ea722cf21ebd566742068fb16690ac6b55c7e1",
-      "finding": "GLM's 2026-12-03 pin record says the owner did not know whether a registry ID had been issued outside the repository; status UNLOCATED / UNKNOWN, not a denial. The GLM v0.1.1 C2 item is a review condition, not the LC518-R2-C2 experiment ID. The record authorizes no repository change, selection, adoption, or execution.",
-      "checksums": "The current SHA256SUMS file pins the three primary record digests shown in the manifest; these are the exact digests recorded in the current transfer note."
+      "finding": "GLM's 2026-12-03 pin record reports no known prior registry ID outside the repository; status UNLOCATED/UNKNOWN. The GLM v0.1.1 C2 item is a review condition, not this LC518-R2-C2 experiment ID.",
+      "attribution": "GLM-authored evidence; not a Claude verdict."
     },
-    "search_method": "Read-only GitHub API inspection of the master recursive tree, explicit branch heads, branch comparisons, exact file bytes, and the named registry/protocol/hold/transfer records. Non-GitHub sources are included only at the evidence status stated for each source; inaccessible or un-reperformed sources are not represented as directly searched by GPT.",
-    "relevant_records_inspected": 14,
-    "relevant_record_count_definition": "Count of named file records listed in search_scope.records; this is not a count of every repository file or every branch object."
+    "relevant_record_count": 14,
+    "relevant_record_count_definition": "The earlier 14 count is the number of named records in the historical search record's records array. It is not a count of every repository file, branch object, or external record."
   },
-  "generated_token_inventory": [
+  "result_scope": {
+    "result": "NO PRIOR ENTRY IDENTIFIED WITHIN THE DOCUMENTED SEARCH SCOPE",
+    "global_nonexistence": "NOT ESTABLISHED",
+    "global_uniqueness": "NOT ESTABLISHED",
+    "prior_production_lock": "NO VALID PRODUCTION LOCK IDENTIFIED IN THE INSPECTED V0.7/PR22 MATERIAL; THE 2026-11-27 ATTEMPT WAS RECORDED VOID",
+    "production_draw": "NONE IDENTIFIED; no production beacon, seed, or pair was found in inspected records"
+  },
+  "candidate_token_inventory": [
     {
-      "index": 1,
       "token": "D7B3FF9DF2324B538B7EBCDE4465BAD3",
       "experiment_id": "LC518-EXPERIMENT-20261203-D7B3FF9DF2324B538B7EBCDE4465BAD3",
       "candidate_introduction_order": 1,
-      "generation_order": "UNKNOWN; introduction order does not prove generation order",
-      "generation_method": "GPT first-hand report: literal string supplied directly; no CSPRNG or UUID generation executed to produce it; original source/time/context not recorded.",
-      "generator": "NOT_RECORDED",
-      "runtime": "NOT_RECORDED",
-      "generation_time": "NOT_RECORDED",
-      "actor": "GPT (first-hand report)",
-      "format": "32 uppercase hex; UUIDv4 version/variant bit shape only",
+      "generation_order": "UNKNOWN",
+      "generation_method": "GPT first-hand report: literal string supplied directly; no CSPRNG or UUID generation was run to produce it; original source/time/context were not recorded.",
       "provenance_status": "LITERAL_INSERTION_REPORTED_FIRST_HAND; source/time/context unknown",
-      "prior_disposition": "RETIRED_NOT_SIGNABLE in hold record under prior draft rule; historical status preserved",
-      "proposed_disposition": "NOT_SELECTED_UNISSUED_HISTORICAL_PROPOSAL; prior RETIRED_NOT_SIGNABLE label is preserved only as historical disposition under the earlier draft rule",
-      "evidence_refs": [
+      "source_records": [
         "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_INITIAL_ROOT_HOLD_2026-12-04.md",
-        "https://github.com/foued2/failure-concentration-study/commit/9284684e23d9f31821c955d8bf0e8819a78c2136"
+        "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json on luna/lc518-issuance-record-2026-12-03"
       ]
     },
     {
-      "index": 2,
       "token": "BEFAFCDDAE3F428080E0E5E904DDD2FA",
       "experiment_id": "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
       "candidate_introduction_order": 2,
-      "generation_order": "UNKNOWN; introduction order does not prove generation order",
-      "generation_method": "GPT-reported claim: one Python secrets.token_bytes(16) call then UUIDv4 version/variant bits set; GPT cannot attest the call ran; returned bytes/conversion trace not found.",
-      "generator": "Python secrets.token_bytes(16) (REPORTED / NOT INDEPENDENTLY VERIFIED)",
-      "runtime": "NOT_RECORDED",
-      "generation_time": "NOT_RECORDED",
-      "actor": "GPT (candidate prepared by GPT; underlying generation not attested)",
-      "format": "32 uppercase hex; UUIDv4 bit shape reported PASS by validator",
-      "provenance_status": "REPORTED_NOT_INDEPENDENTLY_VERIFIED; not disproven",
-      "prior_disposition": "UNSIGNED_CANDIDATE_NOT_ISSUED",
-      "proposed_disposition": "SELECTED_INITIAL_ROOT",
-      "evidence_refs": [
-        "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json (Luna branch)",
-        "registry/TEST_OUTPUT_2026-12-03.txt (Luna branch)",
+      "generation_order": "UNKNOWN",
+      "generation_method": "GPT-reported one Python secrets.token_bytes(16) call followed by UUIDv4 version/variant bits set; GPT cannot attest the call ran and no returned bytes/conversion trace were found in the source records.",
+      "provenance_status": "REPORTED / NOT INDEPENDENTLY VERIFIED; not disproven",
+      "source_records": [
+        "registry/LC518_EXPERIMENT_ID_CANDIDATE_2026-12-03.json on luna/lc518-issuance-record-2026-12-03",
+        "registry/TEST_OUTPUT_2026-12-03.txt on luna/lc518-issuance-record-2026-12-03",
         "reviews/c2-repair-review-2026-11-28/LC518_R2_C2_INITIAL_ROOT_HOLD_2026-12-04.md"
       ]
     }
   ],
-  "conclusion": {
-    "prior_id": "NO PRIOR REGISTRY ID IDENTIFIED WITHIN DOCUMENTED SEARCH SCOPE",
-    "global_nonexistence": "NOT ESTABLISHED",
-    "d7b3_origin": "literal insertion reported by GPT; source/time/context unknown",
-    "befa_origin": "CSPRNG call reported but not attested; unknown, not disproven",
-    "production_lock": "NO VALID PRODUCTION LOCK IDENTIFIED; 2026-11-27 attempt void",
-    "production_draw": "NONE; no production beacon/seed/pair",
-    "scientific_effect": "ID does not determine scientific randomness or pair identity."
-  },
-  "owner_limits_acceptance": {
-    "basis": "Owner's 2026-12-04 direct response to Claude's immediately preceding two-part request: designate exact BEFA identifier as sole initial root and accept the listed bounded-search limitations.",
-    "exact_instruction": "OK AUTHORIZE BEFA FIFA AND PROCEED TO THE SCIENCE OF C2",
-    "selected_experiment_id": "LC518-EXPERIMENT-20261203-BEFAFCDDAE3F428080E0E5E904DDD2FA",
-    "selected_token": "BEFAFCDDAE3F428080E0E5E904DDD2FA",
-    "scope": "Sole initial root for LC518-R2-C2; acceptance of all limitations enumerated in search_scope; no global absence or uniqueness claim and no waiver of Claude's exact reviews or the later adoption, OAC, lock, and execution gates.",
-    "status": "ACCEPTED_BY_OWNER_2026-12-04"
-  },
-  "inventory_scope": "The ordered inventory contains every complete candidate token found in the reviewed records within the documented search scope: D7B3 and BEFA. It is not a global inventory of every token that may exist in unsearched, inaccessible, private, external, historical, deleted, or unindexed sources. The owner has accepted those limitations. Any additional pre-OAC C2 registry ID, entry, OAC, lock-ref event, consumed-attempt record, or candidate token discovered before OAC publication requires the stop-and-lineage-review rule; no replacement or parallel root is permitted.",
-  "search_time_utc": "2026-12-04T14:02:26Z"
+  "scope_limitations": [
+    "The master tree and exact refs/files listed above were inspected; unlisted branch trees and all Git objects across every ref were not recursively inspected.",
+    "Branch listing counts are non-atomic time-specific observations; 110, 111, and 113 are not stable repository constants.",
+    "The 113-ref observation is not recursive inspection of all 113 branch trees.",
+    "Gmail and Drive results are reported from the named collision-search artifact and were not independently rerun by GPT for this snapshot.",
+    "The second connected Drive account returned 403 insufficient authentication scopes and was not searched.",
+    "The Luna local search was a reported targeted review-project/Downloads check, not a full-PC scan.",
+    "GLM and Luna searches reported by other parties were not independently rerun by GPT.",
+    "The previous Library search was semantic and non-exhaustive, not an export of all ChatGPT sessions or tool traces.",
+    "No global absence, uniqueness, or exhaustive external-source claim is made; deleted/unadvertised refs, unreachable objects, unindexed sources, private systems, inaccessible accounts, and other unsearched locations are outside scope."
+  ],
+  "search_time_utc": "2026-12-05T06:38:40Z"
 }
