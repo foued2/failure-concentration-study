@@ -94,7 +94,7 @@ For each candidate/version and each raw held-out presentation, preserve every at
 The candidate entry point must return a value whose exact runtime type is the required built-in integer type. In Python, the trusted worker checks type(value) is int; bool is rejected even though it is a subclass of int. The worker inspects the returned object directly before constructing the authenticated result envelope. Candidate stdout/stderr is not the return-value channel.
 
 - A wrong integer value is FAIL — WRONG_RESULT.
-- A non-integer, bool, None, missing return, malformed candidate result, or unrecognized result form is FAIL — INVALID_RETURN_TYPE or INVALID_RESULT_ENVELOPE, under the frozen cause-code schema.
+- A non-integer, bool, None, missing return, or otherwise non-exact-int candidate return is FAIL — INVALID_RETURN_TYPE. A malformed or unauthenticated trusted worker result envelope is an infrastructure/evidence failure, not a candidate FAIL.
 - A candidate exception or crash is FAIL under its corresponding cause code.
 - A verified bounded-resource breach is FAIL with its frozen resource cause.
 - A valid PASS, FAIL, or UNRESOLVED status is terminal for that logical invocation. Never re-execute it.
