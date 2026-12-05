@@ -90,7 +90,7 @@ The existing capacity addendum reports distinct static envelopes: the record-lev
 
 ## 3. Mandatory outcome-blind argmax reporting
 
-For every version with a complete failure vector and k_fail > 0, report the full set-valued argmax for each basis:
+For every version with a complete failure vector and \(k^{(b)}_{\mathrm{fail}}(v)>0\), report the full set-valued argmax for each basis:
 
 \[
 A^{(b)}(v)=\{j:f^{(b)}_{v,j}=\max_{1\le s\le8}f^{(b)}_{v,s}\},
@@ -100,13 +100,13 @@ A^{(b)}(v)=\{j:f^{(b)}_{v,j}=\max_{1\le s\le8}f^{(b)}_{v,s}\},
 Do not break ties or force one winning stratum. For each basis separately, report:
 
 1. the full argmax set for every version;
-2. the number and share of defined-C_D versions for which D6 is in the argmax set;
+2. the number and share of versions with defined \(C_D\) for which D6 is in the argmax set;
 3. the number and share for which D6 is the sole argmax;
 4. the number and share for which D6 is tied with at least one other stratum;
 5. the denominator \(|\mathcal V_b^+|\), the number of complete versions with \(k^{(b)}_{\mathrm{fail}}(v)>0\), and the number of complete zero-failure versions with \(k^{(b)}_{\mathrm{fail}}(v)=0\) excluded from that denominator;
 6. the number of versions with incomplete or missing failure/unresolved vectors, broken down by missing field/stratum and recorded reason, including incomplete D6 pairs.
 
-The manifest-level accounting must reconcile all candidate versions into mutually exclusive statuses: complete with (k_{\mathrm{fail}}>0), complete with (k_{\mathrm{fail}}=0), and incomplete/invalid. The incomplete category must never disappear from the denominator audit or be treated as all-zero. Such rows are missing evidence, not PASS, FAIL, UNRESOLVED, or (C_D=0) by default.
+For each basis separately, the manifest-level accounting must reconcile all candidate versions into mutually exclusive statuses: complete with \(k^{(b)}_{\mathrm{fail}}(v)>0\), complete with \(k^{(b)}_{\mathrm{fail}}(v)=0\), and incomplete/invalid. The incomplete category must never disappear from the denominator audit or be treated as all-zero. Such rows are missing evidence, not PASS, FAIL, UNRESOLVED, or \(C_D=0\) by default.
 
 For basis \(b\in\{r,c\}\), let \(\mathcal V_b^+\) be the set of versions with a complete failure vector and \(k^{(b)}_{\mathrm{fail}}(v)>0\). The D6-in-argmax share is
 
