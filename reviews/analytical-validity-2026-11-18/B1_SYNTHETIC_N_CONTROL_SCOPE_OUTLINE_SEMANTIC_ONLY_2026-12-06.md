@@ -22,10 +22,11 @@ The semantic-only outline is based on the following currently inspected reposito
 
 1. Rev 1.4 specification: `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_M1_JOINT_INCIDENCE_FEASIBILITY_SPEC_2026-11-12_v1.4.md`, master-tree blob `3728146356a74363a94fe75a87fd06c483954ee2`.
 2. Rev 1.4 Amendment E acceptance record: `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_REV1_4_AMENDMENT_E_2026-11-14.md`, master-tree blob `074b40980eb96d164cd8411c8995bb1db4af0d46`. It accepts the symbolic/mathematical specification but expressly distinguishes acceptance from formal freeze and does not authorize numerical execution.
-3. B1 analysis plan v1.7: `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, currently observed in the master tree as blob `8c666e501a31726c728447d155045c0b20adc178`. Its own header describes it as an unreviewed, unaccepted, unfrozen draft and says no numerical or executable work is authorized or performed pending review, acceptance/freeze, and a further explicit GO.
-4. The companion v1.7 provenance/status note in this draft PR, which records the conflict between v1.7's historical header and its current presence in the master tree. That discrepancy must be adjudicated; presence on `master` is not acceptance, freeze, or GO.
+3. B1 analysis plan v1.7: `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, Git blob `8c666e501a31726c728447d155045c0b20adc178`, byte-identical to the accepted artifact.
+4. Exact-hash v1.7 acceptance record: `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md`, Git blob `ea51d72f4f85c5d832d72add561b4c93472c364a`, on `gpt/b1-m1-rev1.2-review-chain-2026-11-14`. Its decision is **ACCEPTED AND FROZEN AS A SYMBOLIC ANALYSIS PLAN. This is not an execution GO.** It pins the same v1.7 Git blob and SHA-256 `797BD9F72CF94FDC0EFF4A03B1544823D4042F8E530B27F4FB70CBD7F2BACA7C`.
+5. The companion v1.7 provenance/status note in this draft PR. It records that the v1.7 file's header is a publication-time snapshot superseded by the exact-hash acceptance record. The byte-identical copy's presence on `master` is not itself the acceptance event; the route by which it reached `master` remains unestablished.
 
-This outline does not promote v1.7 by reference. The exact v1.7 bytes and the final scope of any future study must be reviewed and frozen under the applicable review chain before any execution request is considered.
+The v1.7 symbolic plan is already accepted and frozen by the cited exact-hash record. This outline does not reopen or refreeze it. Any change to the plan or execution-level implementation extension must be separately reviewed and frozen. Neither the v1.7 symbolic freeze nor the master-tree copy is execution GO.
 
 ## 3. Target and model boundary
 
@@ -76,7 +77,7 @@ The observed assignment must be confirmed to belong to \(\Omega_{\mathrm{adm}}\)
 
 ## 6. N4-a structure carried forward from v1.7
 
-If and only if the plan is subsequently reviewed, frozen, and separately authorized for execution, the N4-a structure currently written in v1.7 is:
+If and only if a future execution package is separately reviewed and frozen and a further explicit execution GO is issued, the N4-a structure already specified in the accepted/frozen v1.7 symbolic plan is:
 
 - The N1 truth configuration with crossed anchors and predeclared \(\lambda\in\{0.5,1.0,2.0\}\).
 - 100 independent synthetic dataset replications for each \(\lambda\), or 300 dataset replications in total across the three family members.
@@ -108,10 +109,10 @@ Synthetic exchangeability under a stipulated DGP is not evidence that independen
 This scope outline authorizes no work beyond review of the proposal itself. Before any synthetic generation or numerical evaluation could be considered, all of the following would be required:
 
 1. Claude reviews and decides the scope outline, including the exclusive semantic-only objective and the prohibition on silently adding operational resource failures.
-2. The v1.7 master-tree provenance/status discrepancy is adjudicated and the exact v1.7 artifact status is unambiguous.
-3. The applicable complete analysis plan and all required inputs are reviewed, corrected if necessary, and frozen by exact content hash under the prescribed review chain.
+2. The provenance note and archival label accurately identify the master-tree copy as byte-identical to the accepted/frozen v1.7 symbolic plan, while keeping the unresolved route-to-master question separate from acceptance status.
+3. The accepted v1.7 symbolic-plan blob and its acceptance record are pinned exactly. Any proposed modification or execution-level implementation extension is separately reviewed and frozen without silently changing the accepted symbolic plan.
 4. The generator, scenario parameterization, exact selection-key construction, conditional assignment engine, estimator, fitting rules, unavailable-run policy, seeds, and computational tractability budget are specified in a separately reviewed execution-ready package.
-5. A further explicit execution GO is issued after that review and freeze. Rev 1.4 symbolic acceptance and the existence of v1.7 in the master tree do not substitute for this GO.
+5. A further explicit execution GO is issued after that package review and freeze. The v1.7 symbolic acceptance/freeze and the presence of its byte-identical archival copy on `master` do not substitute for this GO.
 
 Until all conditions are met, **no generator, random-number generation, simulation, Monte Carlo draw, exact permutation enumeration, fitting, probability evaluation, or calibration is permitted**.
 
