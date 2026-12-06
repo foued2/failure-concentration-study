@@ -291,9 +291,11 @@ for the baseline and:
 
 for the enriched model, with the fixed record effect, constraints, common-scored-set rule, LOPO scheme, and reference procedure specified in the accepted symbolic plan.
 
-This policy does not alter those model equations, the fixed 78-record target, the primary N=64 exposure basis, or the inferential procedure. It proposes only the missing conversion from valid raw execution evidence to a complete binary canonical outcome.
+This policy retains the **binary model architecture, likelihood form, canonical-record structure, fixed 78-record target, primary N=64 exposure basis, and symbolic inferential procedure** in B1 v1.7. It does **not** preserve the original response construct unchanged. Prospectively, it redefines the measured response as **success under the single frozen bounded execution contract**: Y=1 denotes a valid PASS under that contract and Y=0 denotes a valid FAIL under the same contract, including a directly verified resource-cause FAIL. The model structure is retained while the operational meaning of its response is redefined.
 
-The interpretation is conditional on the adopted execution profile. A positive/negative outcome under this policy means pass/fail under those fixed limits; a memory/time/output FAIL must not be described as a proven semantic wrong answer. Report the cause composition with any predictive result.
+This is not merely the completion of a previously missing raw-event conversion while leaving the semantic target unchanged. Mapping trusted resource-limit failures to Y=0 makes the measured outcome include time-, memory-, output-, process-, disk/temp-, and handle-constrained execution success/failure. A resource-cause FAIL must not be described as a proven semantic wrong answer or as evidence that the underlying mathematical function would fail with unlimited resources. The exact frozen profile and identical adjudication rules must apply across all 78 canonical identities.
+
+The original semantic-only N-control proposal concerns the original Rev 1.4/v1.7 synthetic DGP and does not include Stage 2 resource-failure events. It therefore cannot validate this prospectively redefined operational Y estimand. An operational synthetic validation would require a separate proposal and new DGP, not a silent extension of the semantic-only route.
 
 The held-out bank is public development data, never sealed. This outcome policy does not establish a protected confirmatory set, solve the separate exchangeability/Branch P question, or create any empirical result.
 
@@ -332,7 +334,7 @@ The 15 Stage 1 valid candidate source texts were reported as having identical no
 Source provenance for the records listed below:
 - B1 v1.7 plan, recovery/identity records, owner identity acceptance, v3 manifests/audit, and adopted H6/D6 records were read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`.
 - The v1.7 acceptance record was read from branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
-- The Stage 2 v3 proposal (Git blob `84ffc7fce55f4fbb240737a66ebf4c00fc7728a6`) is recorded on branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains contingent and is not an adopted source policy.
+- The Stage 2 v3 proposal (Git blob `115ddd569d50f71568f8b1d50a5ad7c327f19c06`) is recorded on branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains contingent and is not an adopted source policy.
 
 - B1 v1.7 symbolic analysis plan — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, blob `8c666e501a31726c728447d155045c0b20adc178`.
 - v1.7 acceptance record — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
@@ -343,4 +345,4 @@ Source provenance for the records listed below:
 - v3 78-ID audit — `reviews/analytical-validity-2026-11-18/B1_78_IDENTITY_AUDIT_2026-11-21_v3.md`, blob `87e1fba0d0a2528caa766aa9785bfed41a9119cf`.
 - Adopted H6 canonical-outcome record — `reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md`, blob `f72e440289796a5c928afa8fe18fcd0d2cd7feaa`.
 - Adopted measurement/D6 addendum — `reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md`, blob `e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3`.
-- Stage 2 v3 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md`, Git blob `84ffc7fce55f4fbb240737a66ebf4c00fc7728a6`; contingent and not adopted. Stage 2 v2 is retained as its historical predecessor.
+- Stage 2 v3 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md`, Git blob `115ddd569d50f71568f8b1d50a5ad7c327f19c06`; contingent and not adopted. Stage 2 v2 is retained as its historical predecessor.
