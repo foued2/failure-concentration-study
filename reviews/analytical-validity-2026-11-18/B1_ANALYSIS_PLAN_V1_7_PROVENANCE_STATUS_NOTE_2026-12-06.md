@@ -7,7 +7,7 @@
 
 Clarify the status of the v1.7 file currently present in the master tree without changing the accepted symbolic plan or implying an execution GO.
 
-The correct status is: **the master-tree file is an archival copy byte-identical to the B1 v1.7 artifact that was separately accepted and frozen as a symbolic analysis plan.** The master-tree placement itself was not the acceptance event. The route by which this byte-identical copy entered master remains unestablished by this note.
+The correct status is: **the master-tree file is an archival copy byte-identical to the B1 v1.7 artifact that was separately accepted and frozen as a symbolic analysis plan.** The master-tree placement itself was not the acceptance event. PR #18, merged as commit `6feda0397e4b9ba55c1b249426131e3ba0be2589`, establishes the route by which this byte-identical copy entered `master`. The earlier origin of the file on the PR #18 integration branch remains unestablished.
 
 ## 2. Exact artifact and acceptance record
 
@@ -30,7 +30,7 @@ The acceptance record's exact decision is:
 
 **Joint-consent caveat.** The exact-hash acceptance record establishes GPT's acceptance and freeze of the v1.7 artifact as a symbolic analysis plan. It does not establish that Claude separately completed a full substantive review or independently accepted the v1.7 content. The acceptance record itself states that the substantive adjudication and final acceptance in that record were GPT's and that the joint-consent provenance gap remains open. That separate gap remains open pending independent source evidence or a separate decision establishing the required joint consent. This caveat does not negate GPT's exact-hash acceptance, alter the accepted v1.7 bytes, or create an execution GO.
 
-It states that the v1.7 file's pending/unreviewed status paragraph is a draft-time provenance snapshot superseded by the separate acceptance record. The current master-tree plan has the same Git blob as the accepted artifact. Therefore, the exact v1.7 plan is accepted and frozen symbolically. The route by which its byte-identical copy came to be present on master remains unestablished; no inference about that route is necessary to establish the acceptance status.
+It states that the v1.7 file's pending/unreviewed status paragraph is a draft-time provenance snapshot superseded by the separate acceptance record. The current master-tree plan has the same Git blob as the accepted artifact. Therefore, the exact v1.7 plan is accepted and frozen symbolically. The repository route is established: PR #18 merged the byte-identical v1.7 file in commit `6feda0397e4b9ba55c1b249426131e3ba0be2589`, whose file blob and the current master blob are both `8c666e501a31726c728447d155045c0b20adc178`. This establishes the transfer into `master`, not the earlier origin of the file on the PR #18 integration branch. Acceptance remains established by the separate exact-hash acceptance record; neither merge route nor byte identity authenticates the earlier origin.
 
 ## 3. Correct archival label
 
@@ -70,7 +70,7 @@ Claude's review should decide:
 
 - whether the master-tree copy is labelled as an archival copy byte-identical to the accepted/frozen symbolic plan;
 - whether the proposed banner is retained in this adjacent note or placed in a separate archival-status file; and
-- whether a separate Git-history inspection is required to establish the route by which the byte-identical copy reached master.
+- whether to record PR #18 merge commit `6feda0397e4b9ba55c1b249426131e3ba0be2589` as the established route into `master`, while preserving the earlier integration-branch origin as unresolved.
 
 Any later revision to the v1.7 symbolic plan must identify new exact bytes and undergo its prescribed review/freeze process. Any numerical or executable evaluation requires a separately reviewed execution package and a further explicit execution GO.
 
