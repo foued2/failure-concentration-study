@@ -45,7 +45,7 @@ The scenario roles must remain distinct, as specified in Rev 1.4 and the v1.7 pl
 | Scenario | Synthetic role | Required interpretation |
 |---|---|---|
 | N1 | Zero-added-affinity / identity-flat reference | Null-calibration and primary false-positive behaviour under the declared reference DGP |
-| N2 | Strong-affinity limit with the exact per-cell regime audit | Null-calibration/confounding diagnostic; distinguish regime (D) from regime (T), and report ties separately |
+| N2 | \(\lambda\to\infty\) under the N1 parent-loading settings, with the exact per-cell regime audit | Null-calibration/confounding diagnostic; distinguish regime (D) from regime (T), and report ties separately |
 | N3 | Parent-quality pathway, with \(\theta_g\) entering both placement and held-out quality under the declared nonconstant loading | Alternative-pathway rejection rate / operating characteristic; a gain can be consistent with latent parent-quality prediction, not a direct concentration mechanism |
 | N4-a | N1 truth settings with crossed anchors and the prespecified positive finite \(\lambda\) values | Null-calibration / leakage-misspecification control under the original DGP; no real-data mechanism attribution |
 | N4-b | Unresolved-placement pathway with the prespecified \(\beta_{u\to y}\) and within-cell \(\xi\)–\(C_D\) relation | Alternative-pathway rejection rate / operating characteristic; a gain is consistent with unresolved-placement proxying, not proof of a direct concentration mechanism |
@@ -69,7 +69,7 @@ For each generated dataset and its observed concentration assignment \(b_{\mathr
    \]
    The equality must be the exact declared audit-key equality, not an approximate match or a reduced eligibility check.
 4. Permute only the within-cell \(C_D\) labels. Keep parent identity, canonical record identity, cell membership, every held-out outcome vector, and all other attached data fixed to their original versions/records.
-5. Under exact enumeration, evaluate the complete admissible space as required by the selected v1.7 branch. Under Monte Carlo, draw proposals uniformly from \(\Omega\) and accept a proposal only when its full design-only audit key equals the observed key. The accepted draws are then uniform over \(\Omega_{\mathrm{adm}}\); proposals are not drawn directly from \(\Omega_{\mathrm{adm}}\).
+5. Under exact enumeration, evaluate the complete admissible space as required by the selected v1.7 branch. Under Monte Carlo, draw proposals uniformly from \(\Omega\) and accept a proposal only when its full design-only audit key equals the observed key. The accepted draws are then uniform over \(\Omega_{\mathrm{adm}}\); proposals are not drawn directly from \(\Omega_{\mathrm{adm}}\). The v1.7 Monte Carlo comparison set uses the observed assignment plus \(R_{\mathrm{perm}}=9{,}999\) accepted assignments per dataset; rejected proposals are design checks, not model fits.
 6. Apply the identical frozen LOPO fitting, scoring, separation/convergence, and availability rules to the observed assignment and each assignment in the applicable evaluation set. A failure in the applicable evaluation set makes that test run unavailable under v1.7; do not drop the failed assignment, replace it, or compute a p-value from a selected subset.
 
 The observed assignment must be confirmed to belong to \(\Omega_{\mathrm{adm}}\) by construction. Each independently generated synthetic dataset defines its own observed assignment, complete audit key, and admissible space. No fixed selection key may be carried across replicates when its audit output differs.
@@ -80,7 +80,7 @@ If and only if the plan is subsequently reviewed, frozen, and separately authori
 
 - The N1 truth configuration with crossed anchors and predeclared \(\lambda\in\{0.5,1.0,2.0\}\).
 - 100 independent synthetic dataset replications for each \(\lambda\), or 300 dataset replications in total across the three family members.
-- Within each replication, apply the same full conditional randomization procedure and calculate its one-sided positive randomization p-value \(p_R\). A replication is a positive exceedance only when \(p_R\le0.025\).
+- Within each replication, apply the same full conditional randomization procedure (including the exact-enumeration or 9,999-accepted-draw Monte Carlo branch) and calculate its one-sided positive randomization p-value \(p_R\). A replication is a positive exceedance only when \(p_R\le0.025\).
 - The reproducibility threshold is \(K\ge6\), from the exact upper tail of \(\mathrm{Bin}(100,0.025)\) at 0.05. The v1.7 plan identifies \(K=6\) as the first threshold satisfying the bound; any future execution must compute the exact tail under the frozen plan before generation and record it.
 - Treat the three \(\lambda\)-specific tests as a separate three-member family and apply the predeclared Holm procedure at familywise \(\alpha=0.05\).
 - Do not replace unavailable replications. If any replication at a given \(\lambda\) is unavailable, that \(\lambda\)-specific exceedance test is unavailable. If any of the three tests is unavailable, the Holm family decision is unavailable; completed members may be reported only as incomplete-family diagnostics.
