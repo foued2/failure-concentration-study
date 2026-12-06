@@ -382,42 +382,69 @@ At every attempt's terminal point, the trusted supervisor must perform the follo
    - `VERIFIED_NOTICE_LIMIT`;
    - `VERIFIED_HARD_LIMIT`;
    - `UNCAUGHT_MEMORY_ERROR_NO_LIMIT_EVENT`;
+   - `VERIFIED_NO_MEMORY_BUDGET_BREACH`;
    - `PEAK_COUNTER_DISCREPANCY_UNRESOLVED`; or
    - `MEMORY_TELEMETRY_INVALID`.
 
-These are memory-evidence dispositions, not candidate status labels. Candidate status remains governed by §§2 and 7.
+These are memory-evidence dispositions, not candidate status labels. Candidate status remains governed by §§2 and 7. A memory-evidence disposition does not by itself establish PASS or supersede an independently established candidate FAIL.
 
 **A. Verified candidate-budget crossing**
 
 Use `VERIFIED_NOTICE_LIMIT` only when trusted evidence establishes a candidate-owned crossing of the frozen `M_notice` budget, with the process/job attribution and measurement requirements in §§2.4 and 7 satisfied. A completion-port event is one possible evidence source. An independently validated detector covering the PID-reporting suppression case is another. Preserve transient crossings even where later usage falls below the threshold.
 
-The resulting status is **FAIL — MEMORY_NOTICE_LIMIT**.
+The resulting status is **FAIL — MEMORY_NOTICE_LIMIT**. This FAIL stands even if a concurrent `PeakJobMemoryUsed` discrepancy exists: the independently verified candidate-budget crossing is the controlling evidence.
 
 **B. Higher containment-ceiling refusal**
 
 A positively established allocation refusal at `M_hard` is a containment event. It is not, by itself, a candidate-budget breach. Preserve the refusal evidence and apply §7.2.
 
-A candidate that handles the refusal and returns the correct exact-int result is not FAIL solely because of that refusal. PASS remains possible only when the complete `M_notice` detector-coverage requirement in §7 is satisfied and affirmative evidence establishes that no candidate-budget breach or other contract breach occurred.
+A candidate that handles the refusal and returns the correct exact-int result is not FAIL solely because of that refusal. PASS remains possible only when the complete `M_notice` detector-coverage requirement in §7 is satisfied and affirmative evidence establishes that no candidate-budget breach or other contract breach occurred. Where the handled hard-cap refusal is the only memory event and this no-crossing proof is complete, assign `VERIFIED_HARD_LIMIT`; otherwise an unproved memory-budget status is **NOT OBSERVED**.
 
 Do not infer an `M_notice` event from an `M_hard` refusal.
 
-**C. Peak counter above M_notice, with no corresponding event**
+**C. Verified clean memory outcome: no memory event and no budget breach**
+
+Assign `VERIFIED_NO_MEMORY_BUDGET_BREACH` only when the attempt has no memory event, no counter discrepancy, and affirmative evidence establishes both complete detector coverage and no crossing of the frozen `M_notice` budget over the full candidate interval.
+
+The evidence packet must establish all of the following:
+
+1. The attempt used and satisfied one complete PID-reporting-exception closure route in §7: either Path A's proved architecture invariant, covering every allowed descendant-creation route and preventing candidate-controlled work before trusted PID/process-instance registration, or Path B's independently validated trusted detector covering suppressed notifications and transient crossings.
+2. The completion-port listener and any required independent detector were initialized before candidate start and remained healthy, continuously active, correctly correlated to the candidate Job Object, and free of an unobserved interval through termination.
+3. The detector-coverage record positively attests that the full interval was covered. Under Path A, preserve the exact invariant proof together with healthy notification monitoring and the complete drained notification queue. Under Path B, preserve the independent detector's affirmative no-crossing result, its full-interval coverage/continuity evidence, and its samples or equivalent auditable record.
+4. All queued notifications are drained after candidate-job termination; final Job Object queries, accounting, process membership, counter source/scope/units, and evidence integrity are valid and correlated to the frozen profile.
+5. The combined evidence affirmatively establishes no `M_notice` crossing and contains no contradictory memory event or counter discrepancy.
+
+**Absence of a notification, an empty queue, a healthy monitor-thread flag, or a successful final query alone is not affirmative no-crossing evidence.** If any coverage predicate or positive no-crossing attestation is missing, do not assign this disposition and do not classify the memory component as PASS.
+
+This disposition establishes only the memory component's verified no-breach result. Candidate PASS still requires a correct exact-int result and every other applicable PASS condition in §§2, 6, 7, and 9.
+
+**D. Peak counter above M_notice, with no corresponding event**
 
 If `PeakJobMemoryUsed` exceeds `M_notice` but no corresponding notification or independently detected crossing is available, assign `PEAK_COUNTER_DISCREPANCY_UNRESOLVED` unless positive independent evidence resolves the discrepancy.
 
-The attempt is **NOT OBSERVED**. A healthy monitor thread, drained queue, and successful query do not, by themselves, explain why the peak counter exceeds the configured threshold. The absence of a notification cannot resolve the discrepancy because §7 documents the PID-reporting suppression condition.
+The attempt is **NOT OBSERVED** where this unresolved discrepancy leaves the memory-budget status unknown. A healthy monitor thread, drained queue, and successful query do not, by themselves, explain why the peak counter exceeds the configured threshold. The absence of a notification cannot resolve the discrepancy because §7 documents the PID-reporting suppression condition.
 
 The discrepancy may be reconciled as non-candidate evidence only if a positive, independently reviewable record establishes the specific explanation—for example, that the measurement is not comparable to the frozen threshold, that the queried object is not the candidate Job Object, or that the measured peak belongs to a positively identified pre-candidate trusted operation. An assumed refused-allocation explanation is inadmissible.
 
 A reconciled peak counter does not waive §7's complete detector-coverage requirement. It cannot independently authorize PASS.
 
-**D. Invalid or incomplete telemetry**
+**E. Invalid or incomplete telemetry**
 
-If counter validity, job correlation, monitor health, queue draining, query validity, process attribution, or evidence integrity cannot be established, assign `MEMORY_TELEMETRY_INVALID` and classify the attempt as infrastructure-invalid/NOT OBSERVED.
+If counter validity, job correlation, monitor health, queue draining, query validity, process attribution, or evidence integrity cannot be established, assign `MEMORY_TELEMETRY_INVALID` and classify the affected memory evidence as infrastructure-invalid/NOT OBSERVED, subject to the independent-FAIL precedence in §G.
 
-**E. No retrospective status manufacture**
+**F. No retrospective status manufacture**
 
 Do not convert a counter discrepancy into candidate FAIL without the direct candidate-attributable breach evidence required by §2.4. Do not convert an unresolved discrepancy into PASS because the candidate returned a correct result. Preserve raw counter values, query results, event records, and the reason for the disposition.
+
+**G. Explicit precedence when a peak discrepancy coexists with FAIL evidence**
+
+The memory-evidence disposition and the candidate status must be decided separately. Apply these rules explicitly:
+
+1. A trusted `VERIFIED_NOTICE_LIMIT` finding establishes a candidate-budget breach and remains **FAIL — MEMORY_NOTICE_LIMIT**, regardless of a concurrent peak-counter discrepancy.
+2. `UNCAUGHT_MEMORY_ERROR_NO_LIMIT_EVENT` produces **FAIL — UNCAUGHT_MEMORY_ERROR** only when trusted process/exit and exception evidence independently establish that the candidate process, rather than the supervisor, monitor, capture process, or another trusted component, raised the uncaught terminal `MemoryError`. Candidate-produced text alone is not sufficient.
+3. An unresolved peak-counter discrepancy does **not** automatically erase an independently verified uncaught candidate `MemoryError`. The FAIL stands when the discrepancy does not materially undermine the exception's candidate-process attribution, the terminal exception record, or the integrity of the evidence establishing that FAIL.
+4. If the unresolved discrepancy materially undermines that specific FAIL evidence—for example, by invalidating Job Object correlation, process attribution, the source/scope of the memory observation, or the integrity of the terminal exception record—and no separate independent valid candidate FAIL path exists, the affected attempt is **NOT OBSERVED**, not FAIL.
+5. A memory discrepancy that does not undermine a separately established candidate FAIL does not reverse that FAIL. Conversely, a raw or unattributed `MemoryError` must not be used to override an unresolved discrepancy or manufacture FAIL.
 
 There is no indefinite pending state. Unresolved memory evidence closes as **NOT OBSERVED**; it is not silently discarded or reconciled by assumption.
 ## 9. Output capture, process/storage limits, and R4 containment
