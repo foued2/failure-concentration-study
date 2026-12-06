@@ -14,12 +14,12 @@ This remains a contingent policy proposal, not an amendment to Rev 1.1, Rev 1.4,
 |---|---|
 | R1 — invalid invocation and re-execution | Preserves attempt ledger, bounded fresh-environment retries, fixed A_max, trusted substrate-only triggers, attempt preservation, and the rule that a retry PASS cannot erase an earlier unresolved candidate-attribution event |
 | R2 — candidate-induced infrastructure failure | Candidate FAIL requires trusted supervisor telemetry directly establishing a candidate-attributable breach of a frozen contract limit; recurrence, failure-family grouping, and passing controls never establish causation |
-| R3 — wall time | Preserves pre-candidate reference timing, frozen wall-time formula, and aggregate Job Object CPU accounting |
+| R3 — wall time | Defines the exact trusted candidate-start event and the single normal terminal event, candidate_execution_quiescent; accounts for descendants and stdout/stderr finalization, explicit clock invalidation, and separately recorded post-deadline supervisor cleanup; preserves the frozen reference-time formula and aggregate Job Object CPU accounting |
 | R4 — threat model | Preserves ordinary-privilege user-mode threat boundary and makes no kernel-escape claim |
 | R5 — cause-code reporting | Retains CANDIDATE_INDUCED_SUBSTRATE_FAULT only for a directly verified candidate-attributable frozen-contract breach; retains primary/concurrent event coding |
 | R6 — H6 interface | Preserves PASS/FAIL/UNRESOLVED-only aggregation and NOT OBSERVED precedence when either H6 presentation remains infrastructure-invalid |
 | R7 — memory | Replaces the 2× MemoryInMB comparison with measured guest commit headroom; distinguishes M_hard containment from M_notice detection |
-| R8 — peak-memory counter | Retains deterministic closeout and no-indefinite-pending disposition |
+| R8 — peak-memory counter | Replaces assumed refused-allocation reconciliation with five deterministic memory-evidence dispositions; an unresolved peak-counter discrepancy closes as NOT OBSERVED and cannot produce PASS |
 | M1 — startup accounting | Requires a suspended worker assigned to the candidate Job Object before ResumeThread; records pre-assignment creation footprint separately |
 | M2 — hard-cap semantics | Treats M_hard as containment backstop, not a reliable detection event; adds normative refused-allocation / handled-result fixture |
 | M3 — notification race | Requires complete threshold-crossing detection, including the PID-reporting suppression exception, or declares the memory profile ineligible; then quantifies overshoot and latency |
@@ -268,13 +268,37 @@ T_{\mathrm{wall}}(x)=\max\{T_{\min},\gamma_T\,t_{\mathrm{ref}}(x)\},
 
 where \(T_{\min}\) and \(\gamma_T>1\) are numerically fixed before any candidate is run. No candidate timing, timeout frequency, solver family, or observed result may be used to tune \(\gamma_T\), \(T_{\min}\), or \(T_{\mathrm{wall}}\).
 
-The irreversible `candidate_release_committed` event is not the wall-clock start and does not prove that source delivery completed or candidate code began. The trusted worker must first receive the complete candidate source bytes, verify their hash against the immutable pre-release manifest, verify the exact input/profile and required runtime state, and confirm that the trusted source-delivery and evidence-transport channels are healthy. It then emits `candidate_start_confirmed` from trusted worker code immediately before the first candidate-controlled operation (including import/module-level execution), using a supervisor-correlated monotonic timestamp. The candidate wall clock starts at that event. It includes candidate import/module-level code, the declared entry point, candidate descendants, and finalization of candidate stdout/stderr while the trusted drainers and evidence path remain healthy. It excludes source transfer, trusted bootstrap, Sandbox startup, and trusted post-execution oracle comparison/closeout; those are recorded separately.
+The irreversible `candidate_release_committed` event is not the wall-clock start and does not prove that source delivery completed or candidate code began.
 
-If source delivery is incomplete, the source hash is not verified, `candidate_start_confirmed` is absent or invalid, or the trusted worker/transport/evidence path is unhealthy before candidate start, a deadline reached during that period is **INFRASTRUCTURE_FAILURE**, not `WALL_TIME_LIMIT`. A transport/drainer/evidence failure after start is also infrastructure-invalid unless a separate trusted byte counter positively establishes a candidate output-budget breach. Do not charge a trusted source-delivery or capture stall to the candidate merely because `candidate_release_committed` is already true.
+The trusted worker must receive the complete candidate source bytes, verify their hash against the immutable pre-release manifest, verify the exact input/profile and required runtime state, and confirm that trusted source-delivery and evidence-transport channels are healthy. It then emits `candidate_start_confirmed` from trusted worker code immediately before the first candidate-controlled operation, including import/module-level execution. The event carries a supervisor-correlated monotonic timestamp `t_start`. The candidate wall clock starts at `t_start`.
+
+**The normal endpoint is one event: `candidate_execution_quiescent`.** The trusted supervisor may emit it only when all of the following predicates are true:
+
+1. The candidate Job Object is signaled and its active-process count is zero. The supervisor has retained sufficient process/job evidence to verify termination of the initial worker and every descendant admitted to the candidate Job Object.
+2. Candidate stdout has reached EOF, all received bytes have been durably captured, and the stdout capture hash/length has been finalized.
+3. Candidate stderr has reached EOF, all received bytes have been durably captured, and the stderr capture hash/length has been finalized.
+4. The trusted drainers, supervisor monotonic timer, event monitor, and evidence sink remained healthy through completion.
+5. The process and handle audit provides no unresolved evidence of a candidate descendant or candidate output writer outside the candidate Job Object.
+
+The `candidate_execution_quiescent` timestamp `t_stop` is the supervisor-correlated monotonic timestamp at which the final required predicate becomes true. The measured candidate wall time is:
+
+`T_candidate = t_stop − t_start`.
+
+The candidate entry-point return, exception, or result-envelope creation is a separate ledger event. **None of those events alone stops the candidate clock.** A candidate descendant that remains active continues to consume wall time even after the entry point returns.
+
+The clock also includes finalization of candidate-generated stdout/stderr while trusted drainers and the evidence path remain healthy. If the candidate process tree has terminated but trusted drainers are still actively consuming captured candidate output, the clock continues until both streams reach EOF and the normal endpoint is established.
 
 Record aggregate job CPU time for every attempt, whether it passes, fails, times out, or becomes infrastructure-invalid. Use Job Object accounting for total user-mode plus kernel-mode time across active and terminated job processes. Record the raw counters, conversion units, and final value. If a separate CPU ceiling \(T_{\mathrm{CPU}}\) is adopted, freeze it before the manifest and give it a separate cause code; do not infer CPU-time breach from wall time.
 
-On a verified \(T_{\mathrm{wall}}(x)\) breach, terminate the entire candidate Job Object and verify that all candidate processes exit. This is FAIL only when complete source delivery and hash verification, `candidate_start_confirmed`, valid Job Object membership, trusted transport/drainer health, the supervisor monotonic timer and deadline, termination action, and whole-job exit evidence are all complete. A Sandbox startup timeout, trusted worker/bootstrap delay, source-delivery stall, host supervisor wait timeout, or evidence-transport/drainer failure is INFRASTRUCTURE_FAILURE, not candidate wall-time FAIL.
+If a candidate descendant or known candidate output writer remains active at the frozen `T_wall(x)` deadline, and source delivery, candidate start, Job Object membership, the supervisor timer, the event monitor, drainers, transport, and evidence path are all valid, classify the verified deadline breach as **FAIL — WALL_TIME_LIMIT**. Record the exact monotonic deadline timestamp. Terminate the whole candidate Job Object and separately verify whole-job exit. Supervisor termination/cleanup time after the deadline is recorded separately; it is not added to the candidate elapsed time.
+
+If the deadline is reached while trusted drainers are still finalizing candidate-generated bytes, classify **FAIL — WALL_TIME_LIMIT** only when the drainers and evidence sink remain healthy, the captured bytes are attributable to the candidate output channels, and process/handle containment is complete. Do not charge a trusted transport stall or failed drainer to the candidate.
+
+If the event monitor, timer, trusted drainer, evidence sink, transport, or process-membership proof becomes invalid before `candidate_execution_quiescent`, record `candidate_clock_invalidated` with the first trusted monotonic failure timestamp and reason. Classify the attempt as infrastructure-invalid/NOT OBSERVED, unless independent evidence already establishes another valid terminal candidate outcome. No later deadline may be used to manufacture `WALL_TIME_LIMIT` after the candidate clock has been invalidated.
+
+If the Job Object reaches active-process zero but stdout or stderr does not reach EOF, continue only while the trusted drainer is healthy and the remaining candidate-generated bytes are being captured. An unresolved writer/handle outside the candidate Job Object, an unexplained open pipe, or a drainer/evidence failure invalidates the attempt; it is not candidate `WALL_TIME_LIMIT`.
+
+A Sandbox startup timeout, trusted worker/bootstrap delay, incomplete source delivery, source-hash failure, pre-start transport stall, supervisor timer failure, or evidence-transport/drainer failure is infrastructure-invalid, not candidate wall-time FAIL.
 
 ## 7. Memory policy and R7 VM headroom
 
@@ -343,23 +367,59 @@ Record memory high-water, notification receipt, first supervisor action, termina
 
 ## 8. R8: terminal closure for PeakJobMemoryUsed discrepancies
 
-`PeakJobMemoryUsed` is a diagnostic counter, not a standalone candidate-failure event. It may reflect a refused commit attempt; a value above a configured limit does not by itself prove that committed usage crossed the limit.
+`PeakJobMemoryUsed` is a diagnostic high-water counter. Microsoft defines it as the peak memory usage of all processes currently associated with the Job Object and states that the system tracks it constantly. Microsoft separately defines `JobMemoryLimit` as the committed-memory limit for the job. The `JobMemory` field in `JOBOBJECT_LIMIT_VIOLATION_INFORMATION` records committed memory at the time a notification was sent.
 
-At every attempt's terminal point, the trusted supervisor must execute a deterministic closeout:
+The cited API documentation does not establish that a commit allocation refused by `M_hard` can increase `PeakJobMemoryUsed`. It also does not establish that a peak-counter reading, without additional evidence, identifies the process, time, or cause of a threshold crossing. **Do not assume either relationship.** Any asserted relationship must be supported by version-specific, independently reviewable evidence.
 
-1. Verify the event-monitor thread and completion-port association remained healthy from before release through job termination.
-2. Drain all queued completion/notification messages for the candidate Job Object and store them with timestamps and message identifiers.
-3. Query Job Object limit-violation information and final accounting while the Job Object is still available.
-4. Record current and peak memory counters, configured \(M_{\mathrm{notice}}\) and \(M_{\mathrm{hard}}\), all positive memory events, the exact candidate terminal event, and the closeout query results.
-5. Assign exactly one terminal memory-evidence disposition:
+At every attempt's terminal point, the trusted supervisor must perform the following deterministic closeout:
+
+1. Verify that the event-monitor thread and completion-port association remained healthy from before release through termination.
+2. Drain and preserve all queued completion/notification messages for the candidate Job Object, with their timestamps, message identifiers, and job correlation.
+3. Query and preserve Job Object limit-violation information and final accounting while the Job Object remains available.
+4. Query and preserve `PeakJobMemoryUsed`, the applicable current-memory measurements, configured `M_notice` and `M_hard`, process/job membership evidence, and the exact candidate terminal event.
+5. Verify the queried counter's source, job handle, units, scope, lifecycle/reset state, and relationship to the frozen threshold measurements. Do not compare values merely because they are both expressed in bytes.
+6. Assign exactly one terminal memory-evidence disposition:
    - `VERIFIED_NOTICE_LIMIT`;
    - `VERIFIED_HARD_LIMIT`;
    - `UNCAUGHT_MEMORY_ERROR_NO_LIMIT_EVENT`;
-   - `PEAK_COUNTER_ONLY_RECONCILED`; or
+   - `PEAK_COUNTER_DISCREPANCY_UNRESOLVED`; or
    - `MEMORY_TELEMETRY_INVALID`.
 
-**Closing rule:** if the only anomaly is a peak counter above a configured limit, but the monitor/query path is demonstrably healthy and no corresponding committed-usage/notification event or attributable uncaught MemoryError exists, close it as `PEAK_COUNTER_ONLY_RECONCILED`. The counter alone does not produce FAIL; classify the candidate by its otherwise valid terminal result and retain the anomaly. If monitor health, queue draining, query validity, or job correlation cannot be demonstrated, close immediately as POST_RELEASE INFRASTRUCTURE_FAILURE with cause `MEMORY_TELEMETRY_INVALID`. There is no indefinite “pending investigation” state and no retrospective upgrade to FAIL without a preserved qualifying event.
+These are memory-evidence dispositions, not candidate status labels. Candidate status remains governed by §§2 and 7.
 
+**A. Verified candidate-budget crossing**
+
+Use `VERIFIED_NOTICE_LIMIT` only when trusted evidence establishes a candidate-owned crossing of the frozen `M_notice` budget, with the process/job attribution and measurement requirements in §§2.4 and 7 satisfied. A completion-port event is one possible evidence source. An independently validated detector covering the PID-reporting suppression case is another. Preserve transient crossings even where later usage falls below the threshold.
+
+The resulting status is **FAIL — MEMORY_NOTICE_LIMIT**.
+
+**B. Higher containment-ceiling refusal**
+
+A positively established allocation refusal at `M_hard` is a containment event. It is not, by itself, a candidate-budget breach. Preserve the refusal evidence and apply §7.2.
+
+A candidate that handles the refusal and returns the correct exact-int result is not FAIL solely because of that refusal. PASS remains possible only when the complete `M_notice` detector-coverage requirement in §7 is satisfied and affirmative evidence establishes that no candidate-budget breach or other contract breach occurred.
+
+Do not infer an `M_notice` event from an `M_hard` refusal.
+
+**C. Peak counter above M_notice, with no corresponding event**
+
+If `PeakJobMemoryUsed` exceeds `M_notice` but no corresponding notification or independently detected crossing is available, assign `PEAK_COUNTER_DISCREPANCY_UNRESOLVED` unless positive independent evidence resolves the discrepancy.
+
+The attempt is **NOT OBSERVED**. A healthy monitor thread, drained queue, and successful query do not, by themselves, explain why the peak counter exceeds the configured threshold. The absence of a notification cannot resolve the discrepancy because §7 documents the PID-reporting suppression condition.
+
+The discrepancy may be reconciled as non-candidate evidence only if a positive, independently reviewable record establishes the specific explanation—for example, that the measurement is not comparable to the frozen threshold, that the queried object is not the candidate Job Object, or that the measured peak belongs to a positively identified pre-candidate trusted operation. An assumed refused-allocation explanation is inadmissible.
+
+A reconciled peak counter does not waive §7's complete detector-coverage requirement. It cannot independently authorize PASS.
+
+**D. Invalid or incomplete telemetry**
+
+If counter validity, job correlation, monitor health, queue draining, query validity, process attribution, or evidence integrity cannot be established, assign `MEMORY_TELEMETRY_INVALID` and classify the attempt as infrastructure-invalid/NOT OBSERVED.
+
+**E. No retrospective status manufacture**
+
+Do not convert a counter discrepancy into candidate FAIL without the direct candidate-attributable breach evidence required by §2.4. Do not convert an unresolved discrepancy into PASS because the candidate returned a correct result. Preserve raw counter values, query results, event records, and the reason for the disposition.
+
+There is no indefinite pending state. Unresolved memory evidence closes as **NOT OBSERVED**; it is not silently discarded or reconciled by assumption.
 ## 9. Output capture, process/storage limits, and R4 containment
 
 ### 9.1 Candidate output remains blocked pending a supervisor-only transport
@@ -465,12 +525,12 @@ A separate host-owned event ledger begins before release and records every actua
 
 - worker creation, CREATE_SUSPENDED state, pre-assignment footprint, Job Object assignment, IsProcessInJob proof, listener/drainer/monitor readiness, ResumeThread, and authenticated bootstrap readiness;
 - the irreversible `candidate_release_committed` event, referencing the pre-release manifest hash, immediately before candidate source delivery is enabled;
-- source-delivery start, byte count, completion, worker-side source-hash verification, transport health, and `candidate_start_confirmed`;
+- source-delivery start, byte count, completion, worker-side source-hash verification, transport health, and `candidate_start_confirmed` monotonic timestamp/event sequence; candidate entry-point return/exception timestamp; candidate Job Object signaled/active-process-zero timestamp; stdout/stderr EOF timestamps, captured byte counts, hashes, and finalization results;
 - matched-control start/finish events and raw results/evidence references;
 - every completion-port/notification event, any PID/process-instance data supplied, message ID, completion key, QueryInformationJobObject result, monotonic receipt time, and supervisor action; also record independent detector samples/events and their coverage status;
 - process creation/exit observations, retained handles, process-list snapshots, job membership checks, aggregate process counts, guest disk/temp/handle/output measurements, and every cap/refusal/limit event;
 - stdout/stderr byte streams or explicitly capped prefixes, byte counts, hashes, full/truncated/capture-failed state, drainer health, and capture timestamps;
-- CPU start/end counters and units; candidate return/exception envelope; oracle comparison; termination requests/results; whole-job exit proof; retry trigger/decision; signatures/family assignment; and every adjudication event.
+- CPU start/end counters and units; frozen T_wall(x) and absolute monotonic deadline; `candidate_execution_quiescent` timestamp/event sequence when valid; `candidate_clock_invalidated` timestamp/reason when applicable; `wall_deadline_reached` timestamp and clock-validity state; whole-job termination request and verified-exit timestamps; post-deadline supervisor cleanup interval; candidate return/exception envelope; oracle comparison; retry trigger/decision; signatures/family assignment; and every adjudication event.
 
 Each ledger entry must have a monotonically increasing sequence number, a trusted monotonic timestamp, an event schema/version, and an integrity link to the preceding entry (for example, a chained hash). The host evidence writer must durably append/flush critical events before enabling the next irreversible action, especially the release event before source delivery. Candidate code cannot write, truncate, replace, or delete this ledger. The runtime ledger is append-only; a failed write or broken integrity chain makes the affected attempt infrastructure-invalid.
 
@@ -478,7 +538,7 @@ Each ledger entry must have a monotonically increasing sequence number, a truste
 
 Only after the worker and all candidate processes have terminated, stdout/stderr drainers have reached EOF or a trusted capture-failure disposition, completion-port queues and independent monitors have been drained/closed, final Job Object/CPU/resource counters have been queried, and all available evidence artifacts have been finalized may the host supervisor write a terminal closeout record.
 
-The closeout record references the immutable pre-release manifest hash and final ledger sequence/hash, and contains the final raw status, PRE_RELEASE/POST_RELEASE phase, candidate-start disposition, primary/concurrent cause codes or infrastructure reason, retry/attempt disposition, stdout/stderr capture completeness, process/termination results, final counters, and hashes/byte lengths of every final evidence artifact. It records whether the closeout is complete or partial and why. Hashes of the manifest, ledger, and artifacts belong here; the manifest must not be required to contain its own future hashes.
+The closeout record references the immutable pre-release manifest hash and final ledger sequence/hash, and contains the final raw status, PRE_RELEASE/POST_RELEASE phase, candidate-start and candidate-clock disposition, the measured T_candidate and its t_start/t_stop references when valid, any wall-deadline or clock-invalidation event, the final memory-evidence disposition from §8, primary/concurrent cause codes or infrastructure reason, retry/attempt disposition, stdout/stderr capture completeness, process/termination results, final counters, and hashes/byte lengths of every final evidence artifact. It records whether the closeout is complete or partial and why. The terminal closeout is a separate record and must not rewrite or amend runtime-ledger history. Hashes of the manifest, ledger, and artifacts belong here; the manifest must not be required to contain its own future hashes.
 
 If the supervisor, evidence sink, or transport fails before closeout, preserve the durable manifest and partial ledger, record no fabricated terminal status or final hashes, and classify the attempt as infrastructure-invalid/NOT OBSERVED under the applicable policy. Recovery may append a separately identified recovery/adjudication event, but may not rewrite prior records or manufacture a complete closeout.
 
@@ -499,9 +559,9 @@ If reopened, the following must be completed and independently reviewed before a
 6. Demonstrate M3/M6 detector completeness, not merely notification retention. Select and fully satisfy one closure path: (A) prove through exact source inspection and hostile boundary tests that every descendant is prevented from executing candidate-controlled work until its PID/process-instance record is secured; or (B) deliberately exercise a descendant crossing M_notice before its PID is reported, verify whether Windows suppresses the notification, and prove an independent trusted detector catches the crossing, including transient crossings. Include burst/race repetitions, measure detector-to-termination and whole-job-exit latency, compute O_max/U_race, and satisfy Delta_overshoot >= O_max + U_race + S_race without hitting M_hard before termination completes. If neither path demonstrates complete threshold-crossing detection, declare the memory detector/profile ineligible; notification absence cannot support PASS.
 7. Demonstrate M4 per-resource nested-job inheritance, restrictive-parent job-memory fixture, reverse ordering, exact ancestor chain, effective memory/CPU/process limits, and no-breakaway behaviour. Include Win32_Process.Create; prove candidate-token denial. Any child outside the candidate Job Object invalidates the runner.
 8. Demonstrate M5 guest commit headroom using same-profile C_guest_limit/C_guest_0/J_increment/G_nonjob/S_guest values. Pass candidate-free and memory stress tests without VM exhaustion, Sandbox reset, or guest commit exhaustion before Job Object enforcement.
-9. Apply R8 PeakJobMemoryUsed closeout to every memory fixture. Preserve current/peak counters, monitor health, queue draining, violation queries, and one finite terminal disposition. No pending state.
+9. Apply R8 PeakJobMemoryUsed closeout to every memory fixture. Preserve current/peak counters, monitor health, queue draining, violation queries, counter-source/scope comparability, and exactly one of the five terminal memory-evidence dispositions. An unresolved peak-counter discrepancy must close as NOT OBSERVED and cannot produce PASS. No assumed refused-allocation explanation and no pending state.
 10. Demonstrate supervisor-only output transport and full hostile suite. No writable host mapping visible to candidate code.
-11. Integrate process, disk/temp, handle, output, memory, wall, CPU, timeout, release, retry, control, signature, and evidence paths in one runner. Preserve exact source/config hashes, commands, raw outputs, exit status, and reproducible verification.
+11. Verify the R3 event path in the integrated runner: emit `candidate_start_confirmed`, `candidate_execution_quiescent`, `candidate_clock_invalidated`, and `wall_deadline_reached` with trusted monotonic timestamps and event sequence; exercise descendant lifetime and stdout/stderr finalization; and reproduce T_candidate deterministically from t_stop − t_start. Prove post-deadline supervisor termination/cleanup is recorded separately and is not added to candidate elapsed time. Then integrate process, disk/temp, handle, output, memory, wall, CPU, timeout, release, retry, control, signature, and evidence paths in one runner. Preserve exact source/config hashes, commands, raw outputs, exit status, and reproducible verification.
 12. Independently inspect exact committed runner, worker, tests, configuration, and raw evidence. Summary statements alone are insufficient.
 13. Adopt all-78 Y mapping before outcome coding; no partial matrix or outcome collection is authorized while coding policy is open.
 14. Obtain separate execution authorization after all policy and engineering gates. Neither this contingent policy, the adopted population-build NO-GO record, nor B1 v1.7 is execution GO.
@@ -538,6 +598,8 @@ All above repository sources were inspected at master commit `95d1a7dd13c97045af
 - Job Object active-process and kill-on-job-close flags: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information
 - Job Object basic accounting, including user/kernel CPU time and active/terminated process counts: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information
 - Job memory notification limits: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_notification_limit_information
+- Job Object extended limit information, including `PeakJobMemoryUsed` (peak memory usage) and `JobMemoryLimit` (committed-memory limit): https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information
+- Job Object limit-violation information, including `JobMemory` (committed memory at notification time) and `JobMemoryLimit` (the notification limit in effect): https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_limit_violation_information
 - Guest commit counters and page-size conversion: https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-performance_information
 - Completion-port notification delivery, including suppression of JOB_OBJECT_MSG_NOTIFICATION_LIMIT when the triggering process has not yet reported its process identifier: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_associate_completion_port
 - Querying job limit violations: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_limit_violation_information
