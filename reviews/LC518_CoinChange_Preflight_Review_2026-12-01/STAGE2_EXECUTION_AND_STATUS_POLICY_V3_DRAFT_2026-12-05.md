@@ -2,7 +2,7 @@
 
 **Status: CONTINGENT POLICY RECORD — DRAFT FOR GPT 2 ADVERSARIAL REVIEW AND CLAUDE DECISION. NOT ADOPTED OR OPERATIVE. NO STAGE 2 ENGINEERING-GATE WORK, CANDIDATE EXECUTION, POPULATION BUILD, OR Y CODING IS AUTHORIZED.**
 
-**Draft basis:** Stage 2 v2 at blob `9c63804e9c27e3082a6b50e558bea50dd9719f05`; Claude's 2026-12-05 review; and the M1–M6 findings transmitted by Claude. GPT 1 inspected the exact master harness source identified in §13; GPT 1 has not inspected an independent GPT 2 review artifact.
+**Draft basis:** Stage 2 v2 at blob `9c63804e9c27e3082a6b50e558bea50dd9719f05`; Claude's 2026-12-05 review; and the M1–M6 findings transmitted by Claude. GPT 1 inspected the exact master harness source identified in §13 and independently reviewed GPT 2's 2026-12-06 falsification report and the cited Microsoft documentation.
 
 **Purpose:** carry R1–R8 forward and incorporate M1–M6 plus Claude's two required all-78-policy protections. This v3 specifies bounded PRE_RELEASE/POST_RELEASE retries, candidate FAIL only on trusted telemetry establishing a candidate-attributable breach of a frozen contract limit, diagnostic-only failure signatures/families/controls, conservative NOT OBSERVED handling when attribution remains uncertain, a narrow supervisor-only UNRESOLVED state, pre-resume Job Object assignment, hard-cap versus notification semantics, measured notification overshoot, per-resource nested-job inheritance, measured guest commit headroom, and limits of process/PID reporting.
 
@@ -22,7 +22,7 @@ This remains a contingent policy proposal, not an amendment to Rev 1.1, Rev 1.4,
 | R8 — peak-memory counter | Retains deterministic closeout and no-indefinite-pending disposition |
 | M1 — startup accounting | Requires a suspended worker assigned to the candidate Job Object before ResumeThread; records pre-assignment creation footprint separately |
 | M2 — hard-cap semantics | Treats M_hard as containment backstop, not a reliable detection event; adds normative refused-allocation / handled-result fixture |
-| M3 — notification race | Quantifies M_hard−M_notice against measured burst/transient overshoot, uncertainty, and a predeclared safety reserve |
+| M3 — notification race | Requires complete threshold-crossing detection, including the PID-reporting suppression exception, or declares the memory profile ineligible; then quantifies overshoot and latency |
 | M4 — ancestor limits | Applies per-resource nested-job inheritance rules and requires restrictive-parent testing |
 | M5 — guest headroom | Uses measured guest commit capacity, baseline, non-job growth, and frozen reserve |
 | M6 — PID reporting | Treats PIDs and ordinary process completion-port messages as incomplete observations; adds Win32_Process.Create denial gate |
@@ -66,7 +66,7 @@ An INFRASTRUCTURE_FAILURE attempt is not itself PASS, FAIL, or UNRESOLVED. It ma
 6. The failed attempt, raw events, partial evidence, exact failure signature, failure-family classification (if assigned), control results, retry trigger, and decision remain in the ledger. A later successful attempt never erases an earlier failure or unresolved attribution question.
 7. Retry eligibility uses trusted substrate evidence only; candidate output/result cannot trigger a retry. Exact-signature and failure-family matches are retained for audit/reporting and retry diagnostics only; neither match establishes candidate causation or qualifies an attempt as candidate FAIL.
 
-A valid FAIL obtained on any attempt is terminal FAIL because that attempt independently establishes a frozen-contract violation; preserve all earlier attempts and do not use them to infer an unproven substrate cause. A retry PASS resolves the logical invocation only when every earlier potentially candidate-induced infrastructure-invalid attempt has independently been adjudicated substrate-only; otherwise the logical invocation is NOT OBSERVED. A retry UNRESOLVED does not clear an earlier unresolved potentially candidate-induced event; if such an event remains, the logical invocation is NOT OBSERVED. No attempt overwrites or deletes another attempt's evidence.
+A valid FAIL obtained on any attempt is terminal FAIL because that attempt independently establishes a frozen-contract violation; preserve all earlier attempts and do not use them to infer an unproven substrate cause. A retry PASS resolves the logical invocation only when every earlier potentially candidate-induced infrastructure-invalid attempt has been affirmatively adjudicated substrate-only under §2.5; otherwise the logical invocation is NOT OBSERVED. A retry UNRESOLVED does not clear an earlier unresolved potentially candidate-induced event; if such an event remains, the logical invocation is NOT OBSERVED. No attempt overwrites or deletes another attempt's evidence.
 
 ### 2.3 PRE_RELEASE and POST_RELEASE retry rules
 
@@ -74,7 +74,7 @@ A valid FAIL obtained on any attempt is terminal FAIL because that attempt indep
 - **POST_RELEASE:** a trusted substrate event after the irreversible release flag may trigger bounded re-execution only when its event class is on the frozen retry list and the trigger is recorded by trusted supervisor/host telemetry. The retry runs in a fresh environment with the identical frozen profile.
 - A POST_RELEASE event positively established under §2.4 as a breach of a frozen candidate contract/resource limit is immediate cause-coded FAIL; no retry is allowed.
 - A POST_RELEASE event without that direct, trusted candidate-attributable breach is INFRASTRUCTURE_FAILURE, even if its exact signature recurs, a related failure-family ID recurs, or matched controls pass. It may be retried under the trusted substrate policy, but recurrence is not a candidate outcome.
-- Preserve every prior attempt. A valid FAIL obtained on a retry is terminal FAIL because the retry itself independently establishes a frozen-contract violation. A retry PASS resolves the logical invocation only if every earlier potentially candidate-induced infrastructure-invalid attempt has independently been adjudicated substrate-only; otherwise the logical invocation remains NOT OBSERVED. A retry UNRESOLVED does not resolve an earlier potentially candidate-induced event; if that earlier attribution remains unresolved, the logical invocation remains NOT OBSERVED.
+- Preserve every prior attempt. A valid FAIL obtained on a retry is terminal FAIL because the retry itself independently establishes a frozen-contract violation. A retry PASS resolves the logical invocation only if every earlier potentially candidate-induced infrastructure-invalid attempt has been affirmatively adjudicated substrate-only under §2.5; otherwise the logical invocation remains NOT OBSERVED. A retry UNRESOLVED does not resolve an earlier potentially candidate-induced event; if that earlier attribution remains unresolved, the logical invocation remains NOT OBSERVED.
 - If A_max is exhausted without a valid outcome and without independent adjudication of all earlier potentially candidate-induced faults, classify NOT OBSERVED with its phase/reason. Do not coerce it to PASS, FAIL, or UNRESOLVED.
 
 ### 2.4 Direct candidate-contract breach attribution; signatures, families, and controls
@@ -105,6 +105,21 @@ A candidate-owned frozen-limit breach satisfying all five requirements is a term
 - If a later retry returns PASS, that PASS resolves the logical invocation only if every earlier potentially candidate-induced infrastructure event is independently adjudicated substrate-only. If any such event remains causally ambiguous, the logical invocation is **NOT OBSERVED**, not PASS and not candidate FAIL.
 - If A_max is exhausted and no valid terminal outcome exists, or an earlier potentially candidate-induced fault remains unresolved, the logical invocation is **NOT OBSERVED**. Accept incomplete 78-row vectors rather than manufacture candidate FAILs.
 
+
+### 2.5 Positive evidence required for substrate-only adjudication
+
+A POST_RELEASE infrastructure-invalid attempt may be treated as **substrate-only** for purposes of allowing a later retry PASS to resolve the logical invocation only after an affirmative, independently reviewable determination under this subsection. The default when any element is missing or ambiguous is **NOT OBSERVED**. Absence of a candidate FAIL signal is not proof of substrate-only causation.
+
+Only these two evidence pathways are admissible:
+
+1. **Positive pre-start temporal proof.** Trusted, integrity-protected host/supervisor telemetry establishes that the failure occurred before the complete candidate source bytes were delivered to the worker and hash-verified, and before `candidate_start_confirmed`. The record must identify the failed trusted component and operation, show the exact source-delivery state, and establish that candidate-controlled code had no opportunity to cause the event. A POST_RELEASE flag alone does not establish that source delivery or candidate start occurred.
+2. **Independently established trusted-substrate defect after start.** The exact trusted runner/worker/transport component and version are pinned; raw telemetry identifies the failing operation and trusted component; a source-level root-cause analysis identifies the defect path; and an independent reproducer on the same pinned trusted component/version reproduces the same failure with candidate source withheld or replaced by a fixed inert input. The evidence must establish that the defect and the observed failure do not depend on candidate-controlled state, output, resource use, or action. A candidate-free reproduction or source review alone is insufficient if the defect could be triggered by candidate behaviour.
+
+For either pathway, the immutable adjudication packet must contain: the complete pre-release manifest and ordered event ledger; their integrity hashes; raw trusted telemetry and API/provider codes; exact candidate, runner, worker, runtime, Sandbox, input, and profile hashes; source-delivery and candidate-start events; the applicable resource counters and monitor-coverage proof; the event signature/family data; the root-cause argument; and all reproduction commands, source, and raw outputs where pathway 2 is used. The packet must positively establish the substrate origin; matched-control PASS, signature recurrence, family membership, non-recurrence on retry, or a missing candidate event are supporting facts only and can never satisfy the rule by themselves.
+
+The run operator may collect and submit evidence but may not adjudicate their own attempt. GPT 1 prepares the source-pinned packet; GPT 2 independently reviews the exact packet; **Claude is the final adjudicator** and must record an explicit reasoned decision tied to the packet hash. A missing independent review or missing Claude decision leaves the event unresolved. No automated runner rule may make this causal adjudication.
+
+If a later attempt PASSES, it resolves the logical invocation only when every earlier potentially candidate-induced infrastructure event has satisfied this §2.5 rule. Otherwise preserve all attempts and classify the logical invocation **NOT OBSERVED**. There is no discretionary exception based on a good retry result. This rule accepts incomplete 78-row vectors rather than weakening causal attribution.
 
 ## 3. Status vocabulary and attribution
 
@@ -228,6 +243,19 @@ If assignment fails, terminate the still-suspended worker, preserve the failure,
 
 Process creation necessarily precedes Job Object assignment by a short suspended interval. Record the worker's private commit/working-set footprint immediately after CREATE_SUSPENDED and immediately before assignment; record Job Object accounting immediately after assignment and before ResumeThread. Do not claim that the Job Object hard cap contained the pre-assignment creation footprint. Record that footprint separately and include it in guest-wide commit-headroom accounting. Once assigned, trusted interpreter/bootstrap and candidate execution remain inside the Job Object accounting boundary.
 
+### 5.5 Candidate-budget breaches versus containment refusals (all resource classes)
+
+For every resource class, the frozen profile must distinguish (a) the **candidate contract budget** whose verified breach is a candidate outcome, from (b) a higher host/guest/Job Object **containment ceiling** whose purpose is to contain the process. They may be numerically equal only when the profile explicitly says so. Before any attempt, freeze the measured quantity, units, scope (process/job/guest/output channel), sampling/event source, boundary convention, and whether a denied request itself counts as an over-budget attempt.
+
+Apply these rules consistently to committed memory, active processes, handles, guest disk/temp, output bytes, and any adopted CPU/wall limit:
+
+- **Verified candidate-budget crossing:** FAIL only when trusted telemetry identifies the candidate-owned process/resource and positively establishes the frozen candidate budget was exceeded (or a request was refused at that candidate budget where the profile explicitly defines the attempted request as the breach). Record the measured/attempted value, exact limit, source, sequence, and attribution.
+- **Refusal only at a higher containment ceiling:** the refusal is evidence that containment operated, not automatically a candidate FAIL. If the candidate handles the refusal and returns a correct exact-int result, the refusal alone is not FAIL. PASS is allowed only when the detector for the lower candidate budget is proven complete for that attempt and no candidate-budget breach occurred.
+- **Candidate does not recover:** an uncaught candidate exception/crash, invalid result, or wrong result is FAIL under its own verified return/exception cause; do not relabel it as a resource-budget breach unless the budget breach is separately established.
+- **Unknown coverage or attribution:** a failed monitor, incomplete counter, unreported PID gap, lost output evidence, or inability to distinguish a candidate budget from a containment refusal is INFRASTRUCTURE_FAILURE/NOT OBSERVED. Never infer PASS from a missing event or manufacture FAIL from a containment action.
+
+For disk/temp and output limits, freeze whether the measured quantity is allocated/committed storage or bytes offered to the trusted output channel; the host-side meter must count attempted and accepted bytes separately where refusal/truncation is possible. For process/handle limits, record both the observed active/open count and any trusted rejected-creation event, and state prospectively whether the rejected request itself exceeds the candidate budget. This event model is mandatory for all resource classes; the memory rules in §7 are a concrete instance.
+
 ## 6. Wall time and CPU time (R3)
 
 For each exact input \(x\), measure a correct reference solution on the same pinned runtime, Sandbox build, VM configuration, and resource-isolation path **before any candidate execution**. The reference-run count, percentile/summary method, warm-up rule, and environment fingerprint must be frozen in the profile.
@@ -240,11 +268,13 @@ T_{\mathrm{wall}}(x)=\max\{T_{\min},\gamma_T\,t_{\mathrm{ref}}(x)\},
 
 where \(T_{\min}\) and \(\gamma_T>1\) are numerically fixed before any candidate is run. No candidate timing, timeout frequency, solver family, or observed result may be used to tune \(\gamma_T\), \(T_{\min}\), or \(T_{\mathrm{wall}}\).
 
-The wall clock begins immediately before the trusted supervisor releases the worker to load candidate source. It includes import/module-level code, the declared entry point, all candidate descendants, and finalization of candidate stdout/stderr. It excludes Sandbox startup and trusted post-execution oracle comparison/manifest writing; those are recorded separately.
+The irreversible `candidate_release_committed` event is not the wall-clock start and does not prove that source delivery completed or candidate code began. The trusted worker must first receive the complete candidate source bytes, verify their hash against the immutable pre-release manifest, verify the exact input/profile and required runtime state, and confirm that the trusted source-delivery and evidence-transport channels are healthy. It then emits `candidate_start_confirmed` from trusted worker code immediately before the first candidate-controlled operation (including import/module-level execution), using a supervisor-correlated monotonic timestamp. The candidate wall clock starts at that event. It includes candidate import/module-level code, the declared entry point, candidate descendants, and finalization of candidate stdout/stderr while the trusted drainers and evidence path remain healthy. It excludes source transfer, trusted bootstrap, Sandbox startup, and trusted post-execution oracle comparison/closeout; those are recorded separately.
+
+If source delivery is incomplete, the source hash is not verified, `candidate_start_confirmed` is absent or invalid, or the trusted worker/transport/evidence path is unhealthy before candidate start, a deadline reached during that period is **INFRASTRUCTURE_FAILURE**, not `WALL_TIME_LIMIT`. A transport/drainer/evidence failure after start is also infrastructure-invalid unless a separate trusted byte counter positively establishes a candidate output-budget breach. Do not charge a trusted source-delivery or capture stall to the candidate merely because `candidate_release_committed` is already true.
 
 Record aggregate job CPU time for every attempt, whether it passes, fails, times out, or becomes infrastructure-invalid. Use Job Object accounting for total user-mode plus kernel-mode time across active and terminated job processes. Record the raw counters, conversion units, and final value. If a separate CPU ceiling \(T_{\mathrm{CPU}}\) is adopted, freeze it before the manifest and give it a separate cause code; do not infer CPU-time breach from wall time.
 
-On a verified \(T_{\mathrm{wall}}(x)\) breach, terminate the entire candidate Job Object and verify that all candidate processes exit. This is FAIL only when the release event, job membership, monotonic timer, deadline, termination action, and whole-job exit evidence are complete. A Sandbox startup timeout, host supervisor wait timeout, or evidence-transport timeout is INFRASTRUCTURE_FAILURE, not candidate wall-time FAIL.
+On a verified \(T_{\mathrm{wall}}(x)\) breach, terminate the entire candidate Job Object and verify that all candidate processes exit. This is FAIL only when complete source delivery and hash verification, `candidate_start_confirmed`, valid Job Object membership, trusted transport/drainer health, the supervisor monotonic timer and deadline, termination action, and whole-job exit evidence are all complete. A Sandbox startup timeout, trusted worker/bootstrap delay, source-delivery stall, host supervisor wait timeout, or evidence-transport/drainer failure is INFRASTRUCTURE_FAILURE, not candidate wall-time FAIL.
 
 ## 7. Memory policy and R7 VM headroom
 
@@ -252,7 +282,7 @@ On a verified \(T_{\mathrm{wall}}(x)\) breach, terminate the entire candidate Jo
 
 Use both:
 
-1. \(M_{\mathrm{notice}}\), set through JobObjectNotificationLimitInformation. Microsoft documents that notification-limit messages are guaranteed to arrive at the associated completion port. This notification does not terminate the job automatically; the trusted supervisor must act.
+1. \(M_{\mathrm{notice}}\), set through JobObjectNotificationLimitInformation. Microsoft documents that notification-limit messages are generally guaranteed to arrive at the associated completion port, **except that `JOB_OBJECT_MSG_NOTIFICATION_LIMIT` is not sent when the process that triggered the notification has not yet reported its process identifier**. Microsoft also documents that ordinary job/process memory-limit messages may be absent in this PID-reporting condition. This is a substantive detector-coverage exception, not merely a missing PID annotation; v3 must not assume that every threshold crossing generates a completion-port message. This notification does not terminate the job automatically; the trusted supervisor must act.
 2. \(M_{\mathrm{hard}}\), set through `JOB_OBJECT_LIMIT_JOB_MEMORY`, with \(M_{\mathrm{hard}}>M_{\mathrm{notice}}\). It is the independent job-wide committed-memory hard cap and backstop.
 
 The completion-port listener must be associated and running before candidate release. A verified notification-limit event must be correlated to the candidate Job Object, queried for its job-memory violation details, and followed immediately by `TerminateJobObject`. Record the event, queried violation flags/values, timestamps, process/job identity, supervisor action, termination result, and proof that every candidate process exited.
@@ -264,7 +294,7 @@ The ordinary `JOB_OBJECT_MSG_JOB_MEMORY_LIMIT` message for the hard memory cap i
 | Observed event | Proposed status | Required handling |
 |---|---|---|
 | Verified committed-usage breach of M_notice with correlated notification-limit evidence | FAIL — MEMORY_NOTICE_LIMIT | Terminate whole job; preserve notification, query, timing, and exit evidence |
-| Hard-cap allocation is refused; candidate catches the refusal and returns a correct exact-int result; no M_notice event or other contract breach is established | Continue normal classification; this alone is not FAIL | Record HARD_CAP_ALLOCATION_REFUSED_HANDLED; preserve job/guest accounting and terminal result |
+| Hard-cap allocation is refused; candidate catches the refusal and returns a correct exact-int result | The refusal alone is not FAIL. PASS is possible only if complete M_notice detector coverage for the entire attempt is independently established and no candidate-budget crossing or other breach occurred; if detector coverage is unproved, NOT OBSERVED | Record HARD_CAP_ALLOCATION_REFUSED_HANDLED; preserve job/guest accounting, detector-coverage proof, and terminal result |
 | Hard-cap allocation is refused and the resulting MemoryError is uncaught | FAIL — UNCAUGHT_MEMORY_ERROR | Preserve exception/exit evidence; do not claim an M_notice event unless separately captured |
 | Candidate later returns a wrong or invalid result after handling allocation refusal | FAIL under actual result/return cause | Preserve allocation-refusal event and terminal result |
 | Trusted supervisor/monitor/capture process raises MemoryError or fails | INFRASTRUCTURE_FAILURE with phase | Never classify as candidate memory FAIL |
@@ -272,7 +302,15 @@ The ordinary `JOB_OBJECT_MSG_JOB_MEMORY_LIMIT` message for the hard memory cap i
 
 Delta_candidate is the incremental candidate-job committed-memory budget above the measured no-op job baseline. M_notice is the absolute job-wide commit threshold, defined before execution as M_notice = B_job,0 + Delta_candidate. Configure that absolute threshold through JobObjectNotificationLimitInformation. M_hard is an absolute job-wide hard cap and must satisfy M_hard > M_notice. Its notification event is the signal requiring immediate supervisor termination. M_hard is an independent Job Object committed-memory containment cap; it prevents further job commit beyond the effective hard limit but is not a reliable event detector. Ordinary JOB_OBJECT_MSG_JOB_MEMORY_LIMIT delivery is not guaranteed; absence of that message proves nothing. Do not classify a candidate as FAIL merely because M_hard refused an allocation if the candidate handles the refusal and returns a correct exact-int result with no M_notice or other contract breach. An uncaught MemoryError remains FAIL under the bounded contract.
 
+The M_notice completion-port event is a valid candidate-budget breach signal only when the triggering process has reported its PID and the event is correlated to the correct job. Because Windows suppresses JOB_OBJECT_MSG_NOTIFICATION_LIMIT when the triggering process has not yet reported its PID, a missing completion-port message cannot establish that M_notice was not crossed. A separate reliable detector or a proved architecture invariant must cover this case. A later query of JobObjectLimitViolationInformation preserves JobMemory at the time a notification was sent; it does not cause a suppressed notification to be emitted retroactively.
+
+The memory design is eligible for candidate PASS/FAIL classification only if M3/M6 evidence establishes detection coverage for every relevant candidate-job threshold crossing, including a newly created descendant crossing M_notice before its PID has been reported. The design must either (a) prove that the triggering state cannot occur under the frozen startup/descendant-creation architecture, (b) provide an independent reliable trusted detector covering it, or (c) declare the memory detector/profile ineligible. If neither (a) nor (b) is established, a missing notification cannot support PASS; where the candidate's memory-budget status is consequently unknown, classify the attempt NOT OBSERVED. Do not infer FAIL from the hard-cap refusal alone.
+
+The hard-cap refusal is a containment event above the candidate budget, not itself a candidate-budget breach. If the candidate handles that refusal and returns a correct result, the refusal alone is not FAIL; however, a PASS requires complete M_notice coverage and affirmative evidence that the candidate budget was not crossed. A separately verified M_notice crossing is FAIL even if the candidate would later handle a higher M_hard refusal. An uncaught candidate MemoryError remains FAIL under the exact-int bounded-execution contract; a supervisor/monitor MemoryError remains infrastructure-invalid.
+
 **Normative M2 fixture:** under the exact proposed worker/runtime/profile, measure the no-op Job Object baseline, consume committed memory to a predeclared point near M_hard, then request one allocation larger than the remaining M_hard allowance. The trusted test body must catch the refusal and return a predeclared correct exact-int result. Under the same guest headroom, a matched uncapped or higher-cap control must show that the requested allocation would otherwise be satisfiable. Verify the capped job remains alive long enough to return the correct result, no M_notice event is falsely inferred from refusal, guest/job commit remains within measured bounds, and evidence is complete. Repeat with uncaught refusal and verify FAIL — UNCAUGHT_MEMORY_ERROR. Distinguish Job Object refusal from guest/VM exhaustion; a bare MemoryError is insufficient proof of M_hard containment.
+
+**Normative M3/M6 notification-exception fixture:** deliberately create a new candidate-job descendant whose trusted memory telemetry reaches M_notice before its process-ID notification is available to the completion-port listener. Preserve the ordering of process creation, PID-reporting, threshold crossing, completion-port events, independent monitor samples/records, and supervisor action. Establish whether the API emits or suppresses the notification in that state. The detector must still identify every threshold crossing, including a transient crossing that falls below M_notice before later sampling. If no independent detector or architecture invariant proves complete coverage, the memory candidate-budget detector is ineligible; no candidate PASS may be inferred from absence of a notification. This is a future policy/fixture requirement only and authorizes no test now.
 
 ### 7.3 R7/M5: measured guest commit headroom
 
@@ -378,7 +416,6 @@ Proposed primary codes:
 - `CANDIDATE_CRASH`;
 - `WALL_TIME_LIMIT`;
 - `MEMORY_NOTICE_LIMIT`;
-- `MEMORY_HARD_LIMIT`;
 - `UNCAUGHT_MEMORY_ERROR`;
 - `OUTPUT_BYTE_LIMIT`;
 - `ACTIVE_PROCESS_LIMIT`;
@@ -387,7 +424,7 @@ Proposed primary codes:
 - `HANDLE_LIMIT`;
 - `CPU_TIME_LIMIT` only if a CPU ceiling is separately adopted.
 
-Infrastructure failures use separate phase/reason fields and never receive a candidate FAIL cause code merely because a signature recurs, a failure-family ID matches, or controls pass. A distinct candidate-induced substrate FAIL requires trusted telemetry to establish a frozen candidate contract-limit breach and its causal link to the distinct substrate fault. Where the observed event is itself a specific resource-limit breach, use that specific cause code rather than CANDIDATE_INDUCED_SUBSTRATE_FAULT. A hard-cap refusal handled with a correct result is a non-failure evidence event, not a primary FAIL cause. UNRESOLVED uses the single predeclared reason SUPERVISOR_ADJUDICATION_AMBIGUITY and is not a FAIL cause.
+Infrastructure failures use separate phase/reason fields and never receive a candidate FAIL cause code merely because a signature recurs, a failure-family ID matches, or controls pass. A distinct candidate-induced substrate FAIL requires trusted telemetry to establish a frozen candidate contract-limit breach and its causal link to the distinct substrate fault. Where the observed event is itself a specific resource-limit breach, use that specific cause code rather than CANDIDATE_INDUCED_SUBSTRATE_FAULT. A refusal at a containment ceiling above the candidate budget, handled with a correct result, is a non-failure evidence event, not a primary FAIL cause; it can support PASS only when the corresponding candidate-budget detector is proven complete and no budget crossing occurred. A refused operation at the candidate budget itself is a FAIL only when trusted telemetry establishes that the frozen contract defines the attempted request as an over-limit breach. If detector coverage or attribution is incomplete, use INFRASTRUCTURE_FAILURE/NOT OBSERVED, never an inferred FAIL or PASS. UNRESOLVED uses the single predeclared reason SUPERVISOR_ADJUDICATION_AMBIGUITY and is not a FAIL cause.
 
 When more than one event occurs, the earliest verified event that independently satisfies the frozen FAIL definition is the primary cause; preserve all concurrent events. If the event ordering cannot be resolved, use `MULTIPLE_SIMULTANEOUS_CAUSES` as primary and retain the complete event set. Do not select a cause based on which produces a more favourable concentration or outcome result.
 
@@ -403,25 +440,50 @@ For the diagnostic vector, all cause-coded candidate FAILs enter \(f_j\); valid 
 
 For cause composition, report mutually exclusive primary-cause counts and separate non-exclusive concurrent-event counts. This prevents a record with two simultaneous events from being counted twice in the primary-cause denominator.
 
-## 11. Required per-attempt evidence record
+## 11. Required per-attempt evidence records
 
-Before release, atomically write a manifest with at least:
+The evidence chain has three distinct records. No record may contain values that do not yet exist at the time that record is written. The host-side evidence sink is outside candidate-writable storage and is not writable by the candidate or worker.
 
-- study/run ID, logical invocation ID, attempt ID/index, A_max, nonce, PRE_RELEASE/POST_RELEASE state, irreversible release event, matched-control IDs/results, and versioned POST_RELEASE failure-signature fields/hash;
-- candidate source bytes/hash, source-extraction disposition, raw model response reference/hash where applicable;
-- exact input bytes/hash, input ID, stratum, canonical ID or diagnostic record ID, and source presentation role;
+### 11.1 Immutable pre-release invocation/attempt manifest
+
+Before any candidate source bytes are released to the worker, atomically write and durably finalize an immutable manifest containing only predeclared or already-known values:
+
+- study/run ID, logical invocation ID, attempt ID/index, A_max, nonce, and initial phase PRE_RELEASE;
+- candidate source bytes/hash and source-extraction disposition (the bytes may remain host-side until release); exact input bytes/hash, input ID, stratum, canonical ID or diagnostic record ID, and source presentation role;
 - oracle ID/hash/version and trusted verification status; oracle value is never exposed to candidate code;
 - runner/worker/evaluator/interpreter/runtime hashes and exact environment fingerprint;
-- Sandbox configuration; CREATE_SUSPENDED / AssignProcessToJobObject / ResumeThread sequence; pre-assignment worker footprint; IsProcessInJob proof; and full effective Job Object hierarchy/limit values, including parent/nested-job limits;
-- T_wall(x), reference-solution timing records, CPU-time start/end/counters, B_job,0, M_notice, M_hard, C_guest_limit, C_guest_0, J_increment, G_nonjob, S_guest, H_guest, O_max, U_race, S_race, Delta_overshoot, MemoryInMB configuration, B_output, P_max, D_guest, D_temp, H_max, and all other frozen limits;
-- initial worker PID, process creation time and retained handle identity; observed descendant PIDs paired with creation times; Job Object process-list snapshots and aggregate total/active/terminated counts; known membership checks; no-breakaway configuration; WMI/Win32_Process.Create denial evidence; and kill-on-job-close configuration. Process IDs/messages are observed-only, not a complete genealogy unless independently proved complete;
-- stdout/stderr raw bytes or explicitly capped prefixes, byte counts, hashes, full/truncated/capture-failed state, and capture timestamps;
-- every completion-port/notification event, process ID when supplied, message ID, completion key, query result, monotonic receipt timestamp, and supervisor action; ordinary process-created/exit messages are not assumed complete;
-- guest-disk/temp/handle/process-count observations and all cap/termination events;
-- worker result/exception envelope, exit codes, oracle comparison, proposed status, primary cause, concurrent cause codes, and any infrastructure failure phase/reason;
-- final manifest/artifact hashes, attempt retry trigger/decision, and complete/partial closeout state.
+- Sandbox configuration; the planned CREATE_SUSPENDED / AssignProcessToJobObject / ResumeThread sequence; pre-assignment worker-footprint measurement method; IsProcessInJob verification method; and the configured Job Object hierarchy/limit values, including parent/nested-job limits;
+- all frozen profile values and measurement rules: T_wall(x), reference-solution timing records, CPU ceiling if adopted, B_job,0, M_notice, M_hard, C_guest_limit, C_guest_0, J_increment, G_nonjob, S_guest, O_max, U_race, S_race, Delta_overshoot, MemoryInMB configuration, B_output, P_max, D_guest, D_temp, H_max, and every other resource ceiling;
+- predeclared matched-control IDs, control source/input/oracle hashes, control order, and control protocol (not their future results);
+- failure-signature canonicalization version, failure-family taxonomy version/hash, retry-trigger taxonomy, and adjudication-policy version/hash.
 
-Candidate-produced stdout/stderr or JSON fields cannot establish worker start, Job Object membership, oracle verification, timeout, memory events, release state, or evidence completion.
+The pre-release manifest records no POST_RELEASE state, release event, future control result, runtime counter, notification, candidate output, candidate result, exit/termination result, final status, or final artifact hash. Compute its immutable content hash before release.
+
+### 11.2 Append-only ordered runtime event ledger
+
+A separate host-owned event ledger begins before release and records every actual event in order, including:
+
+- worker creation, CREATE_SUSPENDED state, pre-assignment footprint, Job Object assignment, IsProcessInJob proof, listener/drainer/monitor readiness, ResumeThread, and authenticated bootstrap readiness;
+- the irreversible `candidate_release_committed` event, referencing the pre-release manifest hash, immediately before candidate source delivery is enabled;
+- source-delivery start, byte count, completion, worker-side source-hash verification, transport health, and `candidate_start_confirmed`;
+- matched-control start/finish events and raw results/evidence references;
+- every completion-port/notification event, any PID/process-instance data supplied, message ID, completion key, QueryInformationJobObject result, monotonic receipt time, and supervisor action; also record independent detector samples/events and their coverage status;
+- process creation/exit observations, retained handles, process-list snapshots, job membership checks, aggregate process counts, guest disk/temp/handle/output measurements, and every cap/refusal/limit event;
+- stdout/stderr byte streams or explicitly capped prefixes, byte counts, hashes, full/truncated/capture-failed state, drainer health, and capture timestamps;
+- CPU start/end counters and units; candidate return/exception envelope; oracle comparison; termination requests/results; whole-job exit proof; retry trigger/decision; signatures/family assignment; and every adjudication event.
+
+Each ledger entry must have a monotonically increasing sequence number, a trusted monotonic timestamp, an event schema/version, and an integrity link to the preceding entry (for example, a chained hash). The host evidence writer must durably append/flush critical events before enabling the next irreversible action, especially the release event before source delivery. Candidate code cannot write, truncate, replace, or delete this ledger. The runtime ledger is append-only; a failed write or broken integrity chain makes the affected attempt infrastructure-invalid.
+
+### 11.3 Terminal closeout/finalization record
+
+Only after the worker and all candidate processes have terminated, stdout/stderr drainers have reached EOF or a trusted capture-failure disposition, completion-port queues and independent monitors have been drained/closed, final Job Object/CPU/resource counters have been queried, and all available evidence artifacts have been finalized may the host supervisor write a terminal closeout record.
+
+The closeout record references the immutable pre-release manifest hash and final ledger sequence/hash, and contains the final raw status, PRE_RELEASE/POST_RELEASE phase, candidate-start disposition, primary/concurrent cause codes or infrastructure reason, retry/attempt disposition, stdout/stderr capture completeness, process/termination results, final counters, and hashes/byte lengths of every final evidence artifact. It records whether the closeout is complete or partial and why. Hashes of the manifest, ledger, and artifacts belong here; the manifest must not be required to contain its own future hashes.
+
+If the supervisor, evidence sink, or transport fails before closeout, preserve the durable manifest and partial ledger, record no fabricated terminal status or final hashes, and classify the attempt as infrastructure-invalid/NOT OBSERVED under the applicable policy. Recovery may append a separately identified recovery/adjudication event, but may not rewrite prior records or manufacture a complete closeout.
+
+Candidate-produced stdout/stderr or JSON fields cannot establish worker start, Job Object membership, oracle verification, timeout, memory events, release state, evidence completion, or closeout validity.
+
 
 ## 12. Contingent acceptance requirements before any future Stage 2 work
 
@@ -433,8 +495,8 @@ If reopened, the following must be completed and independently reviewed before a
 2. Freeze the full numeric profile before any manifest: M_notice, M_hard, Delta_overshoot, O_max method, U_race, S_race, guest commit baseline/headroom variables, S_guest, output/process/disk/temp/handle caps, A_max (at least 2), reference timing method, notification/termination latency ceilings, and all rounding/sample-frequency rules.
 3. Demonstrate M1 in the integrated runner: CREATE_SUSPENDED, assign to candidate Job Object, prove IsProcessInJob and effective limits, start monitors/drainers, then ResumeThread. Prove no candidate source is loaded before irreversible release. Preserve pre-assignment footprint and post-assignment Job Object baseline.
 4. Demonstrate R1/§2.4 with fault-injected PRE_RELEASE and POST_RELEASE events: fresh environments, identical source/input/oracle/runtime/profile, complete attempt ledger, trusted telemetry proving (or not proving) a candidate-owned frozen-limit breach, exact-signature and family mapping as diagnostic-only, controls' stated scope, no retry triggered by candidate output, and the rule that a later PASS cannot erase an earlier unresolved candidate-attribution event.
-5. Demonstrate M2 containment separately from M_notice detection: handled over-cap allocation followed by correct exact-int result; matched uncapped/higher-cap control; proof of Job Object refusal rather than VM exhaustion; then uncaught MemoryError and wrong/invalid-result controls.
-6. Demonstrate M3 with predeclared burst/race/transient-crossing repetitions. Prove every threshold notification is retained, measure notification-to-termination and whole-job-exit latency, compute O_max/U_race, and satisfy Delta_overshoot >= O_max + U_race + S_race without hitting M_hard before termination completes.
+5. Demonstrate M2 containment separately from complete M_notice budget detection: handled refusal at the higher M_hard containment ceiling followed by correct exact-int result; matched uncapped/higher-cap control; proof of Job Object refusal rather than VM exhaustion; detector-coverage proof and no candidate-budget crossing before PASS; then uncaught MemoryError and wrong/invalid-result controls.
+6. Demonstrate M3/M6 detector completeness, not merely notification retention. Include a newly created descendant crossing M_notice before its PID has been reported; establish whether Windows suppresses the notification in that state; and prove every relevant threshold crossing is detected through an independent reliable detector or a predeclared architecture invariant. Include transient/burst crossings, measure detector-to-termination and whole-job-exit latency, compute O_max/U_race, and satisfy Delta_overshoot >= O_max + U_race + S_race without hitting M_hard before termination completes. If complete crossing detection cannot be demonstrated, declare the memory detector/profile ineligible; notification absence cannot support PASS.
 7. Demonstrate M4 per-resource nested-job inheritance, restrictive-parent job-memory fixture, reverse ordering, exact ancestor chain, effective memory/CPU/process limits, and no-breakaway behaviour. Include Win32_Process.Create; prove candidate-token denial. Any child outside the candidate Job Object invalidates the runner.
 8. Demonstrate M5 guest commit headroom using same-profile C_guest_limit/C_guest_0/J_increment/G_nonjob/S_guest values. Pass candidate-free and memory stress tests without VM exhaustion, Sandbox reset, or guest commit exhaustion before Job Object enforcement.
 9. Apply R8 PeakJobMemoryUsed closeout to every memory fixture. Preserve current/peak counters, monitor health, queue draining, violation queries, and one finite terminal disposition. No pending state.
