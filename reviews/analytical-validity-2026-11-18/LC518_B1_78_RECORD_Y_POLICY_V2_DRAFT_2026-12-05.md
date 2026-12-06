@@ -14,7 +14,7 @@ B1 v1.7 fixes a binary response model with:
 Y_{v,r}\in\{0,1\},
 \]
 
-where \(Y_{v,r}\) is the correctness outcome for mutant version \(v\) on canonical held-out development identity \(r\). The model, scoring rule, and inferential procedure were accepted as a symbolic plan; the present gap is how raw execution events become a canonical status and then a binary response.
+where \(Y_{v,r}\) is the binary **success-under-the-frozen-bounded-execution-contract** outcome for mutant version \(v\) on canonical held-out development identity \(r\). The model, scoring rule, and inferential procedure were accepted as a symbolic plan; the present gap is how raw execution events become a canonical status and then a binary response.
 
 **GPT 1 proposal: retain the existing binary B1 outcome model as the sole primary model. Do not introduce a three-category model in this study.**
 
@@ -25,7 +25,7 @@ Proposed mapping:
 - canonical UNRESOLVED \(\rightarrow\) no binary Y value;
 - infrastructure failure remaining after the permitted re-execution policy \(\rightarrow\) NOT OBSERVED, with no binary Y value.
 
-A cause-coded bounded-resource FAIL (for example, verified wall-time, memory-budget, output-byte, process-count, guest-disk/temp, or handle limit breach) maps to \(Y=0\) under this proposal, just like a wrong answer or candidate exception. The cause code is retained and reported separately. The resulting estimand is **correctness under the single frozen execution/resource profile**, not a claim that the candidate's mathematical function would necessarily be wrong with unlimited resources. This operational scope must be accepted explicitly; it must not be implied by a generic label such as “semantic incorrectness”.
+A cause-coded bounded-resource FAIL (for example, a trusted-telemetry-verified wall-time, memory-budget, output-byte, process-count, guest-disk/temp, or handle limit breach attributable to the candidate) maps to \(Y=0\), just like a wrong answer or candidate exception. The cause code is retained and reported separately. The resulting estimand is **success under the single frozen bounded execution contract**, not pure semantic correctness and not a claim that the candidate's mathematical function would necessarily be wrong with unlimited resources. The same frozen contract, resource-profile values, and adjudication rules must apply to every raw presentation underlying all 78 canonical identities, including both presentations of each H6 pair; any input-specific threshold is determined only by the predeclared profile function and not tuned by candidate or outcome. This operational scope must not be described as unrestricted semantic correctness.
 
 A three-category PASS/FAIL/UNRESOLVED response is not a relabelling of the binary model. It would require a new response likelihood, estimand, fitting/regularization rules, scoring rule, estimability and convergence policy, inferential reference procedure, and multiplicity treatment. It must not be introduced as an informal sensitivity or as a post-outcome substitution. No separate exploratory three-category model is proposed here.
 
@@ -111,31 +111,21 @@ An oracle hash mismatch, missing oracle artifact, invalid worker envelope, missi
 
 ### 3.3 Infrastructure-invalid attempts and bounded retries
 
-INFRASTRUCTURE_FAILURE is not a candidate outcome and never enters H6 aggregation directly. Each failure carries PRE_RELEASE or POST_RELEASE phase and its trusted substrate reason/signature where available.
+INFRASTRUCTURE_FAILURE is not a candidate outcome and never enters H6 aggregation directly. Each failure carries PRE_RELEASE or POST_RELEASE phase and its trusted substrate reason, exact failure signature, and failure-family ID where available.
 
-A retry is permitted only under Stage 2 v3: a predeclared trusted substrate trigger; no use of candidate output, candidate return, oracle mismatch, candidate exception text, fitted score, or other candidate-produced evidence as the trigger; a fresh Sandbox/VM, Job Object, temporary workspace, evidence directory, and transport session; identical source/input/oracle/runtime/runner/profile; and an attempt count below the single predeclared A_max. A_max counts the initial attempt and all retries and must be at least 2 for the POST_RELEASE recurrence rule. Every failed attempt, raw event, partial evidence, control result, signature, and retry decision remains in the ledger.
+A retry is permitted only under Stage 2 v3: a predeclared trusted substrate trigger; no use of candidate output, candidate return text, oracle mismatch, candidate exception text, fitted score, or other candidate-produced content as the trigger; a fresh Sandbox/VM, Job Object, temporary workspace, evidence directory, and transport session; identical source/input/oracle/runtime/runner/profile; and an attempt count below the single predeclared A_max. A_max counts the initial attempt and all retries; if retries are enabled, A_max is at least 2. Every failed attempt, raw event, partial evidence, control result, exact signature, failure-family classification, and retry decision remains in the ledger.
 
-A valid PASS, FAIL, or UNRESOLVED result obtained on any permitted retry before the repeated-signature threshold is reached is terminal and stands as the logical invocation's result. It is never retried again. A directly verified candidate resource-limit breach is immediate FAIL and is not retried.
+A valid PASS, FAIL, or UNRESOLVED result obtained on a permitted retry is terminal only if every earlier infrastructure-invalid attempt has independently been adjudicated substrate-only. If an earlier attempt remains potentially candidate-induced with unresolved attribution, a later PASS does not erase it; the logical invocation remains NOT OBSERVED. A directly verified candidate-attributable frozen-contract limit breach is immediate FAIL and is not retried.
 
-### 3.4 POST_RELEASE repeated-signature attribution
+### 3.4 POST_RELEASE attribution and diagnostic grouping
 
-A POST_RELEASE failure that may have been induced by candidate behaviour is initially infrastructure-invalid unless a frozen candidate resource breach is already verified. It may be retried only when its trusted substrate event class is on the predeclared retry list and independent supervisor/host evidence is sufficient to construct the versioned canonical failure signature described in Stage 2 v3.
+A POST_RELEASE failure that may have been induced by candidate behaviour is initially infrastructure-invalid unless trusted supervisor telemetry directly verifies a breach of a frozen candidate contract/resource limit attributable to the candidate-owned process or resource. The telemetry must identify the process/resource, frozen limit, measured value and units, trusted event source, and ordered evidence establishing the breach. Candidate stdout/stderr text, candidate return text, candidate exception text, and free-text error messages are never evidence of candidate-induced substrate causation. For an output-byte limit, only a trusted byte counter—not output content—can establish the limit breach.
 
-The signature contains trusted substrate fields only: failing component, operation/API or transport stage, stable event/error class, affected resource/channel, phase, observed state transition, and relevant measured resource/counter values. It excludes candidate stdout/stderr, return values, exception text, candidate-selected IDs, volatile PIDs, and wall-clock timestamps.
+An exact versioned failure signature is built from trusted structured telemetry (component, operation/API or transport stage, stable event/error/provider code, affected resource/channel, phase, observed state transition, and relevant measured values). A frozen structured failure-family taxonomy groups related but non-identical trusted events for reporting. The signature and family ID are retained in the attempt ledger; neither exact recurrence nor family recurrence establishes causation or converts INFRASTRUCTURE_FAILURE to FAIL.
 
-For each qualifying POST_RELEASE attempt, matched trusted-control invocations must run before and after the candidate attempt in that same fresh environment. Controls use the same Sandbox image, runtime, runner/worker, Job Object profile, output-drain path, and evidence transport. Both controls must return the predeclared exact result with complete evidence. Controls are validation records, not candidate attempts, solver observations, or Y rows.
+Matched trusted controls are fixed, versioned control bodies that do not load or execute candidate code and return a predeclared exact result. They run before and after the candidate attempt in the same fresh environment with the same Sandbox image, runtime, runner/worker hashes, Job Object/resource profile, output-drain path, and evidence transport; their inputs and expected results are pinned. Passing controls show that the substrate/evidence path worked for the control workload at those checks. They do not show that candidate activity caused the intervening event. Controls remain validation records, not candidate attempts, solver observations, or Y rows.
 
-The final logical invocation is **FAIL — CANDIDATE_INDUCED_SUBSTRATE_FAULT** only if all conditions hold:
-
-1. At least two POST_RELEASE candidate attempts in at least two distinct fresh Sandbox/VM environments have the same exact versioned trusted failure-signature hash.
-2. Matched pre- and post-candidate controls pass with complete evidence in each of those environments.
-3. Each retry was triggered solely by the predeclared trusted substrate event class; candidate-produced evidence did not trigger the retry or signature match.
-4. Source, input, oracle, runner, runtime, Sandbox configuration, and all resource-profile values are identical across the matching attempts.
-5. No valid PASS, FAIL, or UNRESOLVED result was produced before the recurrence threshold was reached.
-
-This terminal FAIL maps to Y=0 under the binary outcome rule, with primary cause CANDIDATE_INDUCED_SUBSTRATE_FAULT. It is failure under the frozen bounded execution profile, not a claim that the mathematical function would be incorrect outside that profile.
-
-If a valid candidate result is obtained on a retry before two matching signatures satisfy all five conditions, the valid result stands and the logical invocation terminates. If A_max is exhausted without a valid candidate outcome and without qualifying recurrence, the raw presentation remains NOT OBSERVED. One failure, nonmatching signatures, or controls that fail/incomplete cannot establish candidate attribution.
+A direct, independently reviewable telemetry-proven frozen-contract breach attributable to the candidate is terminal FAIL — CANDIDATE_INDUCED_SUBSTRATE_FAULT and maps to Y=0. Every other unattributed POST_RELEASE failure remains INFRASTRUCTURE_FAILURE and may be retried only on a frozen trusted trigger. If retries are exhausted, or any earlier potentially candidate-induced event remains causally ambiguous after a later valid PASS, the raw presentation is NOT OBSERVED. Do not use recurrence, family grouping, or passing controls to manufacture candidate FAIL.
 
 ## 4. Canonical status for all 78 identities
 
@@ -166,9 +156,9 @@ Its tri-state aggregator accepts only two raw statuses in \(\{PASS,FAIL,UNRESOLV
 - canonical PASS only if both presentations are PASS;
 - canonical UNRESOLVED otherwise.
 
-**R6 infrastructure interface:** if either raw H6 presentation remains INFRASTRUCTURE_FAILURE/NOT OBSERVED after the full Stage 2 v3 bounded retry-and-recurrence procedure, the H6 canonical identity is **NOT OBSERVED**, not PASS, FAIL, or UNRESOLVED, until that presentation is resolved. This NOT OBSERVED rule takes precedence over the tri-state aggregation. If the v3 repeated-signature rule resolves a raw presentation as FAIL — CANDIDATE_INDUCED_SUBSTRATE_FAULT, that is a terminal FAIL status and enters the adopted H6 aggregator as FAIL. A FAIL on one presentation does not permit the other, still-infrastructure-invalid presentation to be ignored.
+**R6 infrastructure interface:** if either raw H6 presentation remains INFRASTRUCTURE_FAILURE/NOT OBSERVED after the full Stage 2 v3 bounded retry and attribution procedure, the H6 canonical identity is **NOT OBSERVED**, not PASS, FAIL, or UNRESOLVED, until that presentation is resolved. This NOT OBSERVED rule takes precedence over the tri-state aggregation. A raw presentation enters the adopted H6 aggregator as FAIL only when a directly telemetry-verified candidate-attributable frozen-contract breach satisfies Stage 2 v3 §2.4. Recurrence, a failure-family match, or passing controls do not resolve an infrastructure failure as FAIL. A FAIL on one presentation does not permit the other, still-infrastructure-invalid presentation to be ignored.
 
-Only when both raw H6 presentations have valid terminal PASS, FAIL, or UNRESOLVED statuses under Stage 2 v3 is the adopted H6 tri-state map applied. This includes a FAIL attributed under the v3 repeated POST_RELEASE signature rule. Preserve both raw states and the direction of PASS/FAIL discordance. Do not select one ordering, average binary values, or use a single presentation as the primary result.
+Only when both raw H6 presentations have valid terminal PASS, FAIL, or UNRESOLVED statuses under Stage 2 v3 is the adopted H6 tri-state map applied. Preserve both raw states and the direction of PASS/FAIL discordance. Do not select one ordering, average binary values, or use a single presentation as the primary result.
 
 The adopted H6 map is not a general permission to collapse repeated inputs or other order variants; it applies only to H6-P01 and H6-P02.
 
@@ -181,20 +171,20 @@ After canonical status is resolved under the adopted Stage 2 v3 rules:
 | PASS | 1 | Correct result under the frozen execution profile |
 | FAIL — semantic/result cause | 0 | Wrong/invalid result, candidate exception, or candidate crash |
 | FAIL — bounded-resource cause | 0 | Verified wall-time, memory-budget, output-byte, process, guest-disk/temp, handle, or separately adopted CPU-budget breach |
-| FAIL — candidate-induced substrate fault | 0 | Repeated identical POST_RELEASE trusted failure signature in at least two fresh environments, with passing matched controls |
+| FAIL — candidate-induced substrate fault | 0 | Directly verified candidate-attributable breach of a frozen contract/resource limit, established by trusted supervisor telemetry under Stage 2 v3 §2.4 |
 | UNRESOLVED | No binary value | Supervisor/oracle adjudication ambiguity only; never coerce or impute |
 | NOT OBSERVED — PRE_RELEASE infrastructure | No binary value | Candidate result not observed; retain attempts/retries and phase |
-| NOT OBSERVED — POST_RELEASE infrastructure | No binary value | Exhausted retries without valid outcome or qualifying repeated signature; potentially informative missingness |
+| NOT OBSERVED — POST_RELEASE infrastructure | No binary value | Exhausted retries or unresolved attribution after an earlier potentially candidate-induced fault; recurrence/family/control evidence alone does not create FAIL |
 
-A directly verified resource-limit FAIL is immediate and terminal. A repeated POST_RELEASE failure signature meeting Stage 2 v3 §2.4 is also terminal FAIL with cause CANDIDATE_INDUCED_SUBSTRATE_FAULT. A single or nonmatching POST_RELEASE infrastructure event is not converted to FAIL; absent a valid retry result or qualifying recurrence, it remains NOT OBSERVED.
+A directly verified candidate-attributable frozen-contract limit breach is immediate and terminal. A repeated POST_RELEASE failure signature, related failure-family match, or passing matched controls never converts an infrastructure event to FAIL. If attribution is not independently established, the event remains INFRASTRUCTURE_FAILURE and, after exhausted retries or unresolved prior attribution, NOT OBSERVED.
 
 ### 5.1 Meaning of resource- and substrate-cause FAIL
 
-Every Stage 2 v3 cause-coded FAIL maps to zero in the primary binary model. A timeout or memory/output-budget failure means the candidate failed to produce the required correct result within the single frozen execution contract. A repeated candidate-induced substrate fault also maps to zero only after the frozen recurrence and matched-control criteria are satisfied.
+Every Stage 2 v3 cause-coded FAIL maps to zero in the primary binary model only when the frozen exact-int/bounded-execution contract violation is directly established. A timeout or memory/output-budget failure means the candidate failed to produce the required result within the single frozen bounded execution contract, provided trusted telemetry establishes the candidate-attributable breach. A candidate-induced substrate FAIL maps to zero only under the direct telemetry criterion in §3.4; recurrence and controls are not attribution rules.
 
 This does not claim a semantic bug. Cause-specific reporting is mandatory and must distinguish semantic/result failure, candidate exception/crash, wall-time failure, memory-budget failure, output-budget failure, process/disk/temp/handle failure, CPU-budget failure if adopted, and CANDIDATE_INDUCED_SUBSTRATE_FAULT. Resource-cause FAIL and candidate-induced substrate FAIL are not interchangeable in reporting.
 
-The resource profile is part of the operational definition. Changing it changes which invocations are PASS/FAIL and can change Y, failure counts, C_D, and the scientific target. It must be frozen before any manifest and applied identically to comparable candidates/inputs. It may not be tuned using candidate outcomes.
+The frozen bounded execution contract is part of the operational definition of Y. The same versioned runner, oracle, sandbox/job configuration, evidence path, cause taxonomy, and predeclared resource-profile functions/rules must apply to every raw presentation for every one of the 78 canonical identities (including both H6 presentations); any input-specific threshold is computed only by its frozen function. Changing the contract changes which invocations are PASS/FAIL and can change Y, failure counts, C_D, and the scientific target. It must be frozen before any manifest and may not be tuned using candidate outcomes.
 
 ### 5.2 UNRESOLVED is not a third binary value
 
@@ -274,7 +264,7 @@ A future authorized outcome-coding procedure must refuse to create Y unless ever
 6. Join all records by `canonical_id`; verify exactly one canonical row per ID per version and no missing/extra IDs.
 7. Verify each raw presentation's source ID, pair role, canonical ID, source bytes/hash, and attempt ledger.
 8. Verify raw statuses under the adopted Stage 2 policy; no status may be inferred from candidate-produced text or missing files.
-9. Verify all permitted PRE_RELEASE/POST_RELEASE retries, fresh-environment identities, trusted failure signatures, matched pre/post controls, A_max accounting, candidate-output independence, terminal-valid-result rule, and repeated-signature FAIL attribution; no retry after a valid candidate outcome.
+9. Verify all permitted PRE_RELEASE/POST_RELEASE retries, fresh-environment identities, trusted failure signatures and structured family IDs, matched pre/post controls and their limited interpretation, A_max accounting, candidate-output independence, direct telemetry proof for any candidate-induced FAIL, preservation of earlier attempts, and NOT OBSERVED when a later PASS cannot resolve an earlier potentially candidate-induced fault.
 10. Verify every H6 canonical outcome was computed only after both raw presentations resolved to valid terminal PASS/FAIL/UNRESOLVED statuses under Stage 2 v3, including a cause-coded candidate-induced FAIL; otherwise mark NOT OBSERVED.
 11. Verify the binary mapping: PASS=1, FAIL=0 (including cause-coded resource FAIL and CANDIDATE_INDUCED_SUBSTRATE_FAULT under the adopted rule); UNRESOLVED/NOT OBSERVED have no Y value.
 12. Verify complete 78-row coverage for every scored version and identical scored record set across versions.
@@ -312,10 +302,10 @@ The held-out bank is public development data, never sealed. This outcome policy 
 Claude's 2026-12-05 review accepts the following Y-policy choices in substance:
 
 1. The existing B1 v1.7 binary response model is the sole primary model. No three-category alternative is introduced.
-2. PASS maps to Y=1; every valid FAIL, including bounded-resource FAIL and the Stage 2 v3 CANDIDATE_INDUCED_SUBSTRATE_FAULT, maps to Y=0 with cause reporting.
+2. PASS maps to Y=1; every valid FAIL, including trusted-telemetry-verified bounded-resource FAIL and the narrowly defined Stage 2 v3 CANDIDATE_INDUCED_SUBSTRATE_FAULT, maps to Y=0 with cause reporting.
 3. UNRESOLVED has no binary value, is restricted to supervisor/oracle adjudication ambiguity, and is never coerced, imputed, or dropped.
-4. PRE_RELEASE/POST_RELEASE are distinct. Retries are bounded, triggered only by trusted substrate evidence, and use fresh environments and identical frozen inputs/profile. A valid retry result stands. A qualifying identical POST_RELEASE failure signature in at least two fresh environments with passing matched controls is terminal FAIL; otherwise exhausted non-recurrent infrastructure remains NOT OBSERVED.
-5. If either H6 presentation remains NOT OBSERVED after the permitted retry/recurrence procedure, the canonical H6 identity is NOT OBSERVED until resolved; only two valid PASS/FAIL/UNRESOLVED statuses enter the adopted H6 aggregator.
+4. PRE_RELEASE/POST_RELEASE are distinct. Retries are bounded, triggered only by trusted substrate evidence, and use fresh environments and identical frozen inputs/profile. A retry PASS resolves the invocation only when every earlier infrastructure-invalid attempt is independently adjudicated substrate-only; otherwise the final state is NOT OBSERVED. Candidate-induced FAIL requires direct trusted telemetry of a frozen-contract breach attributable to the candidate; recurrence, failure-family grouping, and passing controls never establish causation.
+5. If either H6 presentation remains NOT OBSERVED after the permitted retry/attribution procedure, the canonical H6 identity is NOT OBSERVED until resolved; only two valid PASS/FAIL/UNRESOLVED statuses enter the adopted H6 aggregator.
 6. Cause reporting remains separate for D1–D8 diagnostic exposures and H1–H8 held-out outcomes, with retries counted as attempts, not additional observations.
 7. The all-78 rule remains binding: any UNRESOLVED or NOT OBSERVED required identity makes the primary 78-row vector incomplete. No complete-case deletion, imputation, or reduced-row primary fit is allowed.
 
