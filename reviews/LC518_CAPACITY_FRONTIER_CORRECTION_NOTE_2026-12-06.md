@@ -55,7 +55,7 @@ Accordingly, “the only feasible shape has the maximum at 7” is accurate only
 
 ### 3.2 Canonical frontier
 
-The canonical capacity vector is `(8,8,8,8,8,4,8,8)`, with total capacity 60. The final stratum in this vector is the distinguished capacity-four stratum.
+The canonical capacity vector is `(8,8,8,8,8,4,8,8)`, with total capacity 60. The sixth stratum (D6) in this vector is the distinguished capacity-four stratum.
 
 **At k=53**, total unused capacity is 7. Let `d_6` be the deficit in the distinguished capacity-four stratum. The seven capacity-eight strata have nonnegative deficits summing to `7 - d_6`.
 
