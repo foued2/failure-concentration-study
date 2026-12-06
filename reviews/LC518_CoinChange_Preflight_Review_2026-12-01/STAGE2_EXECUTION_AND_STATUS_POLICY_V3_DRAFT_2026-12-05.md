@@ -4,7 +4,7 @@
 
 **Draft basis:** Stage 2 v2 at blob `9c63804e9c27e3082a6b50e558bea50dd9719f05`; Claude's 2026-12-05 review; and the M1–M6 findings transmitted by Claude. GPT 1 inspected the exact master harness source identified in §13; GPT 1 has not inspected an independent GPT 2 review artifact.
 
-**Purpose:** carry R1–R8 forward and incorporate M1–M6 plus Claude's two required all-78-policy protections. This v3 specifies bounded POST_RELEASE recurrence attribution, a narrow supervisor-only UNRESOLVED state, pre-resume Job Object assignment, hard-cap versus notification semantics, measured notification overshoot, per-resource nested-job inheritance, measured guest commit headroom, and limits of process/PID reporting.
+**Purpose:** carry R1–R8 forward and incorporate M1–M6 plus Claude's two required all-78-policy protections. This v3 specifies bounded PRE_RELEASE/POST_RELEASE retries, candidate FAIL only on trusted telemetry establishing a candidate-attributable breach of a frozen contract limit, diagnostic-only failure signatures/families/controls, conservative NOT OBSERVED handling when attribution remains uncertain, a narrow supervisor-only UNRESOLVED state, pre-resume Job Object assignment, hard-cap versus notification semantics, measured notification overshoot, per-resource nested-job inheritance, measured guest commit headroom, and limits of process/PID reporting.
 
 This remains a contingent policy proposal, not an amendment to Rev 1.1, Rev 1.4, B1 v1.7, the adopted Measurement/D6 addendum, or the adopted H6 decision record. Claude's adopted population-build NO-GO is effective independently of this policy. Stage 2 engineering, hostile-fixture, memory, output-transport, candidate, and population work remain parked unless a separate reopening proposal satisfies the adopted NO-GO memorandum's §8 and Claude affirmatively reopens that work. This document authorizes no such work.
 
@@ -12,11 +12,11 @@ This remains a contingent policy proposal, not an amendment to Rev 1.1, Rev 1.4,
 
 | Item | v3 disposition |
 |---|---|
-| R1 — invalid invocation and re-execution | Preserves attempt ledger, fresh-environment retries, fixed A_max, substrate-only triggers, and prohibition on retrying valid terminal results; adds bounded recurrence for repeated POST_RELEASE failure signatures |
-| R2 — candidate-induced infrastructure failure | Preserves PRE_RELEASE/POST_RELEASE and missingness accounting; allows candidate attribution only after repeated trusted failure signature with passing matched controls |
+| R1 — invalid invocation and re-execution | Preserves attempt ledger, bounded fresh-environment retries, fixed A_max, trusted substrate-only triggers, attempt preservation, and the rule that a retry PASS cannot erase an earlier unresolved candidate-attribution event |
+| R2 — candidate-induced infrastructure failure | Candidate FAIL requires trusted supervisor telemetry directly establishing a candidate-attributable breach of a frozen contract limit; recurrence, failure-family grouping, and passing controls never establish causation |
 | R3 — wall time | Preserves pre-candidate reference timing, frozen wall-time formula, and aggregate Job Object CPU accounting |
 | R4 — threat model | Preserves ordinary-privilege user-mode threat boundary and makes no kernel-escape claim |
-| R5 — cause-code reporting | Adds CANDIDATE_INDUCED_SUBSTRATE_FAULT as a closed FAIL cause and retains primary/concurrent event coding |
+| R5 — cause-code reporting | Retains CANDIDATE_INDUCED_SUBSTRATE_FAULT only for a directly verified candidate-attributable frozen-contract breach; retains primary/concurrent event coding |
 | R6 — H6 interface | Preserves PASS/FAIL/UNRESOLVED-only aggregation and NOT OBSERVED precedence when either H6 presentation remains infrastructure-invalid |
 | R7 — memory | Replaces the 2× MemoryInMB comparison with measured guest commit headroom; distinguishes M_hard containment from M_notice detection |
 | R8 — peak-memory counter | Retains deterministic closeout and no-indefinite-pending disposition |
@@ -62,38 +62,49 @@ An INFRASTRUCTURE_FAILURE attempt is not itself PASS, FAIL, or UNRESOLVED. It ma
 2. The event record identifies the failing substrate component, operation, event/error class, release phase, and relevant measured resource or transport state. Missing candidate output alone is not a retry trigger.
 3. The retry uses a fresh disposable Sandbox/VM, fresh Job Object, fresh temporary workspace, fresh evidence directory, and fresh supervisor-side transport session.
 4. Candidate source bytes/hash, exact input bytes/hash, oracle identity/version, runtime/interpreter, runner/worker hashes, Sandbox configuration, and every frozen resource-profile value are identical.
-5. The attempt count remains below one positive integer A_max, counting the initial candidate attempt and all candidate retries. A_max must be at least 2 for the POST_RELEASE recurrence rule and is fixed before any candidate manifest.
-6. The failed attempt, raw events, partial evidence, failure signature, control results, retry trigger, and decision remain in the ledger. A later successful attempt never erases an earlier failure.
-7. Retry eligibility and signature matching use trusted substrate evidence only; candidate output/result cannot trigger or qualify a retry.
+5. The attempt count remains below one positive integer A_max, counting the initial candidate attempt and all candidate retries. A_max is fixed before any candidate manifest; if the protocol permits retries, A_max must be at least 2.
+6. The failed attempt, raw events, partial evidence, exact failure signature, failure-family classification (if assigned), control results, retry trigger, and decision remain in the ledger. A later successful attempt never erases an earlier failure or unresolved attribution question.
+7. Retry eligibility uses trusted substrate evidence only; candidate output/result cannot trigger a retry. Exact-signature and failure-family matches are retained for audit/reporting and retry diagnostics only; neither match establishes candidate causation or qualifies an attempt as candidate FAIL.
 
-A valid PASS, FAIL, or UNRESOLVED result is terminal for the logical invocation and must never be re-executed. A §2.4 repeated-signature attribution is also terminal FAIL. A valid candidate result produced before the recurrence threshold is reached stands and terminates the logical invocation.
+A valid PASS, FAIL, or UNRESOLVED result is terminal for the logical invocation and must never be re-executed, provided no earlier infrastructure-invalid attempt remains potentially candidate-induced and unresolved. A directly verified §2.4 candidate-contract breach is terminal FAIL. A later valid result resolves the logical invocation only when every earlier infrastructure-invalid attempt has independently been adjudicated substrate-only; otherwise the logical invocation is NOT OBSERVED.
 
 ### 2.3 PRE_RELEASE and POST_RELEASE retry rules
 
-- **PRE_RELEASE:** retry only when independent trusted evidence establishes a predeclared retryable substrate fault before candidate source release. Repeated PRE_RELEASE failures can never be attributed to candidate behaviour.
-- **POST_RELEASE:** a trusted substrate event after the irreversible release flag may trigger bounded re-execution even where candidate behaviour could have caused or materially induced the failure. The trigger is the trusted substrate event itself, not candidate output or a missing candidate result. The retry runs in a fresh environment with the identical frozen profile.
-- A POST_RELEASE event positively established as a breach of a frozen candidate resource limit is immediate cause-coded FAIL; no retry is allowed.
-- A POST_RELEASE event without a verified candidate resource-limit breach is initially infrastructure-invalid. It is eligible for §2.4 only if its trusted event class is on the frozen retry list and the evidence is sufficient to construct a signature.
-- If a retry yields a valid PASS, FAIL, or UNRESOLVED before the recurrence threshold is reached, that valid result is final. Preserve all preceding infrastructure attempts.
-- If the recurrence threshold is reached, classify the logical invocation as FAIL under §2.4. If A_max is exhausted without a valid outcome or qualifying recurrence, classify NOT OBSERVED with its phase/reason. Do not coerce it to PASS, FAIL, or UNRESOLVED.
+- **PRE_RELEASE:** retry only when independent trusted evidence establishes a predeclared retryable substrate fault before candidate source release. PRE_RELEASE failures cannot be attributed to candidate behaviour because candidate source has not been released.
+- **POST_RELEASE:** a trusted substrate event after the irreversible release flag may trigger bounded re-execution only when its event class is on the frozen retry list and the trigger is recorded by trusted supervisor/host telemetry. The retry runs in a fresh environment with the identical frozen profile.
+- A POST_RELEASE event positively established under §2.4 as a breach of a frozen candidate contract/resource limit is immediate cause-coded FAIL; no retry is allowed.
+- A POST_RELEASE event without that direct, trusted candidate-attributable breach is INFRASTRUCTURE_FAILURE, even if its exact signature recurs, a related failure-family ID recurs, or matched controls pass. It may be retried under the trusted substrate policy, but recurrence is not a candidate outcome.
+- Preserve every prior attempt. If a retry yields a valid PASS, FAIL, or UNRESOLVED and all earlier infrastructure-invalid attempts have independently been adjudicated substrate-only, that valid result is terminal. If any earlier attempt remains potentially candidate-induced with unresolved attribution, a later PASS does not erase it; the logical invocation remains NOT OBSERVED.
+- If A_max is exhausted without a valid outcome and without independent adjudication of all earlier potentially candidate-induced faults, classify NOT OBSERVED with its phase/reason. Do not coerce it to PASS, FAIL, or UNRESOLVED.
 
-### 2.4 Repeated POST_RELEASE failure signature and matched controls
+### 2.4 Direct candidate-contract breach attribution; signatures, families, and controls
 
-A POST_RELEASE failure signature is a versioned canonical serialization of trusted evidence only. It includes, at minimum: trusted failing component; operation/API or transport stage; stable event class and OS/provider error code; affected resource/channel; PRE_RELEASE/POST_RELEASE phase; supervisor-observed state transition; and relevant measured threshold/counter values. It excludes candidate stdout/stderr, candidate return values, candidate exception text, candidate-selected IDs, volatile PIDs, and wall-clock timestamps. Canonicalization version and signature hash are frozen before the first manifest.
+**Candidate-induced FAIL is limited to a directly demonstrated breach of a frozen candidate contract.** It requires trusted supervisor/host telemetry, independently reviewable from candidate-produced content, that identifies the candidate-owned process or resource and establishes the breached frozen limit. The evidence record must include, at minimum:
 
-For every POST_RELEASE retry considered under this rule, run matched trusted-control invocations in the same fresh environment and under the same Sandbox image, runtime, runner/worker, Job Object profile, output-drain path, and evidence transport. A trusted control body—not candidate code—must pass with complete evidence before the candidate attempt and again after its terminal failure. Both controls must produce the predeclared exact result. A control failure or incomplete control evidence means the control criterion is not met. Controls are separate validation records, not candidate attempts, solver observations, or Y rows.
+1. the immutable candidate source/invocation identity and trusted process/Job Object/resource attribution;
+2. the exact frozen contract-limit identifier and value, the measured value, units, and the comparison establishing the breach;
+3. the trusted telemetry source, event/API/provider code, resource scope, and ordered timestamps/sequence needed to establish that the candidate-attributable resource crossed the limit;
+4. the supervisor/monitor identity and integrity-protected raw evidence, with enough detail for an independent reviewer to reconstruct the attribution; and
+5. the frozen resource-profile and taxonomy versions applicable to that attempt.
 
-Classify the logical invocation as **FAIL — CANDIDATE_INDUCED_SUBSTRATE_FAULT** only when all conditions hold:
+Eligible limits include the predeclared candidate process-count, handle-count, guest-disk/temp-growth, committed-memory, output-byte, and any separately adopted CPU or wall-time limits. For an output-byte limit, the evidence is a trusted byte counter on the candidate output channel, not the content of stdout/stderr. Candidate stdout/stderr text, candidate return text, candidate exception text, and free-text error messages are never evidence of candidate-induced substrate causation. A trusted worker's direct observation of the exact candidate return remains governed by §§3.1–3.2; it is not a substitute for resource telemetry.
 
-1. At least two POST_RELEASE candidate attempts in at least two distinct fresh Sandbox/VM environments have the same exact versioned trusted failure-signature hash.
-2. Matched pre- and post-candidate controls pass with complete evidence in each of those environments.
-3. Each candidate retry was triggered by the frozen trusted substrate event class; no candidate-produced output or result triggered the retry or signature match.
-4. Candidate source, input, oracle, runner, runtime, and resource profile are identical across the matching attempts.
-5. No valid PASS, FAIL, or UNRESOLVED result was produced before the recurrence threshold was reached.
+A candidate-owned resource breach satisfying all five requirements is terminal **FAIL — CANDIDATE_INDUCED_SUBSTRATE_FAULT** under the frozen bounded execution contract, with the corresponding primary cause code. Do not retry that logical invocation. If the telemetry does not independently establish both the frozen-limit breach and its attribution to the candidate, do not assign this FAIL cause.
 
-This is a terminal FAIL under the frozen bounded execution profile, with primary cause CANDIDATE_INDUCED_SUBSTRATE_FAULT, even though the immediate symptom occurred in a supervisor, guest, or evidence subsystem. It is not a claim that the mathematical function would fail outside the declared execution profile. Under the accepted-in-substance binary Y choice it maps to Y=0, with cause-code reporting.
+**Exact failure signatures are diagnostic, not causal.** A failure signature is a versioned canonical serialization of trusted event telemetry, including the trusted failing component; operation/API or transport stage; stable event/error class and OS/provider code; affected resource/channel; PRE_RELEASE/POST_RELEASE phase; supervisor-observed state transition; and relevant measured values. It excludes candidate stdout/stderr, candidate return text, candidate exception text, candidate-selected IDs, volatile PIDs, and wall-clock timestamps. The canonicalization version and signature hash are frozen before the first manifest. An exact signature match can establish recurrence/reproducibility of the observed event only; it never establishes a candidate-contract breach or upgrades INFRASTRUCTURE_FAILURE to FAIL.
 
-If a valid candidate result is obtained on a retry before two matching POST_RELEASE signatures satisfy all five conditions, the valid result stands. If the recurrence rule is not met by A_max, the invocation remains NOT OBSERVED. Do not infer candidate attribution from one failure, nonmatching signatures, or controls that do not pass.
+**Related non-identical events are grouped under a frozen failure-family taxonomy.** Before the first manifest, freeze a versioned structured mapping with (a) immutable failure_family_id; (b) the allowed trusted event-class/provider-code/signature-class members; (c) component, operation, resource/channel, and phase dimensions used for mapping; (d) explicit inclusion/exclusion rules for near-neighbour event classes; and (e) taxonomy version/hash. Assignment uses trusted structured fields only, never free-text messages or candidate output. The family ID is retained for reporting, recurrence description, and diagnostic review. A family match never proves candidate causation and never independently produces FAIL.
+
+**Matched controls are substrate checks, not causal counterfactuals.** A matched trusted control is a fixed, versioned control body that does not load or execute candidate code and returns a predeclared exact result. Run it before and after the candidate attempt in the same fresh environment using the same Sandbox image, runtime, runner/worker hashes, Job Object/resource profile, output-drain path, and evidence-transport path; pin the control input and expected result. Preserve each control's raw telemetry and complete-evidence decision. Controls are validation records, not candidate attempts, solver observations, or Y rows. Passing controls show that the substrate and evidence path worked for that control workload at those checks. They do not show that candidate activity caused an intervening event; failed or incomplete controls make the control check unavailable, not candidate FAIL.
+
+**Disposition of non-attributed POST_RELEASE events and retry outcomes:**
+
+- A POST_RELEASE substrate event not independently attributable to a candidate frozen-contract breach remains INFRASTRUCTURE_FAILURE, irrespective of recurrence, family grouping, or control results.
+- The event may trigger a bounded retry only if it is on the predeclared trusted retry list. Every retry uses the fresh-environment and identical-input/profile conditions in §2.2.
+- Preserve an attempt ledger containing each attempt, raw telemetry, exact signature, family ID (if assigned), controls, retry trigger, adjudication, and final status.
+- If a later retry returns PASS, that PASS resolves the logical invocation only if every earlier potentially candidate-induced infrastructure event is independently adjudicated substrate-only. If any such event remains causally ambiguous, the logical invocation is **NOT OBSERVED**, not PASS and not candidate FAIL.
+- If A_max is exhausted and no valid terminal outcome exists, or an earlier potentially candidate-induced fault remains unresolved, the logical invocation is **NOT OBSERVED**. Accept incomplete 78-row vectors rather than manufacture candidate FAILs.
+
 
 ## 3. Status vocabulary and attribution
 
@@ -102,7 +113,7 @@ The raw status vocabulary is:
 | Raw status | Definition | Candidate outcome? |
 |---|---|---|
 | PASS | Valid candidate execution; trusted worker captures a return whose exact runtime type is built-in int (not bool or an int subclass), whose value equals the verified pinned oracle; no frozen limit was breached and evidence is complete | Yes |
-| FAIL | A validly attributed violation of the frozen exact-int/bounded-execution contract: wrong value; malformed, unrecognized, missing, or non-exact-int candidate return; candidate exception/crash; verified candidate resource breach; or §2.4 repeated POST_RELEASE signature | Yes |
+| FAIL | A validly attributed violation of the frozen exact-int/bounded-execution contract: wrong value; malformed, unrecognized, missing, or non-exact-int candidate return; candidate exception/crash; or a directly telemetry-verified candidate-attributable breach of a frozen contract/resource limit under §2.4 | Yes |
 | UNRESOLVED | Narrow supervisor/oracle adjudication ambiguity after a valid exact-int candidate result, complete evidence, and verified substrate; never a label for malformed candidate output or missing candidate evidence | No binary Y value |
 | INFRASTRUCTURE_FAILURE | Trusted substrate/evidence failure prevents valid candidate adjudication; always tagged PRE_RELEASE or POST_RELEASE | No |
 
@@ -124,7 +135,7 @@ An oracle hash mismatch, missing oracle artifact, invalid worker envelope, missi
 
 ### 3.3 Y-policy interface
 
-Under the accepted-in-substance binary Y choice, PASS maps to 1 and every valid FAIL—including resource-cause FAIL and CANDIDATE_INDUCED_SUBSTRATE_FAULT—maps to 0, with cause-code reporting. UNRESOLVED and exhausted NOT OBSERVED have no binary value. Any UNRESOLVED or NOT OBSERVED among the required 78 canonical identities makes the all-78 vector incomplete. This policy remains contingent until Claude adopts the exact Stage 2 v3 and Y-policy records together; this paragraph does not create Y or authorize outcome coding.
+Under Claude's accepted Y estimand, PASS maps to 1 and every valid FAIL—including a directly telemetry-verified candidate-attributable contract/resource-limit breach—maps to 0, with cause-code reporting. A repeated signature, failure-family match, or passing matched control never creates FAIL. UNRESOLVED and exhausted NOT OBSERVED have no binary value. Any UNRESOLVED or NOT OBSERVED among the required 78 canonical identities makes the all-78 vector incomplete. This policy remains contingent until Claude adopts the exact Stage 2 v3 and Y-policy records together; this paragraph does not create Y or authorize outcome coding.
 
 ## 4. Threat model (R4)
 
@@ -257,7 +268,7 @@ The ordinary `JOB_OBJECT_MSG_JOB_MEMORY_LIMIT` message for the hard memory cap i
 | Hard-cap allocation is refused and the resulting MemoryError is uncaught | FAIL — UNCAUGHT_MEMORY_ERROR | Preserve exception/exit evidence; do not claim an M_notice event unless separately captured |
 | Candidate later returns a wrong or invalid result after handling allocation refusal | FAIL under actual result/return cause | Preserve allocation-refusal event and terminal result |
 | Trusted supervisor/monitor/capture process raises MemoryError or fails | INFRASTRUCTURE_FAILURE with phase | Never classify as candidate memory FAIL |
-| VM exhaustion or Sandbox reset occurs before a verified candidate Job Object event | POST_RELEASE INFRASTRUCTURE_FAILURE if after release | Preserve as potentially informative missingness and apply only §2.4 recurrence rule |
+| VM exhaustion or Sandbox reset occurs before a directly verified candidate-owned frozen-limit breach | POST_RELEASE INFRASTRUCTURE_FAILURE if after release | Preserve as potentially informative missingness; retry only on a frozen trusted trigger; recurrence/family/control results do not convert it to candidate FAIL |
 
 Delta_candidate is the incremental candidate-job committed-memory budget above the measured no-op job baseline. M_notice is the absolute job-wide commit threshold, defined before execution as M_notice = B_job,0 + Delta_candidate. Configure that absolute threshold through JobObjectNotificationLimitInformation. M_hard is an absolute job-wide hard cap and must satisfy M_hard > M_notice. Its notification event is the signal requiring immediate supervisor termination. M_hard is an independent Job Object committed-memory containment cap; it prevents further job commit beyond the effective hard limit but is not a reliable event detector. Ordinary JOB_OBJECT_MSG_JOB_MEMORY_LIMIT delivery is not guaranteed; absence of that message proves nothing. Do not classify a candidate as FAIL merely because M_hard refused an allocation if the candidate handles the refusal and returns a correct exact-int result with no M_notice or other contract breach. An uncaught MemoryError remains FAIL under the bounded contract.
 
@@ -376,7 +387,7 @@ Proposed primary codes:
 - `HANDLE_LIMIT`;
 - `CPU_TIME_LIMIT` only if a CPU ceiling is separately adopted.
 
-Infrastructure failures use separate phase/reason fields and never receive a candidate FAIL cause code unless the repeated-signature rule in §2.4 is met, in which case the final logical invocation is candidate-attributable FAIL with CANDIDATE_INDUCED_SUBSTRATE_FAULT. A hard-cap refusal handled with a correct result is a non-failure evidence event, not a primary FAIL cause. UNRESOLVED uses the single predeclared reason SUPERVISOR_ADJUDICATION_AMBIGUITY and is not a FAIL cause.
+Infrastructure failures use separate phase/reason fields and never receive a candidate FAIL cause code merely because a signature recurs, a failure-family ID matches, or controls pass. The only §2.4 candidate-induced substrate FAIL is a directly telemetry-verified breach of a frozen candidate contract limit attributable to the candidate-owned process/resource. A hard-cap refusal handled with a correct result is a non-failure evidence event, not a primary FAIL cause. UNRESOLVED uses the single predeclared reason SUPERVISOR_ADJUDICATION_AMBIGUITY and is not a FAIL cause.
 
 When more than one event occurs, the earliest verified event that independently satisfies the frozen FAIL definition is the primary cause; preserve all concurrent events. If the event ordering cannot be resolved, use `MULTIPLE_SIMULTANEOUS_CAUSES` as primary and retain the complete event set. Do not select a cause based on which produces a more favourable concentration or outcome result.
 
@@ -421,7 +432,7 @@ If reopened, the following must be completed and independently reviewed before a
 1. Claude adopts exact final blobs for Stage 2 v3 and the aligned all-78 Y policy. The Y policy must preserve binary-only mapping, resource/candidate-induced FAIL to 0, narrow supervisor-only UNRESOLVED, H6 NOT OBSERVED precedence, and all-78 completeness.
 2. Freeze the full numeric profile before any manifest: M_notice, M_hard, Delta_overshoot, O_max method, U_race, S_race, guest commit baseline/headroom variables, S_guest, output/process/disk/temp/handle caps, A_max (at least 2), reference timing method, notification/termination latency ceilings, and all rounding/sample-frequency rules.
 3. Demonstrate M1 in the integrated runner: CREATE_SUSPENDED, assign to candidate Job Object, prove IsProcessInJob and effective limits, start monitors/drainers, then ResumeThread. Prove no candidate source is loaded before irreversible release. Preserve pre-assignment footprint and post-assignment Job Object baseline.
-4. Demonstrate R1/§2.4 with fault-injected PRE_RELEASE and POST_RELEASE events: fresh environments, identical source/input/oracle/runtime/profile, complete attempt ledger, controls passing, exact signature matching, no retry triggered by candidate output, valid retry result terminal, repeated qualifying POST_RELEASE signature terminal FAIL, and exhausted non-recurrent failures NOT OBSERVED.
+4. Demonstrate R1/§2.4 with fault-injected PRE_RELEASE and POST_RELEASE events: fresh environments, identical source/input/oracle/runtime/profile, complete attempt ledger, trusted telemetry proving (or not proving) a candidate-owned frozen-limit breach, exact-signature and family mapping as diagnostic-only, controls' stated scope, no retry triggered by candidate output, and the rule that a later PASS cannot erase an earlier unresolved candidate-attribution event.
 5. Demonstrate M2 containment separately from M_notice detection: handled over-cap allocation followed by correct exact-int result; matched uncapped/higher-cap control; proof of Job Object refusal rather than VM exhaustion; then uncaught MemoryError and wrong/invalid-result controls.
 6. Demonstrate M3 with predeclared burst/race/transient-crossing repetitions. Prove every threshold notification is retained, measure notification-to-termination and whole-job-exit latency, compute O_max/U_race, and satisfy Delta_overshoot >= O_max + U_race + S_race without hitting M_hard before termination completes.
 7. Demonstrate M4 per-resource nested-job inheritance, restrictive-parent job-memory fixture, reverse ordering, exact ancestor chain, effective memory/CPU/process limits, and no-breakaway behaviour. Include Win32_Process.Create; prove candidate-token denial. Any child outside the candidate Job Object invalidates the runner.
@@ -472,7 +483,7 @@ All above repository sources were inspected at master commit `95d1a7dd13c97045af
 
 ## 14. Decisions reserved for Claude
 
-1. Adopt, revise, or reject bounded PRE_RELEASE/POST_RELEASE retry classes, minimum A_max of 2, matched-control design, canonical failure-signature rule, and candidate-induced FAIL attribution.
+1. Adopt, revise, or reject bounded PRE_RELEASE/POST_RELEASE retry classes, minimum A_max of 2 when retries are enabled, matched-control design, canonical failure-signature and structured failure-family rules, and the direct trusted-telemetry candidate-breach criterion.
 2. Confirm the narrow UNRESOLVED definition and that malformed, unrecognized, missing, or non-exact-int candidate results are FAIL rather than UNRESOLVED.
 3. Confirm M1 suspended-create / assign / monitor / resume / release sequence and pre-assignment footprint accounting.
 4. Confirm M_hard as containment rather than reliable detection, and that handled hard-cap refusal followed by a correct exact-int result is not FAIL.
