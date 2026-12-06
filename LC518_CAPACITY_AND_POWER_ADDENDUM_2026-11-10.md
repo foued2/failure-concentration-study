@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-10
 **Status:** record-keeper arithmetic and power-planning record. Not a feasibility finding, not a GO, not a ratification of B1.
-**Correction note (separate PR; not yet merged):** Proposed corrections to §2 are set out in the [LC518 Capacity Addendum — Frontier and Counting-Convention Correction Note](https://github.com/foued2/failure-concentration-study/blob/c1982fed75de9f0753d1080e4155dba94fdddcd3/reviews/LC518_CAPACITY_FRONTIER_CORRECTION_NOTE_2026-12-06.md), submitted separately in [PR #30](https://github.com/foued2/failure-concentration-study/pull/30).
+**Correction note (separate PR; not yet merged):** Proposed corrections to §2 are set out in the [LC518 Capacity Addendum — Frontier and Counting-Convention Correction Note](https://github.com/foued2/failure-concentration-study/blob/5a123e90b4ec464077c965a3f9db875692b2e44f/reviews/LC518_CAPACITY_FRONTIER_CORRECTION_NOTE_2026-12-06.md), submitted separately in [PR #30](https://github.com/foued2/failure-concentration-study/pull/30).
 **Relation to other records:** two additions to GPT's revision 2 review points, as agreed in chat. Supplies §3 A1a of `LC518_CONCENTRATION_ESTIMAND_REVIEW_2026-11-05.md` and the open power rule in `engineered-study/09_CONCENTRATION_MATHEMATICAL_SPEC.md:228`. It does **not** answer GPT revision 2's parent-by-concentration incidence request (§5).
 
 ## 0. Non-claims
