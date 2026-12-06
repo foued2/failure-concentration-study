@@ -1,77 +1,76 @@
 # B1 analysis plan v1.7 — provenance and status reconciliation note
 
 **Date:** 2026-12-06  
-**Status:** DOCUMENTARY DRAFT FOR CLAUDE REVIEW — NOT ADOPTED. This note proposes a non-operative archival-status clarification. It does not amend B1 v1.7, accept or freeze the plan, authorize synthetic evaluation, or authorize any numerical or executable work.
+**Status:** DOCUMENTARY DRAFT FOR CLAUDE REVIEW — NOT ADOPTED. This note does not amend the accepted v1.7 symbolic plan, modify its exact bytes, or authorize any numerical or executable work.
 
-## 1. Decision required
+## 1. Decision requested
 
-The repository must not present the current master-tree copy of B1 analysis plan v1.7 as an accepted, frozen, or operative analysis plan. The exact file currently present on `master` should be explicitly marked as an **ARCHIVAL / UNREVIEWED / NON-OPERATIVE COPY** unless a separately reviewed provenance correction establishes a different status.
+Clarify the status of the v1.7 file currently present in the master tree without changing the accepted symbolic plan or implying an execution GO.
 
-This note records the observable inconsistency and proposes a narrow documentation correction. It does not determine how the file entered `master`, and it does not infer that any person intentionally merged, copied, or promoted it.
+The correct status is: **the master-tree file is an archival copy byte-identical to the B1 v1.7 artifact that was separately accepted and frozen as a symbolic analysis plan.** The master-tree placement itself was not the acceptance event. The route by which this byte-identical copy entered master remains unestablished by this note.
 
-## 2. Exact repository observation
+## 2. Exact artifact and acceptance record
 
-The current `master` tree contains:
+The current master tree contains:
 
-- **Path:** `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`
-- **Observed Git blob:** `8c666e501a31726c728447d155045c0b20adc178`
-- **Observed content:** the file identifies itself as v1.7, dated 2026-11-14.
+- **Plan path:** lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md
+- **Master-tree plan Git blob:** 8c666e501a31726c728447d155045c0b20adc178
 
-The file's own status header states, in substance, that v1.7 was an unreviewed draft committed only to transfer branch `review/b1-analysis-plan-v1.6-transfer-2026-11-14`, was not accepted or frozen, had not been promoted to the primary review branch, and was never merged or pushed to `master`.
+The authoritative separate acceptance record is:
 
-The currently observed tree placement and that header statement are inconsistent. The inconsistency is the fact to be corrected. **The route by which the current master-tree copy arrived there is not established by this note.** The header may be a publication-time status statement, but that interpretation has not been established from the complete commit/branch history and must not be presented as a verified explanation.
+- **Acceptance-record path:** lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md
+- **Review branch:** gpt/b1-m1-rev1.2-review-chain-2026-11-14
+- **Acceptance-record Git blob:** ea51d72f4f85c5d832d72add561b4c93472c364a
+- **Accepted plan Git blob:** 8c666e501a31726c728447d155045c0b20adc178
+- **Accepted plan SHA-256:** 797BD9F72CF94FDC0EFF4A03B1544823D4042F8E530B27F4FB70CBD7F2BACA7C
 
-## 3. Proposed status treatment
+The acceptance record's exact decision is:
 
-Until the provenance is adjudicated, treat the master-tree file as:
+> **ACCEPTED AND FROZEN AS A SYMBOLIC ANALYSIS PLAN. This is not an execution GO.**
 
-1. an archival copy of an unreviewed v1.7 draft;
-2. non-operative and not an accepted analysis plan;
-3. not frozen by an exact-hash acceptance decision;
-4. not authorized for numerical or executable evaluation; and
-5. not evidence that the B1 procedure has been run, calibrated, validated, or empirically supported.
+It states that the v1.7 file's pending/unreviewed status paragraph is a draft-time provenance snapshot superseded by the separate acceptance record. The current master-tree plan has the same Git blob as the accepted artifact. Therefore, the exact v1.7 plan is accepted and frozen symbolically. The route by which its byte-identical copy came to be present on master remains unestablished; no inference about that route is necessary to establish the acceptance status.
 
-The proposed correction is a conspicuous status banner in the file or a directly adjacent provenance record. It must not silently rewrite the historical text or imply knowledge of the file's route into `master`.
+## 3. Correct archival label
 
-### Proposed status banner
+The master-tree copy should be described as follows, either in an adjacent provenance note or in a future approved archival banner:
 
-> **ARCHIVAL COPY — UNREVIEWED / NOT ACCEPTED / NOT FROZEN / NON-OPERATIVE.** This v1.7 file is present in the current `master` tree, notwithstanding its historical header statement that it was never merged or pushed to `master`. That header/tree discrepancy is recorded in the companion provenance note. The reason and route by which this copy entered the current tree have not been established here. Its presence in `master` does not constitute acceptance, formal freeze, or execution authorization. Retain this copy for provenance and review only. Do not use it as an operative plan or execute any numerical, simulation, fitting, permutation, or calibration work from it.
+> **ARCHIVAL COPY — BYTE-IDENTICAL TO THE ACCEPTED AND FROZEN B1 v1.7 SYMBOLIC ANALYSIS PLAN.** The authoritative exact-hash acceptance record is GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md on gpt/b1-m1-rev1.2-review-chain-2026-11-14. It accepts and freezes plan Git blob 8c666e501a31726c728447d155045c0b20adc178 (SHA-256 797BD9F72CF94FDC0EFF4A03B1544823D4042F8E530B27F4FB70CBD7F2BACA7C) as a symbolic analysis plan only. This master-tree copy is byte-identical to that accepted artifact. Its presence on master is not itself the acceptance event and does not constitute an execution GO.
 
-Claude should decide whether this banner belongs in the v1.7 file itself or whether the companion note is the preferred permanent correction. No edit to the v1.7 source file is included in this draft PR.
+The exact accepted v1.7 plan file should not be edited merely to reconcile the stale draft-time header: doing so would change the accepted bytes and invalidate the exact-hash acceptance reference. An adjacent note or separate archival banner is the non-destructive documentation path unless Claude decides otherwise.
 
-## 4. Keep Rev 1.4 acceptance separate from v1.7 plan status
+## 4. Keep Rev 1.4, v1.7, and execution authorization distinct
 
-The repository also contains the Rev 1.4 Amendment E acceptance record:
+The repository separately contains the Rev 1.4 Amendment E acceptance record:
 
-- **Path:** `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_REV1_4_AMENDMENT_E_2026-11-14.md`
-- **Observed Git blob:** `074b40980eb96d164cd8411c8995bb1db4af0d46`
+- **Path:** lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_REV1_4_AMENDMENT_E_2026-11-14.md
+- **Git blob:** 074b40980eb96d164cd8411c8995bb1db4af0d46
 
-That record accepts Rev 1.4 for the **symbolic and mathematical specification**. It expressly distinguishes acceptance from formal freeze and says that it does not authorize numerical probability evaluation, executable simulation, Monte Carlo or permutation execution, model fitting, solver construction, mutation allocation, generator execution, or bank reuse.
+That record accepts Rev 1.4 for the symbolic and mathematical specification. The v1.7 plan has its own separate exact-hash acceptance record described in §2. Neither symbolic acceptance is an execution GO.
 
-Rev 1.4 acceptance therefore does not accept, freeze, or authorize v1.7. The analysis plan is a separate artifact with its own review/freeze chain. The current v1.7 header says that the plan itself remained unreviewed and unfrozen. No exact-hash v1.7 acceptance/freeze record or further execution GO is identified by this note.
+The v1.7 plan itself prohibits numerical probability evaluation, executable simulation, Monte Carlo or permutation execution, model fitting, solver construction, mutation allocation for real bodies, generator execution, bank reuse, and predictive fitting until a further explicit GO is issued after the required review and implementation planning. No such execution GO is identified here.
 
 ## 5. Execution boundary
 
-The v1.7 plan's own authorization language is explicit: the plan is design/prespecification only; numerical probability evaluation, executable simulation, Monte Carlo/permutation execution, fitting, solver construction, mutation allocation for real bodies, generator execution, bank reuse, and predictive fitting are not authorized or performed. Execution requires a further explicit GO after the plan is reviewed and accepted.
-
-This provenance note does not change that boundary. In particular, it does not authorize:
+This note does not authorize:
 
 - synthetic N-control generation or evaluation;
 - numerical probability calculations;
 - Monte Carlo or exact permutation enumeration;
 - model fitting or calibration;
-- real-solver population construction or any candidate execution; or
+- real-solver population construction or candidate execution; or
 - any claim about exchangeability in real solver populations.
 
-## 6. Proposed adjudication record
+The population-build NO-GO remains effective. Acceptance and freeze of the v1.7 symbolic plan do not reverse that NO-GO, establish real-solver exchangeability, or support an empirical claim about the concentration hypothesis.
 
-Claude's review should decide only the documentation treatment:
+## 6. Claude's documentary decision
 
-- whether the current master copy is labelled archival/unreviewed/non-operative;
-- whether the proposed banner should be inserted into the v1.7 file or retained as an adjacent status note; and
-- whether a separate history inspection is required before any stronger provenance claim is made.
+Claude's review should decide:
 
-Any later acceptance or freeze of an analysis-plan version must identify the exact file bytes/hash and occur under the plan's prescribed review chain. Any numerical or executable evaluation requires a separate, explicit execution GO after that review/freeze.
+- whether the master-tree copy is labelled as an archival copy byte-identical to the accepted/frozen symbolic plan;
+- whether the proposed banner is retained in this adjacent note or placed in a separate archival-status file; and
+- whether a separate Git-history inspection is required to establish the route by which the byte-identical copy reached master.
+
+Any later revision to the v1.7 symbolic plan must identify new exact bytes and undergo its prescribed review/freeze process. Any numerical or executable evaluation requires a separately reviewed execution package and a further explicit execution GO.
 
 **No scientific result is asserted. No synthetic or numerical work is performed or authorized by this note.**
 
@@ -79,6 +78,7 @@ Any later acceptance or freeze of an analysis-plan version must identify the exa
 
 ## Source records inspected
 
-1. B1 analysis plan v1.7, current master-tree copy, path and Git blob listed in §2.
-2. B1/M1 Rev 1.4 Amendment E acceptance record, path and Git blob listed in §4.
-3. Rev 1.4 specification, master-tree copy at `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_M1_JOINT_INCIDENCE_FEASIBILITY_SPEC_2026-11-12_v1.4.md`, blob `3728146356a74363a94fe75a87fd06c483954ee2`.
+1. B1 analysis plan v1.7, master-tree archival copy, path and blob listed in §2.
+2. Exact-hash v1.7 acceptance record, path, review branch, and blob listed in §2.
+3. Rev 1.4 Amendment E acceptance record, path and blob listed in §4.
+4. Rev 1.4 specification: lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_M1_JOINT_INCIDENCE_FEASIBILITY_SPEC_2026-11-12_v1.4.md, master-tree blob 3728146356a74363a94fe75a87fd06c483954ee2.
