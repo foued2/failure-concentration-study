@@ -55,7 +55,7 @@ Accordingly, “the only feasible shape has the maximum at 7” is accurate only
 
 ### 3.2 Canonical frontier
 
-The canonical capacity vector is `(8,8,8,8,8,8,8,4)`, with total capacity 60. The final stratum in this vector is the distinguished capacity-four stratum.
+The canonical capacity vector is `(8,8,8,8,8,4,8,8)`, with total capacity 60. The final stratum in this vector is the distinguished capacity-four stratum.
 
 **At k=53**, total unused capacity is 7. Let `d_6` be the deficit in the distinguished capacity-four stratum. The seven capacity-eight strata have nonnegative deficits summing to `7 - d_6`.
 
@@ -72,7 +72,7 @@ For a fixed `d_6`, the labelled-vector count is the weak-composition count `bino
 
 `p(7) + p(6) + p(5) + p(4) + p(3) = 15 + 11 + 7 + 5 + 3 = 41`.
 
-Exactly one labelled allocation has maximum 7: the seven capacity-eight strata each contain 7 failures and the capacity-four stratum contains 4, giving `(7,7,7,7,7,7,7,4)`. Every other allocation has at least one capacity-eight stratum full, so its maximum is 8. The 3,396 labelled allocations therefore divide into **one allocation with maximum 7 and 3,395 with maximum 8**. The attainable concentration values at k=53 are exactly `C_D ∈ {7/53, 8/53}`.
+Exactly one labelled allocation has maximum 7: the seven capacity-eight strata each contain 7 failures and the capacity-four stratum contains 4, giving `(7,7,7,7,7,4,7,7)`. Every other allocation has at least one capacity-eight stratum full, so its maximum is 8. The 3,396 labelled allocations therefore divide into **one allocation with maximum 7 and 3,395 with maximum 8**. The attainable concentration values at k=53 are exactly `C_D ∈ {7/53, 8/53}`.
 
 The value `29/53` is impossible under these capacities: no stratum can contain more than 8 failures.
 
