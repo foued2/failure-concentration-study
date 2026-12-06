@@ -170,8 +170,8 @@ After canonical status is resolved under the adopted Stage 2 v3 rules:
 |---|---:|---|
 | PASS | 1 | Correct result under the frozen execution profile |
 | FAIL — semantic/result cause | 0 | Wrong/invalid result, candidate exception, or candidate crash |
-| FAIL — bounded-resource cause | 0 | Verified wall-time, memory-budget, output-byte, process, guest-disk/temp, handle, or separately adopted CPU-budget breach |
-| FAIL — candidate-induced substrate fault | 0 | Directly verified candidate-attributable breach of a frozen contract/resource limit, established by trusted supervisor telemetry under Stage 2 v3 §2.4 |
+| FAIL — bounded-resource cause | 0 | Trusted telemetry directly verifies that a candidate-owned resource breached the frozen wall-time, memory, output-byte, process, guest-disk/temp, handle, or separately adopted CPU budget; use the specific limit cause code |
+| FAIL — candidate-induced substrate fault | 0 | Distinct downstream substrate fault only when trusted telemetry links it to a separately verified candidate-attributable frozen-limit breach; never substitute for a more specific resource-limit cause code |
 | UNRESOLVED | No binary value | Supervisor/oracle adjudication ambiguity only; never coerce or impute |
 | NOT OBSERVED — PRE_RELEASE infrastructure | No binary value | Candidate result not observed; retain attempts/retries and phase |
 | NOT OBSERVED — POST_RELEASE infrastructure | No binary value | Exhausted retries or unresolved attribution after an earlier potentially candidate-induced fault; recurrence/family/control evidence alone does not create FAIL |
@@ -302,7 +302,7 @@ The held-out bank is public development data, never sealed. This outcome policy 
 Claude's 2026-12-05 review accepts the following Y-policy choices in substance:
 
 1. The existing B1 v1.7 binary response model is the sole primary model. No three-category alternative is introduced.
-2. PASS maps to Y=1; every valid FAIL, including trusted-telemetry-verified bounded-resource FAIL and the narrowly defined Stage 2 v3 CANDIDATE_INDUCED_SUBSTRATE_FAULT, maps to Y=0 with cause reporting.
+2. PASS maps to Y=1; every valid FAIL, including trusted-telemetry-verified bounded-resource FAIL and a distinct downstream CANDIDATE_INDUCED_SUBSTRATE_FAULT satisfying the separate causal-link requirement, maps to Y=0 with cause reporting.
 3. UNRESOLVED has no binary value, is restricted to supervisor/oracle adjudication ambiguity, and is never coerced, imputed, or dropped.
 4. PRE_RELEASE/POST_RELEASE are distinct. Retries are bounded, triggered only by trusted substrate evidence, and use fresh environments and identical frozen inputs/profile. A retry PASS resolves the invocation only when every earlier infrastructure-invalid attempt is independently adjudicated substrate-only; otherwise the final state is NOT OBSERVED. Candidate-induced FAIL requires direct trusted telemetry of a frozen-contract breach attributable to the candidate; recurrence, failure-family grouping, and passing controls never establish causation.
 5. If either H6 presentation remains NOT OBSERVED after the permitted retry/attribution procedure, the canonical H6 identity is NOT OBSERVED until resolved; only two valid PASS/FAIL/UNRESOLVED statuses enter the adopted H6 aggregator.
