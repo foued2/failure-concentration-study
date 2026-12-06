@@ -28,6 +28,8 @@ The acceptance record's exact decision is:
 
 > **ACCEPTED AND FROZEN AS A SYMBOLIC ANALYSIS PLAN. This is not an execution GO.**
 
+**Joint-consent caveat.** The exact-hash acceptance record establishes GPT's acceptance and freeze of the v1.7 artifact as a symbolic analysis plan. It does not establish that Claude separately completed a full substantive review or independently accepted the v1.7 content. The acceptance record itself states that the substantive adjudication and final acceptance in that record were GPT's and that the joint-consent provenance gap remains open. That separate gap remains open pending independent source evidence or a separate decision establishing the required joint consent. This caveat does not negate GPT's exact-hash acceptance, alter the accepted v1.7 bytes, or create an execution GO.
+
 It states that the v1.7 file's pending/unreviewed status paragraph is a draft-time provenance snapshot superseded by the separate acceptance record. The current master-tree plan has the same Git blob as the accepted artifact. Therefore, the exact v1.7 plan is accepted and frozen symbolically. The route by which its byte-identical copy came to be present on master remains unestablished; no inference about that route is necessary to establish the acceptance status.
 
 ## 3. Correct archival label
