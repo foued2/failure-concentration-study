@@ -127,7 +127,7 @@ The raw status vocabulary is:
 
 | Raw status | Definition | Candidate outcome? |
 |---|---|---|
-| PASS | Valid candidate execution; trusted worker captures a return whose exact runtime type is built-in int (not bool or an int subclass), whose value equals the verified pinned oracle; no frozen limit was breached and evidence is complete | Yes |
+| PASS | Valid candidate execution; trusted worker captures a return whose exact runtime type is built-in int (not bool or an int subclass), whose value equals the verified pinned oracle; no frozen candidate-budget limit was breached; every relevant candidate-budget detector is proven complete for the attempt; and evidence is complete | Yes |
 | FAIL | A validly attributed violation of the frozen exact-int/bounded-execution contract: wrong value; malformed, unrecognized, missing, or non-exact-int candidate return; candidate exception/crash; or a directly telemetry-verified candidate-attributable breach of a frozen contract/resource limit under §2.4 | Yes |
 | UNRESOLVED | Narrow supervisor/oracle adjudication ambiguity after a valid exact-int candidate result, complete evidence, and verified substrate; never a label for malformed candidate output or missing candidate evidence | No binary Y value |
 | INFRASTRUCTURE_FAILURE | Trusted substrate/evidence failure prevents valid candidate adjudication; always tagged PRE_RELEASE or POST_RELEASE | No |
@@ -539,7 +539,7 @@ All above repository sources were inspected at master commit `95d1a7dd13c97045af
 - Job Object basic accounting, including user/kernel CPU time and active/terminated process counts: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information
 - Job memory notification limits: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_notification_limit_information
 - Guest commit counters and page-size conversion: https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-performance_information
-- Completion-port notification delivery: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_associate_completion_port
+- Completion-port notification delivery, including suppression of JOB_OBJECT_MSG_NOTIFICATION_LIMIT when the triggering process has not yet reported its process identifier: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_associate_completion_port
 - Querying job limit violations: https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_limit_violation_information
 - Terminating all processes in a job: https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-terminatejobobject
 
