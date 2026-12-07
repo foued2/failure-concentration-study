@@ -23,6 +23,8 @@ Acceptance in substance of an earlier version or rule does not adopt these revis
 
 The memorandum's closing statements that its PR remains open, draft, or unmerged are stale. PR #28 was merged; its merge commit is `5d953e2208bc7e9b7837be9f74809d4c716266c6`. The separate PR-state wording near the Branch G ruling is stale for the same reason. PR #28's merge does not mean that the Measurement/D6 or H6 draft files were adopted.
 
+The memorandum also makes two inaccurate claims that the editorial corrections are already included: the opening status paragraph (line 3) says “the two requested editorial corrections are included in this revision,” and the Branch G source-record paragraph (line 237) says the same. Those assertions are false in the merged exact bytes: the current Measurement/D6 and H6 files remain labeled as adopted there, and the PR-state text still calls PR #28 open/draft/unmerged. The corrections described in this corrigendum were not included in the merged memorandum revision.
+
 The correct distinction is:
 
 - **Adopted and effective:** the population-build NO-GO disposition and associated Branch G ruling recorded by the memorandum.
