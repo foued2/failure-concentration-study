@@ -334,7 +334,7 @@ The 15 Stage 1 valid candidate source texts were reported as having identical no
 Source provenance for the records listed below:
 - B1 v1.7 plan, recovery/identity records, owner identity acceptance, v3 manifests/audit, and adopted H6/D6 records were read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`.
 - The v1.7 acceptance record was read from branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
-- The current Stage 2 v3 proposal (Git blob `49785ff24b1214283cd6b99f90bbcdc34f312ab0`, PR #26 head `86275a9eb403d40e836667b9d5a0217f74d80aad`) is recorded on branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains contingent, awaits fresh exact-blob GPT 2 review and Claude's decision, and is not an adopted source policy.
+- The current Stage 2 v3 proposal (Git blob `49785ff24b1214283cd6b99f90bbcdc34f312ab0`, PR #26 head `f3e01243e5d202b565f3e23631f802421b3f3da5`) is recorded on branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains contingent, awaits fresh exact-blob GPT 2 review and Claude's decision, and is not an adopted source policy.
 
 - B1 v1.7 symbolic analysis plan — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, blob `8c666e501a31726c728447d155045c0b20adc178`.
 - v1.7 acceptance record — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
@@ -345,4 +345,4 @@ Source provenance for the records listed below:
 - v3 78-ID audit — `reviews/analytical-validity-2026-11-18/B1_78_IDENTITY_AUDIT_2026-11-21_v3.md`, blob `87e1fba0d0a2528caa766aa9785bfed41a9119cf`.
 - Adopted H6 canonical-outcome record — `reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md`, blob `f72e440289796a5c928afa8fe18fcd0d2cd7feaa`.
 - Adopted measurement/D6 addendum — `reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md`, blob `e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3`.
-- Stage 2 v3 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md`, current Git blob `49785ff24b1214283cd6b99f90bbcdc34f312ab0` at PR #26 head `86275a9eb403d40e836667b9d5a0217f74d80aad`; contingent, awaits fresh exact-blob GPT 2 review and Claude's decision, and is not adopted. Stage 2 v2 is retained as its historical predecessor.
+- Stage 2 v3 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md`, current Git blob `49785ff24b1214283cd6b99f90bbcdc34f312ab0` at PR #26 head `f3e01243e5d202b565f3e23631f802421b3f3da5`; contingent, awaits fresh exact-blob GPT 2 review and Claude's decision, and is not adopted. Stage 2 v2 is retained as its historical predecessor.
