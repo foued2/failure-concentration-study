@@ -23,7 +23,7 @@ The scientific disposition remains **NOT ESTABLISHED**. The central population c
 - PR #23's proposed C2 root remains unissued pending a fresh owner attestation and R2 archive/allocation evidence. PR #29's B1 provenance/scope documents remain drafts pending independent review and the reserved adoption decision.
 - PR #24 is a trial-only coordination channel and is intentionally not to be merged during its trial. It does not automatically invoke reviewers or grant decision authority.
 
-The controlling NO-GO and documentary status records are [the population-build memo](reviews/analytical-validity-2026-11-18/LC518_B1_POPULATION_BUILD_GO_NO_GO_MEMO_2026-12-05.md), [the Stage 2 v3 policy draft](reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md), and [the Y-policy v2 draft](reviews/analytical-validity-2026-11-18/LC518_B1_78_RECORD_Y_POLICY_V2_DRAFT_2026-12-05.md). None is an execution GO.
+The controlling status is recorded in merged [PR #28](https://github.com/foued2/failure-concentration-study/pull/28) and the [Stage 2 v3 policy draft](reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md); the Y-policy v2 review target is tracked in [PR #27](https://github.com/foued2/failure-concentration-study/pull/27). None is an execution GO.
 
 ## Repository map
 
