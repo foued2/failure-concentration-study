@@ -70,7 +70,7 @@ Claude's review should decide:
 
 - whether the master-tree copy is labelled as an archival copy byte-identical to the accepted/frozen symbolic plan;
 - whether the proposed banner is retained in this adjacent note or placed in a separate archival-status file; and
-- whether to record PR #18 merge commit `6feda0397e4b9ba55c1b249426131e3ba0be2589` as the established route into `master`, while preserving the earlier integration-branch origin as unresolved.
+- whether the note clearly preserves the unresolved earlier origin on the PR #18 integration branch and the separate joint-consent provenance caveat. The route into `master` through PR #18 merge commit `6feda0397e4b9ba55c1b249426131e3ba0be2589` is already established by the merge and identical master blob; it is not an open decision for Claude to make. Any new evidence that resolves the earlier-origin or joint-consent questions must be recorded as a separate, source-backed decision and must not reopen the established transfer route.
 
 Any later revision to the v1.7 symbolic plan must identify new exact bytes and undergo its prescribed review/freeze process. Any numerical or executable evaluation requires a separately reviewed execution package and a further explicit execution GO.
 
