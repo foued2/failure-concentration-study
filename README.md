@@ -13,6 +13,18 @@ The repository contains completed historical analyses, but the central populatio
 
 The detailed evidence and correction of Claude's 2026-11-21 full-repository challenge are recorded in reviews/CLAUDE_FULL_REPO_CHALLENGE_ADJUDICATION_2026-11-21.md.
 
+## Current governance and review status (2026-12-07)
+
+The scientific disposition remains **NOT ESTABLISHED**. The central population claim has not passed its identification, provenance, support, and power gates. Documentary corrections and PR merges do not authorize population construction, candidate execution, simulation, fitting, permutation, calibration, or scientific inference.
+
+- PRs [#28](https://github.com/foued2/failure-concentration-study/pull/28), [#30](https://github.com/foued2/failure-concentration-study/pull/30), and [#31](https://github.com/foued2/failure-concentration-study/pull/31) are merged. They record the population build GO/NO-GO memorandum, corrected capacity-frontier mathematics, and the capacity addendum pointer. Their dispositions do not authorize execution.
+- PR #26's Stage 2 v3 policy remains a **draft, not adopted or operative**. Memory enforcement is **NOT VERIFIED**, output capture is **BLOCKED**, and timeout/memory outcome policy is **NOT ADOPTED**. The policy's required engineering evidence has not been produced.
+- PR #27's Y-policy v2 remains a **draft and unadopted**. It depends on the exact Stage 2 v3 policy and cannot authorize Y coding or outcome collection.
+- PR #23's proposed C2 root remains unissued pending a fresh owner attestation and R2 archive/allocation evidence. PR #29's B1 provenance/scope documents remain drafts pending independent review and the reserved adoption decision.
+- PR #24 is a trial-only coordination channel and is intentionally not to be merged during its trial. It does not automatically invoke reviewers or grant decision authority.
+
+The controlling NO-GO and documentary status records are [the population-build memo](reviews/analytical-validity-2026-11-18/LC518_B1_POPULATION_BUILD_GO_NO_GO_MEMO_2026-12-05.md), [the Stage 2 v3 policy draft](reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md), and [the Y-policy v2 draft](reviews/analytical-validity-2026-11-18/LC518_B1_78_RECORD_Y_POLICY_V2_DRAFT_2026-12-05.md). None is an execution GO.
+
 ## Repository map
 
 - PROTOCOL.md and FREEZE.md: historical v0.1 protocol and freeze record.
