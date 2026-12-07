@@ -1,7 +1,7 @@
 # LC518 population-build NO-GO memorandum — documentary correction
 
-**Date:** 2026-12-07  
-**Status:** DRAFT FOR CLAUDE REVIEW — NOT ADOPTED  
+**Date:** 2026-12-07
+**Status:** DRAFT FOR CLAUDE REVIEW — NOT ADOPTED
 **Purpose:** Correct documentary status and PR-state statements in the merged 2026-12-05 memorandum without changing its adopted population-build NO-GO disposition.
 
 ## 1. Exact source memorandum and authority boundary
