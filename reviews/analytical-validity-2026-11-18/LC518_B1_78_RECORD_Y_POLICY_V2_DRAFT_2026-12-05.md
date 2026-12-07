@@ -91,7 +91,7 @@ For each candidate/version and each raw held-out presentation, preserve every at
 
 ### 3.1 Valid terminal candidate outcomes and exact-int contract
 
-The candidate entry point must return a value whose exact runtime type is the required built-in integer type. In Python, the trusted worker checks type(value) is int; bool is rejected even though it is a subclass of int. The worker inspects the returned object directly before constructing the authenticated result envelope. Candidate stdout/stderr is not the return-value channel.
+The candidate-child adapter checks the returned object’s exact runtime type against the pinned interpreter’s built-in integer type identity before encoding the bounded result receipt; bool is rejected even though it is a subclass of int. The trusted worker does not inspect a live candidate object: only after candidate-child termination does it validate the authenticated receipt, including its source, process-instance, attempt, boundary, and runtime bindings, before constructing the trusted result envelope. Candidate stdout/stderr is not the return-value channel.
 
 - A wrong integer value is FAIL — WRONG_RESULT.
 - A non-integer, bool, None, missing return, or otherwise non-exact-int candidate return is FAIL — INVALID_RETURN_TYPE. A malformed or unauthenticated trusted worker result envelope is an infrastructure/evidence failure, not a candidate FAIL.
@@ -334,7 +334,7 @@ The 15 Stage 1 valid candidate source texts were reported as having identical no
 Source provenance for the records listed below:
 - B1 v1.7 plan, recovery/identity records, owner identity acceptance, v3 manifests/audit, and the current H6/D6 draft records were read from master commit `95d1a7dd13c97045af01dead1bb548e2759f7b29`.
 - The v1.7 acceptance record was read from branch `gpt/b1-m1-rev1.2-review-chain-2026-11-14`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
-- The current Stage 2 v3 proposal (Git blob `c4f4d4b9221a43a6930b24cbc42b3c21826cf473`, PR #26 head `149bfc9c748cf6fc70338de6ac2f5eaf5c4da129`) is recorded on branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains contingent, awaits fresh exact-blob GPT 2 review and Claude's decision, and is not an adopted source policy.
+- The current Stage 2 v3 proposal (Git blob `843fd47c7e4ea4cdbb84f2d35dad878b7962b0e7`, PR #26 head `a76eefc4e95db60fe87798e53a37f406c0ef4171`) is recorded on branch `gpt/stage2-execution-status-policy-draft-2026-12-05`; it remains contingent, awaits fresh exact-blob GPT 2 review and Claude's decision, and is not an adopted source policy.
 
 - B1 v1.7 symbolic analysis plan — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, blob `8c666e501a31726c728447d155045c0b20adc178`.
 - v1.7 acceptance record — `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/GPT_ACCEPTANCE_RECORD_B1_ANALYSIS_PLAN_V1.7_2026-11-14.md`, blob `ea51d72f4f85c5d832d72add561b4c93472c364a`.
@@ -345,4 +345,4 @@ Source provenance for the records listed below:
 - v3 78-ID audit — `reviews/analytical-validity-2026-11-18/B1_78_IDENTITY_AUDIT_2026-11-21_v3.md`, blob `87e1fba0d0a2528caa766aa9785bfed41a9119cf`.
 - Proposed H6 canonical-outcome decision (DRAFT FOR CLAUDE REVIEW — NOT ADOPTED) — `reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md`, blob `f72e440289796a5c928afa8fe18fcd0d2cd7feaa`.
 - Proposed measurement/D6 addendum (DRAFT FOR CLAUDE REVIEW — NOT ADOPTED) — `reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md`, blob `e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3`.
-- Stage 2 v3 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md`, current Git blob `c4f4d4b9221a43a6930b24cbc42b3c21826cf473` at PR #26 head `149bfc9c748cf6fc70338de6ac2f5eaf5c4da129`; contingent, awaits fresh exact-blob GPT 2 review and Claude's decision, and is not adopted. Stage 2 v2 is retained as its historical predecessor.
+- Stage 2 v3 proposal — `reviews/LC518_CoinChange_Preflight_Review_2026-12-01/STAGE2_EXECUTION_AND_STATUS_POLICY_V3_DRAFT_2026-12-05.md`, current Git blob `843fd47c7e4ea4cdbb84f2d35dad878b7962b0e7` at PR #26 head `a76eefc4e95db60fe87798e53a37f406c0ef4171`; contingent, awaits fresh exact-blob GPT 2 review and Claude's decision, and is not adopted. Stage 2 v2 is retained as its historical predecessor.
