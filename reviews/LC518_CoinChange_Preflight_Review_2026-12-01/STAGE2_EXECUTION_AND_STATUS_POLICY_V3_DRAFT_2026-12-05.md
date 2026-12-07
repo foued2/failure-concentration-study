@@ -150,7 +150,25 @@ The minimum named CPython C-API routes are `Py_NewInterpreter()` and `Py_NewInte
 
 **Authenticated denial attestation and trust root.** Each route-specific result is attested by the trusted host-side supervisor/evidence-writer identity using an asymmetric signature. Its private signing key is held by that host-side identity and is inaccessible to the candidate, trusted worker, and all candidate descendants. Pin the corresponding public-key fingerprint in the trusted launch configuration outside the writable evidence directory. There is one signer: the trusted supervisor and host OS are the root of trust; this design claims no independence from them. A local HMAC or hash chain may protect integrity/order but is not authentication and cannot substitute for the signature.
 
-The signed attestation must include: (1) exact runtime/build hash; (2) exact capability-inventory hash; (3) policy hash; (4) test/probe hash; (5) protected observer hash; (6) independent verifier hash; (7) route/API identity; (8) candidate-child process-instance identity and attempt/run identity; (9) raw state/allocation evidence references and hashes; (10) result; (11) ordered event sequence and trusted monotonic times; (12) signing key ID; and (13) signature. Missing or ambiguous fields invalidate the attestation.
+The signed attestation has these required fields:
+
+| Field | Required value |
+| --- | --- |
+| Runtime/build hash | Exact pinned runtime and executable build for this launch |
+| Capability-inventory hash | Exact complete inventory used by the launch gate |
+| Policy hash | Exact denial and gate policy version |
+| Test/probe hash | Exact route-specific test and, when applicable, isolated fixture-probe identity |
+| Observer hash | Exact protected observer implementation |
+| Independent-verifier hash | Exact separately implemented verifier |
+| Route/API | Exact interpreter-creation route under test |
+| Child identity | Candidate-child process-instance identity, attempt ID, and run ID |
+| State evidence | Hashes and references to protected raw request, denial, allocation/lifecycle, and interpreter-identity events |
+| Result | Explicit result such as `DENIED_BEFORE_ALLOCATION`, `ALLOCATION_OBSERVED`, or `NOT_OBSERVED` |
+| Sequence | Ordered event sequence numbers and trusted monotonic timestamps |
+| Key ID | Identifier for the pinned supervisor public key |
+| Signature | Asymmetric signature over the canonical encoding of all fields above |
+
+Missing, ambiguous, stale, or mismatched fields invalidate the attestation.
 
 The observer captures the route request, denial dispatch, and allocation/lifecycle boundary events through a protected channel outside the candidate process. Before/after interpreter snapshots alone cannot prove that no transient state was allocated and destroyed. For each route, the evidence must either capture the allocation boundary and relevant lifecycle events or independently establish that denial occurred before the allocator was entered. If neither can be established, the result is NOT OBSERVED. The supervisor signs the evidence and its adjudication; the signature authenticates who asserted the result, not its truth.
 
