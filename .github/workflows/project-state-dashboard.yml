@@ -35,9 +35,9 @@ jobs:
           python-version: "3.13.5"
       - name: Verify pinned evidence blobs and run unit tests
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python -c "from scripts.project_state_dashboard import load_state, verify_evidence; s = load_state('.github/project_state.json'); print('EVIDENCE_REFERENCES_VERIFIED', verify_evidence(s))"
+          python -c "import os; from scripts.project_state_dashboard import load_state, verify_evidence; s = load_state('.github/project_state.json'); print('EVIDENCE_REFERENCES_VERIFIED', verify_evidence(s, os.environ['GITHUB_TOKEN']))"
           python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
 
   refresh-dashboard:
@@ -60,9 +60,9 @@ jobs:
           python-version: "3.13.5"
       - name: Verify pinned evidence blobs and run unit tests
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python -c "from scripts.project_state_dashboard import load_state, verify_evidence; s = load_state('.github/project_state.json'); print('EVIDENCE_REFERENCES_VERIFIED', verify_evidence(s))"
+          python -c "import os; from scripts.project_state_dashboard import load_state, verify_evidence; s = load_state('.github/project_state.json'); print('EVIDENCE_REFERENCES_VERIFIED', verify_evidence(s, os.environ['GITHUB_TOKEN']))"
           python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
       - name: Build dashboard and refresh GitHub issue #38
         env:

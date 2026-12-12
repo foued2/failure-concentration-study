@@ -44,11 +44,11 @@
       "summary": "Closed only for positioning and contribution definition. The scientific proposition remains unproven; this is not an inferential-validity or execution GO.",
       "evidence": [
         {
-          "title": "Adopted P1 inferential nulls and reference-law specification",
-          "path": "reviews/analytical-validity-2026-11-18/LC518_B1_P1_INFERENTIAL_NULLS_AND_REFERENCE_LAW_SPECIFICATION_2026-12-12.md",
-          "blob_sha": "2e1469a658ee6f81466052f91166e2d6858b26f2",
+          "title": "Owner-adopted contribution statement and Gate 0 disposition",
+          "path": "reviews/analytical-validity-2026-11-18/NOVELTY_AND_POSITIONING_REGISTER_2026-11-19.md",
+          "blob_sha": "217acf89641e399a2ede797fd907c5ffcd9dfc43",
           "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
-          "section": "§1"
+          "section": "§§14.2–14.3"
         }
       ]
     },
