@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "repository": "foued2/failure-concentration-study",
+  "dashboard_issue": 38,
+  "project_title": "LC518 — Failure Concentration Study",
+  "project_purpose": "Test whether the version-level maximum-share summary of a prespecified eight-stratum diagnostic failure profile adds predictive information about record-level correctness beyond the exact-cell baseline (q, Z, k_fail, k_unresolved), under leave-one-parent-out evaluation on the fixed public 78-record B1 development bank.",
+  "overall_status": {
+    "status": "NOT_ESTABLISHED",
+    "summary": "The scientific proposition has no positive or negative empirical result. For the existing collection, no valid design-based assignment law or independently justified stochastic reference law has been established; calibrated inference and a Type-I error claim are unsupported.",
+    "evidence": [
+      {
+        "title": "Adopted P1 inferential nulls and reference-law specification",
+        "path": "reviews/analytical-validity-2026-11-18/LC518_B1_P1_INFERENTIAL_NULLS_AND_REFERENCE_LAW_SPECIFICATION_2026-12-12.md",
+        "blob_sha": "2e1469a658ee6f81466052f91166e2d6858b26f2",
+        "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+        "section": "§§1–9"
+      },
+      {
+        "title": "Current repository scientific and Gate 1 status",
+        "path": "README.md",
+        "blob_sha": "8addf78c13ec39468a5e9fa8a13bcbff940cd146",
+        "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+        "section": "Current governance and review status; Gate 1"
+      }
+    ]
+  },
+  "population_build": {
+    "status": "NO_GO",
+    "summary": "The present-design population-build NO-GO remains operative. No parent acquisition, mutation allocation, variant generation, candidate population construction, or execution is authorized. Reopening requires a new proposal and a separate affirmative decision.",
+    "evidence": [
+      {
+        "title": "B1 population-build GO/NO-GO memorandum",
+        "path": "reviews/analytical-validity-2026-11-18/LC518_B1_POPULATION_BUILD_GO_NO_GO_MEMO_2026-12-05.md",
+        "blob_sha": "3df552e0f1982d91956c310fdf866939b6ad1417",
+        "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+        "section": "Decision summary; reopening conditions §8"
+      }
+    ]
+  },
+  "gate_status": [
+    {
+      "name": "Gate 0 — contribution positioning",
+      "status": "CLOSED_LIMITED",
+      "summary": "Closed only for positioning and contribution definition. The scientific proposition remains unproven; this is not an inferential-validity or execution GO.",
+      "evidence": [
+        {
+          "title": "Adopted P1 inferential nulls and reference-law specification",
+          "path": "reviews/analytical-validity-2026-11-18/LC518_B1_P1_INFERENTIAL_NULLS_AND_REFERENCE_LAW_SPECIFICATION_2026-12-12.md",
+          "blob_sha": "2e1469a658ee6f81466052f91166e2d6858b26f2",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "§1"
+        }
+      ]
+    },
+    {
+      "name": "Gate 1 — real LC518 parent/version evidence",
+      "status": "BLOCKED_NOT_ASSESSABLE",
+      "summary": "No selected LC518 parent roster, per-variant diagnostic manifest, or eight-stratum failure/unresolved vectors are available. The README records 0/150 LC518 solver bodies and zero LC518 solver outcomes.",
+      "evidence": [
+        {
+          "title": "Current repository scientific and Gate 1 status",
+          "path": "README.md",
+          "blob_sha": "8addf78c13ec39468a5e9fa8a13bcbff940cd146",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "Current governance and review status; Gate 1"
+        },
+        {
+          "title": "Terminal partial Stage 1 status addendum",
+          "path": "reviews/LC518_CoinChange_Preflight_Review_2026-12-01/ADDENDUM_STAGE1_FINAL_STATUS_2026-12-02.md",
+          "blob_sha": "cd7777c5031ae3d7d850e6ecd850afabca0c2740",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "Stage 1 disposition"
+        }
+      ]
+    }
+  ],
+  "engineering_controls": [
+    {
+      "name": "Memory enforcement",
+      "status": "NOT_VERIFIED",
+      "summary": "Required runtime memory enforcement has not been demonstrated in the integrated candidate runner.",
+      "evidence": [
+        {
+          "title": "Stage 2 v3 and Y-policy v2 adoption record",
+          "path": "reviews/LC518_STAGE2_V3_AND_B1_Y_POLICY_V2_ADOPTION_RECORD_2026-12-08.md",
+          "blob_sha": "f435deb1b7d008c50d657b2a51559a41d6323d34",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "§3 and implementation boundary"
+        }
+      ]
+    },
+    {
+      "name": "Output capture",
+      "status": "BLOCKED",
+      "summary": "No candidate-safe supervisor-only output transport has been demonstrated. A writable host mapping visible to untrusted candidate code is not an acceptable substitute.",
+      "evidence": [
+        {
+          "title": "Output transport status record",
+          "path": "reviews/LC518_CoinChange_Preflight_Review_2026-12-01/output-transport-status.json",
+          "blob_sha": "9aa49f68696adfe08ef070548de2e654cd80e271",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "status; next_gate"
+        }
+      ]
+    },
+    {
+      "name": "Timeout/memory outcome policy",
+      "status": "ADOPTED_UNIMPLEMENTED",
+      "summary": "Adopted as a contingent policy only. Runtime enforcement and integrated implementation remain unverified/unimplemented; this is not a test result or execution authorization.",
+      "evidence": [
+        {
+          "title": "Stage 2 v3 and Y-policy v2 adoption record",
+          "path": "reviews/LC518_STAGE2_V3_AND_B1_Y_POLICY_V2_ADOPTION_RECORD_2026-12-08.md",
+          "blob_sha": "f435deb1b7d008c50d657b2a51559a41d6323d34",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "§3"
+        }
+      ]
+    }
+  ],
+  "pending_requirements": [
+    {
+      "name": "Per-version predictor chronology and outcome-blindness",
+      "status": "BLOCKED_NOT_ASSESSABLE",
+      "summary": "No per-version diagnostic vectors or correctness outcomes establish that C_D was frozen before Y collection/observation or that selection was outcome-blind. A future design must record exposure assignment, freeze time, outcome collection times, and selection rules. P1 rejects post-outcome label-only reassignment as prospective randomization.",
+      "evidence": [
+        {
+          "title": "Adopted P1 inferential nulls and reference-law specification",
+          "path": "reviews/analytical-validity-2026-11-18/LC518_B1_P1_INFERENTIAL_NULLS_AND_REFERENCE_LAW_SPECIFICATION_2026-12-12.md",
+          "blob_sha": "2e1469a658ee6f81466052f91166e2d6858b26f2",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "§8.1"
+        },
+        {
+          "title": "Current repository scientific and Gate 1 status",
+          "path": "README.md",
+          "blob_sha": "8addf78c13ec39468a5e9fa8a13bcbff940cd146",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "Current governance and review status; Gate 1"
+        }
+      ]
+    },
+    {
+      "name": "Reference-law validity for the existing all-channel target",
+      "status": "BLOCKED",
+      "summary": "No valid reference law for calibrated inference on the existing collection is established. The B1 v1.7 proposed permutation is not currently justified for calibrated inference; this is not proof of universal impossibility or that the hypothesis is false.",
+      "evidence": [
+        {
+          "title": "Adopted P1 inferential nulls and reference-law specification",
+          "path": "reviews/analytical-validity-2026-11-18/LC518_B1_P1_INFERENTIAL_NULLS_AND_REFERENCE_LAW_SPECIFICATION_2026-12-12.md",
+          "blob_sha": "2e1469a658ee6f81466052f91166e2d6858b26f2",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "§§1, 6–9"
+        }
+      ]
+    }
+  ],
+  "authority_boundary": "This dashboard reports repository evidence and GitHub metadata. It does not make scientific decisions, adopt proposals, reopen the population-build NO-GO, or authorize parent acquisition, population construction, solver generation/execution, Y coding, simulation, fitting, permutation, calibration, or analysis.",
+  "refresh_policy": "The dashboard issue is refreshed every six hours, after pushes to the default branch, and by manual workflow dispatch from master. Open-PR metadata may lag an individual PR update until the next scheduled refresh."
+}
