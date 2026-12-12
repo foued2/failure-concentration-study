@@ -18,7 +18,7 @@ Claude's decision is that, for B1 measurement, “correctness” is operationali
 
 The owner adopted the complete three-paragraph contribution statement in Novelty and Positioning Register §14.2 without textual modification, including the phrase “record-level correctness” and the null-interpretation rule. The adopted text is reproduced here only to identify exactly what this reconciliation leaves unchanged:
 
-> This study tests whether a version-level maximum-share summary of a prespecified eight-stratum diagnostic failure profile adds incremental predictive information about record-level correctness for engineered solver variants on the fixed, publicly exposed 78-record B1 development bank, beyond the exact-cell baseline (q, Z, k, ℓ), under leave-one-parent-out evaluation with the parent as the independent unit.
+> This study tests whether a version-level maximum-share summary of a prespecified eight-stratum diagnostic failure profile adds incremental predictive information about record-level correctness for engineered solver variants on the fixed, publicly exposed 78-record B1 development bank, beyond the exact-cell baseline `(q, Z, k, ℓ)`, under leave-one-parent-out evaluation with the parent as the independent unit.
 >
 > The index is Berger–Parker dominance (1970) and is not claimed as new. Failure concentration as a phenomenon is established (Almaghairbe & Roper 2015, 2017) and is not claimed as new. Execution-derived signals predicting correctness are established (register §4 rows 9–14) and are not claimed as new. The contribution claimed is the controlled, null-capable test of incremental value in this design.
 >
@@ -108,6 +108,8 @@ This record is an operationalization record, not an amendment to the owner-adopt
 It authorizes no H6 or Measurement/D6 adoption, Y coding, Y matrix creation, outcome collection, candidate execution, parent acquisition, mutation allocation, variant generation, population construction, engineering work, fitting, permutation, calibration, simulation, or scientific inference.
 
 The current population-build NO-GO remains in force. Memory enforcement remains NOT VERIFIED; output capture remains BLOCKED; timeout/memory policy remains adopted but unimplemented. No Luna task is assigned.
+
+The Register's prior-art rows concern execution-derived signals predicting semantic correctness; no derivative wording may claim novelty over, or equivalence with, that literature for the bounded-execution construct.
 
 Claude's operationalization decision is explicitly reversible if the owner objects. Until then, derivative descriptions of B1 should distinguish the owner-adopted phrase “record-level correctness” from its B1-specific operationalization as success under the frozen bounded execution contract. No derivative wording may imply that the owner-adopted statement was textually amended.
 
