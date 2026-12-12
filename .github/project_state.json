@@ -72,6 +72,20 @@
           "section": "Stage 1 disposition"
         }
       ]
+    },
+    {
+      "name": "Gate 4 — power and known-effect recovery",
+      "status": "NOT_STARTED",
+      "summary": "MDE, power, and operating characteristics for the actual B1 pipeline remain unestablished. Recovery of a known B1 predictive effect under a matching known-truth design has not been demonstrated.",
+      "evidence": [
+        {
+          "title": "Current repository scientific and Gate 4 status",
+          "path": "README.md",
+          "blob_sha": "8addf78c13ec39468a5e9fa8a13bcbff940cd146",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "Gate 4 — NOT STARTED"
+        }
+      ]
     }
   ],
   "engineering_controls": [
@@ -153,8 +167,51 @@
           "section": "§§1, 6–9"
         }
       ]
+    },
+    {
+      "name": "H6 canonical-outcome decision",
+      "status": "NOT_ADOPTED",
+      "summary": "The H6 two-presentation aggregation rule remains draft and not adopted. It does not authorize Y-matrix construction or outcome coding.",
+      "evidence": [
+        {
+          "title": "B1 H6 two-presentation canonical-outcome decision record",
+          "path": "reviews/analytical-validity-2026-11-18/LC518_B1_H6_CANONICAL_OUTCOME_DECISION_2026-12-05.md",
+          "blob_sha": "f72e440289796a5c928afa8fe18fcd0d2cd7feaa",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "§0 Status and authority"
+        }
+      ]
+    },
+    {
+      "name": "Measurement/D6 exposure addendum",
+      "status": "NOT_ADOPTED",
+      "summary": "The N=64 primary measurement basis, N=60 sensitivity, and D6 paired-record treatment remain in an unadopted draft addendum. Acceptance in substance is not adoption of the current bytes.",
+      "evidence": [
+        {
+          "title": "B1 diagnostic exposure and D6 paired-record measurement addendum",
+          "path": "reviews/analytical-validity-2026-11-18/LC518_B1_MEASUREMENT_AND_D6_ADDENDUM_2026-12-05.md",
+          "blob_sha": "e65b2991e0d1d94bb4cd9a2e341cbeb850371cf3",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "§0 Status, authority, and non-claims"
+        }
+      ]
+    },
+    {
+      "name": "C2 root issuance and provenance",
+      "status": "NOT_ISSUED",
+      "summary": "The proposed C2 root remains unissued pending a fresh owner attestation and R2 archive/allocation evidence. An administrative-ID proposal is not an issued root.",
+      "evidence": [
+        {
+          "title": "Current repository C2 provenance status",
+          "path": "README.md",
+          "blob_sha": "8addf78c13ec39468a5e9fa8a13bcbff940cd146",
+          "commit_sha": "fcbe8621f4d25b0053259a4e45200d9784700db8",
+          "section": "Current governance and review status; PR #23"
+        }
+      ]
     }
   ],
   "authority_boundary": "This dashboard reports repository evidence and GitHub metadata. It does not make scientific decisions, adopt proposals, reopen the population-build NO-GO, or authorize parent acquisition, population construction, solver generation/execution, Y coding, simulation, fitting, permutation, calibration, or analysis.",
-  "refresh_policy": "The dashboard issue is refreshed every six hours, after pushes to the default branch, and by manual workflow dispatch from master. Open-PR metadata may lag an individual PR update until the next scheduled refresh."
+  "refresh_policy": "The dashboard issue is refreshed every six hours, after pushes to the default branch, and by manual workflow dispatch from master. Open-PR metadata may lag an individual PR update until the next scheduled refresh.",
+  "dashboard_issue_title": "Project Control Center — automatically refreshed state"
 }
