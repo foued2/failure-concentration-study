@@ -27,11 +27,13 @@ def load_state(path):
         state = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise StateError(f"Cannot read project state: {exc}") from exc
-    keys = ("repository", "dashboard_issue", "project_title", "project_purpose", "overall_status", "population_build", "gate_status", "engineering_controls", "pending_requirements", "authority_boundary", "refresh_policy")
+    keys = ("repository", "dashboard_issue", "dashboard_issue_title", "project_title", "project_purpose", "overall_status", "population_build", "gate_status", "engineering_controls", "pending_requirements", "authority_boundary", "refresh_policy")
     if not isinstance(state, dict) or state.get("schema_version") != 1 or any(k not in state for k in keys):
         raise StateError("Invalid project state schema v1")
     if not isinstance(state["dashboard_issue"], int) or state["dashboard_issue"] < 1:
         raise StateError("dashboard_issue must be positive")
+    if not isinstance(state["dashboard_issue_title"], str) or not state["dashboard_issue_title"].strip():
+        raise StateError("dashboard_issue_title must be non-empty")
     for key in ("overall_status", "population_build"):
         validate_record(state[key], key)
     for key in ("gate_status", "engineering_controls", "pending_requirements"):
