@@ -34,7 +34,9 @@ jobs:
         with:
           python-version: "3.13.5"
       - name: Validate curated state and run unit tests
-        run: python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
+        run: |
+          python -c "from scripts.project_state_dashboard import load_state; load_state('.github/project_state.json')"
+          python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
 
   refresh-dashboard:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
@@ -55,7 +57,9 @@ jobs:
         with:
           python-version: "3.13.5"
       - name: Validate curated state and run unit tests
-        run: python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
+        run: |
+          python -c "from scripts.project_state_dashboard import load_state; load_state('.github/project_state.json')"
+          python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
       - name: Build dashboard and refresh GitHub issue #38
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
