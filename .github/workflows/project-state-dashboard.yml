@@ -33,9 +33,11 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13.5"
-      - name: Validate curated state and run unit tests
+      - name: Verify pinned evidence blobs and run unit tests
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         run: |
-          python -c "from scripts.project_state_dashboard import load_state; load_state('.github/project_state.json')"
+          python -c "from scripts.project_state_dashboard import load_state, verify_evidence; s = load_state('.github/project_state.json'); print('EVIDENCE_REFERENCES_VERIFIED', verify_evidence(s))"
           python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
 
   refresh-dashboard:
@@ -56,9 +58,11 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.13.5"
-      - name: Validate curated state and run unit tests
+      - name: Verify pinned evidence blobs and run unit tests
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         run: |
-          python -c "from scripts.project_state_dashboard import load_state; load_state('.github/project_state.json')"
+          python -c "from scripts.project_state_dashboard import load_state, verify_evidence; s = load_state('.github/project_state.json'); print('EVIDENCE_REFERENCES_VERIFIED', verify_evidence(s))"
           python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
       - name: Build dashboard and refresh GitHub issue #38
         env:
