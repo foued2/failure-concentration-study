@@ -10,9 +10,9 @@
 
 This record separates three objects that must not be conflated:
 
-1. finite-collection empirical independence properties, which are deterministic descriptions of a fixed collection;
-2. B1 v1.7's proposed conditional permutation reference law, whose substantive exchangeability condition V1 is not established for the existing LC518 collection; and
-3. a stochastic inferential null for which a test's size or Type-I error rate is defined under an explicit probability law.
+1. \(H_{0,F}^{\mathrm{all}}\): the finite-collection, equal-parent-weighted all-channel empirical independence property;
+2. \(H_{0,F}^{\mathrm{within}}\): the finite-collection, equal-parent-weighted within-parent empirical independence property; and
+3. \(H_0^{\mathrm{perm}}\): B1 v1.7's proposed stochastic conditional-exchangeability/reference-law null.
 
 The finite-collection properties do not, by themselves, create a randomization distribution. A permutation procedure cannot establish its own validity merely by rearranging the observed labels: its reference distribution presupposes the exchangeability condition that must independently be justified.
 
@@ -140,7 +140,7 @@ For the existing LC518 collection, no prospective randomization mechanism for th
 
 ### 7.1 Shared parent effect and the N3 pathway
 
-The §1.2 construction demonstrates that concentration can predict held-out correctness through a shared parent-quality pathway even when the direct concentration coefficient is zero. Claude independently checked the allocation weights \(28r_1^2\), \(64r_1r_2\), and \(28r_2^2\); with \(r_1r_2=1\), the same-stratum probabilities are \(7/15\) at \(a\theta=0\) and \(287/359\) at \(a\theta=\ln 3\).
+The §1.2 construction parameterizes the two stratum weights as \(r_1=e^{a\theta}\) and \(r_2=e^{-a\theta}\), so \(r_1r_2=1\). It demonstrates that concentration can predict held-out correctness through a shared parent-quality pathway even when the direct concentration coefficient is zero. Claude independently checked the allocation weights \(28r_1^2\), \(64r_1r_2\), and \(28r_2^2\); the same-stratum probabilities are \(7/15\) at \(a\theta=0\) and \(287/359\) at \(a\theta=\ln 3\).
 
 This is the N3 pathway. It shows that \(\beta_C=0\) does not imply the all-channel predictive null. Under the finite-collection all-channel target, a real parent-composition pathway makes the null false; it is not automatically a Type-I error. The construction is mathematical, not evidence that this pathway has been measured in the LC518 collection.
 
@@ -197,7 +197,7 @@ For the existing LC518 material:
 
 - the two finite-collection independence statements are descriptive properties, not stochastic nulls with an intrinsic Type-I error rate;
 - B1 v1.7 proposes \(H_0^{\mathrm{perm}}\) and V1, but their validity for the existing natural collection is not established;
-- the existing exposure labels were not prospectively randomized under a documented assignment mechanism;
+- no prospective randomization mechanism for the realized concentration-exposure labels is documented or established;
 - no superpopulation \(G/Q\) model is specified;
 - there is consequently no established calibrated test size or Type-I error rate for the existing collection;
 - Branch D is no-inference and has no empirical content on the existing material beyond Stage 1 provenance;
