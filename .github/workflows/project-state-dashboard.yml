@@ -1,0 +1,70 @@
+name: Project Control Center
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  schedule:
+    - cron: "13 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-control-center
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - name: Check out the proposed implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install pinned CPython 3.13.5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13.5"
+      - name: Verify pinned evidence blobs and run unit tests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -c "import os; from scripts.project_state_dashboard import load_state, verify_evidence; s = load_state('.github/project_state.json'); print('EVIDENCE_REFERENCES_VERIFIED', verify_evidence(s, os.environ['GITHUB_TOKEN']))"
+          python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
+
+  refresh-dashboard:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    timeout-minutes: 5
+    steps:
+      - name: Check out the trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: master
+          persist-credentials: false
+      - name: Install pinned CPython 3.13.5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13.5"
+      - name: Verify pinned evidence blobs and run unit tests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -c "import os; from scripts.project_state_dashboard import load_state, verify_evidence; s = load_state('.github/project_state.json'); print('EVIDENCE_REFERENCES_VERIFIED', verify_evidence(s, os.environ['GITHUB_TOKEN']))"
+          python -m unittest discover -s tests -p 'test_project_state_dashboard.py' -v
+      - name: Build dashboard and refresh GitHub issue #38
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/project_state_dashboard.py --output "$RUNNER_TEMP/PROJECT_STATE.md" --publish-issue
