@@ -5,7 +5,7 @@ from pathlib import Path
 
 API = "https://api.github.com"
 SHA = re.compile(r"^[0-9a-f]{40}$")
-ALLOWED = {"NOT_ESTABLISHED", "NO_GO", "CLOSED_LIMITED", "BLOCKED_NOT_ASSESSABLE", "NOT_VERIFIED", "BLOCKED", "ADOPTED_UNIMPLEMENTED"}
+ALLOWED = {"NOT_ESTABLISHED", "NO_GO", "CLOSED_LIMITED", "BLOCKED_NOT_ASSESSABLE", "NOT_VERIFIED", "BLOCKED", "ADOPTED_UNIMPLEMENTED", "NOT_ADOPTED", "NOT_ISSUED", "NOT_STARTED"}
 
 class StateError(ValueError):
     pass
@@ -79,6 +79,28 @@ def fetch_snapshot(repository, token=None):
         url = match.group(1) if match else ""
     return {"default_branch": branch, "default_branch_sha": sha, "open_pull_requests": sorted(prs, key=lambda p: int(p.get("number", 0)))}
 
+
+def verify_evidence(state, token=None):
+    """Verify each curated Git blob against the Contents API at its pinned commit."""
+    repository = state["repository"]
+    checked = set()
+    for key in ("overall_status", "population_build", "gate_status", "engineering_controls", "pending_requirements"):
+        records = state[key] if isinstance(state[key], list) else [state[key]]
+        for record in records:
+            for item in record["evidence"]:
+                identity = (item["path"], item["commit_sha"], item["blob_sha"])
+                if identity in checked:
+                    continue
+                checked.add(identity)
+                path = urllib.parse.quote(item["path"], safe="/")
+                url = f"{API}/repos/{repository}/contents/{path}?ref={item['commit_sha']}"
+                remote, _ = api(url, token)
+                if not isinstance(remote, dict) or remote.get("sha") != item["blob_sha"]:
+                    actual = remote.get("sha") if isinstance(remote, dict) else "no content object"
+                    raise StateError(f"Evidence blob mismatch or missing source: {item['path']} (expected {item['blob_sha']}, got {actual})")
+    return len(checked)
+
+
 def evidence_link(repo, e):
     url = f"https://github.com/{repo}/blob/{e['commit_sha']}/{e['path']}"
     return f"- [{e['title']}]({url}) — blob SHA {e['blob_sha']} ({e['section']})"
@@ -120,10 +142,16 @@ def render(state, snapshot):
               "Generated view only; linked evidence files govern if the dashboard conflicts with them.", ""]
     return "\n".join(lines)
 
-def publish_issue(repository, number, token, body):
+def publish_issue(repository, number, expected_title, token, body):
     if not token: raise RuntimeError("GITHUB_TOKEN is required to publish")
-    result, _ = api(f"{API}/repos/{repository}/issues/{number}", token, "PATCH", {"body": body})
-    if not isinstance(result, dict) or result.get("number") != number: raise RuntimeError("GitHub did not confirm dashboard issue update")
+    url = f"{API}/repos/{repository}/issues/{number}"
+    current, _ = api(url, token)
+    marker = "<!-- PROJECT_STATE_DASHBOARD_MANAGED_BODY -->"
+    if not isinstance(current, dict) or current.get("title") != expected_title or marker not in (current.get("body") or ""):
+        raise RuntimeError("Refusing to overwrite an issue without the configured title and dashboard marker")
+    result, _ = api(url, token, "PATCH", {"body": body})
+    if not isinstance(result, dict) or result.get("number") != number:
+        raise RuntimeError("GitHub did not confirm dashboard issue update")
     return result
 
 def main(argv=None):
@@ -140,6 +168,8 @@ def main(argv=None):
             if args.publish_issue: raise RuntimeError("Offline snapshots cannot publish")
             snapshot = json.loads(args.snapshot_json.read_text(encoding="utf-8"))
         else:
+            verified = verify_evidence(state, token)
+            print(f"EVIDENCE_REFERENCES_VERIFIED {verified}")
             snapshot = fetch_snapshot(state["repository"], token)
         body = render(state, snapshot)
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +178,7 @@ def main(argv=None):
         print(f"OPEN_PULL_REQUESTS {len(snapshot.get('open_pull_requests', []))}")
         print(f"DEFAULT_BRANCH {snapshot['default_branch']} {snapshot['default_branch_sha']}")
         if args.publish_issue:
-            issue = publish_issue(state["repository"], state["dashboard_issue"], token or "", body)
+            issue = publish_issue(state["repository"], state["dashboard_issue"], state["dashboard_issue_title"], token or "", body)
             print(f"PROJECT_STATE_ISSUE_UPDATED #{issue['number']} {issue.get('html_url', '')}")
     except (StateError, RuntimeError, OSError, ValueError, KeyError, TypeError) as exc:
         print(f"PROJECT_STATE_ERROR: {exc}", file=sys.stderr)
