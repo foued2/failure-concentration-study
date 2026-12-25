@@ -513,6 +513,8 @@ def _resource_pass_evidence_issues(
     if not isinstance(memory_closeout, Mapping):
         issues.append("RESOURCE_MEMORY_CLOSEOUT_MISSING_OR_INVALID")
         memory_closeout = {}
+    pid_route_record = memory_closeout.get("pid_reporting_exception_closure")
+    pid_route = pid_route_record.get("route") if isinstance(pid_route_record, Mapping) else None
     for section, schema in _MEMORY_CLOSEOUT_SCHEMA.items():
         item = memory_closeout.get(section)
         if not isinstance(item, Mapping):
@@ -570,7 +572,7 @@ def _resource_pass_evidence_issues(
         if section == "full_interval_detector_coverage":
             if item.get("coverage_route") not in ("PATH_A", "PATH_B"):
                 issues.append("MEMORY_CLOSEOUT_DETECTOR_ROUTE_INVALID")
-            if route and item.get("coverage_route") != route:
+            if pid_route in ("PATH_A", "PATH_B") and item.get("coverage_route") != pid_route:
                 issues.append("MEMORY_CLOSEOUT_DETECTOR_ROUTE_MISMATCH")
         if section == "peak_current_memory_measurements":
             for field_name in ("source", "job_object_handle_correlation", "units", "scope", "lifecycle_reset_state"):
