@@ -1020,6 +1020,14 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(wrong_ordering_snapshot)},
         )
 
+        forged_ordering_digest = json.loads(json.dumps(record))
+        forged_ordering_digest["event_ordering_evidence"]["evidence_sha256"] = "f" * 64
+        forged_ordering_digest["event_ordering_evidence_sha256"] = "f" * 64
+        self.assertIn(
+            "MULTIPLE_CAUSES_ORDERING_PROOF_CONTENT_HASH_MISMATCH",
+            {x.code for x in validate_status_record(forged_ordering_digest)},
+        )
+
         # bool is a subclass of int and compares equal to 1 in Python.
         # Ordering snapshots must nevertheless contain exact JSON integers.
         bool_sequence_snapshot = json.loads(json.dumps(record))
