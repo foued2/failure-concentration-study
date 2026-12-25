@@ -999,7 +999,7 @@ class OutcomeTests(unittest.TestCase):
             second_runtime="0" * 64
         )
         self.assertIn(
-            "CONCURRENT_EVENTS_RUNTIME_BUILD_MISMATCH",
+            "CONCURRENT_EVENT_CONCURRENT_EVENTS_RUNTIME_BUILD_MISMATCH",
             {x.code for x in validate_status_record(mixed_runtime_exceptions)},
         )
 
@@ -1007,7 +1007,7 @@ class OutcomeTests(unittest.TestCase):
             second_interpreter="subinterpreter-002"
         )
         self.assertIn(
-            "CONCURRENT_EVENTS_INTERPRETER_IDENTITY_MISMATCH",
+            "CONCURRENT_EVENT_CONCURRENT_EVENTS_INTERPRETER_IDENTITY_MISMATCH",
             {x.code for x in validate_status_record(mixed_interpreter_exceptions)},
         )
 
@@ -1019,7 +1019,7 @@ class OutcomeTests(unittest.TestCase):
             "candidate_exception_evidence"
         ]["interpreter_identity"] = "subinterpreter-002"
         self.assertIn(
-            "CONCURRENT_EVENTS_INTERPRETER_IDENTITY_MISMATCH",
+            "CONCURRENT_EVENT_CONCURRENT_EVENTS_INTERPRETER_IDENTITY_MISMATCH",
             {x.code for x in validate_status_record(result_exception_interpreter_mismatch)},
         )
 
