@@ -1,0 +1,185 @@
+{
+  "archive": {
+    "artifact_id": 13210063805,
+    "sha256": "6e6d60c1cb703ed80c1d4fc8191ad764a81b3c06517caeff9db15bf52db2bbe2",
+    "size_bytes": 75523,
+    "workflow_run_id": 41591572358
+  },
+  "cross_bank": {
+    "canonical_overlap": [],
+    "canonical_overlap_count": 0,
+    "disjointness_report_status": "PASS"
+  },
+  "diagnostic_bank": {
+    "canonical_id_recomputation_all_match": true,
+    "canonical_identity_count": 60,
+    "duplicate_pairs": [
+      {
+        "canonical_id": "C-65940c543d6575545f5abb86e66b8e9816523905e87af54c2a79a27abaf43146",
+        "distinct_orders": true,
+        "pair_id": "D6-P01",
+        "raw_input_ids": [
+          "D041",
+          "D042"
+        ],
+        "roles": [
+          "original",
+          "permutation"
+        ],
+        "same_amount": true,
+        "same_coin_multiset": true,
+        "stratum": "D6"
+      },
+      {
+        "canonical_id": "C-6c9b5b34ebdd65d780ebd6adf83c937277b501088edee0081448a0de4dd4d55b",
+        "distinct_orders": true,
+        "pair_id": "D6-P02",
+        "raw_input_ids": [
+          "D043",
+          "D044"
+        ],
+        "roles": [
+          "original",
+          "permutation"
+        ],
+        "same_amount": true,
+        "same_coin_multiset": true,
+        "stratum": "D6"
+      },
+      {
+        "canonical_id": "C-8fcfa1a40dc51d4b77b4f55ae7e40c0742a14b431dca5e48490485f39894fe71",
+        "distinct_orders": true,
+        "pair_id": "D6-P03",
+        "raw_input_ids": [
+          "D045",
+          "D046"
+        ],
+        "roles": [
+          "original",
+          "permutation"
+        ],
+        "same_amount": true,
+        "same_coin_multiset": true,
+        "stratum": "D6"
+      },
+      {
+        "canonical_id": "C-ff58d2d40abaf74197cebe68060ddc2b92c36f9b634618a7c6aa09147fc4fd07",
+        "distinct_orders": true,
+        "pair_id": "D6-P04",
+        "raw_input_ids": [
+          "D047",
+          "D048"
+        ],
+        "roles": [
+          "original",
+          "permutation"
+        ],
+        "same_amount": true,
+        "same_coin_multiset": true,
+        "stratum": "D6"
+      }
+    ],
+    "independent_dp_methods_agree": true,
+    "oracle_1d_dp_matches_all_rows": true,
+    "oracle_2d_dp_matches_all_rows": true,
+    "oracle_join_is_exact_and_first_occurrence_ordered": true,
+    "oracle_row_count": 60,
+    "raw_record_count": 64,
+    "raw_record_sha256_all_match": true,
+    "sorted_canonical_id_sha256": "e4343480a73cba5af48c19db9fac1698a4a1970ead0d5819d9b22a9274a16e91",
+    "stratum_raw_record_counts": {
+      "D1": 8,
+      "D2": 8,
+      "D3": 8,
+      "D4": 8,
+      "D5": 8,
+      "D6": 8,
+      "D7": 8,
+      "D8": 8
+    }
+  },
+  "heldout_bank": {
+    "canonical_id_recomputation_all_match": true,
+    "canonical_identity_count": 78,
+    "duplicate_pairs": [
+      {
+        "canonical_id": "C-22b6be364c68bfb475d20ac4e6111547c34188805fbee30ef94405471526fc9c",
+        "distinct_orders": true,
+        "pair_id": "H6-P01",
+        "raw_input_ids": [
+          "H057",
+          "H058"
+        ],
+        "roles": [
+          "original",
+          "permutation"
+        ],
+        "same_amount": true,
+        "same_coin_multiset": true,
+        "stratum": "H6"
+      },
+      {
+        "canonical_id": "C-188a2a3c0b6404b5f4b11943eb68e1a6355f45a8d35cbb987f4cca6f3af61a92",
+        "distinct_orders": true,
+        "pair_id": "H6-P02",
+        "raw_input_ids": [
+          "H059",
+          "H060"
+        ],
+        "roles": [
+          "original",
+          "permutation"
+        ],
+        "same_amount": true,
+        "same_coin_multiset": true,
+        "stratum": "H6"
+      }
+    ],
+    "independent_dp_methods_agree": true,
+    "oracle_1d_dp_matches_all_rows": true,
+    "oracle_2d_dp_matches_all_rows": true,
+    "oracle_join_is_exact_and_first_occurrence_ordered": true,
+    "oracle_row_count": 78,
+    "raw_record_count": 80,
+    "raw_record_sha256_all_match": true,
+    "sorted_canonical_id_sha256": "01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd",
+    "stratum_raw_record_counts": {
+      "H1": 12,
+      "H2": 12,
+      "H3": 8,
+      "H4": 8,
+      "H5": 10,
+      "H6": 10,
+      "H7": 8,
+      "H8": 12
+    }
+  },
+  "member_sha256": {
+    "diagnostic_bank.json": "13f2e435552b2aa1e0ba88104300b0a1dbc4bb5f8c5061d78a01fe90fc52bc92",
+    "diagnostic_bank.rejections.jsonl": "259a2d076c9e533d3f808d1197d90deae920918f03e99e7fefcb0a22c67fde7a",
+    "diagnostic_oracle_outputs.json": "93eb393c0f56a7ed13a8ef4f1a29286c3aadcc6e5dc76fa59378bb0c1358214e",
+    "heldout_bank.json": "b273c053e874f212f060ff23791f9be445a48203cbbde0ca1b285192093d26d6",
+    "heldout_bank.rejections.jsonl": "ef420f4e56bf15f15bc3f1d9c17838fbbee48c344dbab9e2068efe70260a7d92",
+    "heldout_oracle_outputs.json": "eaae81040424881cc9939e7415a8a5a0328fa870bd2a790d0b4409babd03e244"
+  },
+  "scope": {
+    "Y_matrix_created": false,
+    "candidate_code_executed": false,
+    "scientific_inference_performed": false,
+    "solver_outcomes_consulted": false
+  },
+  "status": "PASS",
+  "verification_provenance": {
+    "github_repository": "foued2/failure-concentration-study",
+    "branch": "gpt/lc518-core-measurement-support-y-validators-2026-12-25",
+    "commit_sha": "85002bf87583579508dd1068f5cb8dfd584176f4",
+    "workflow_run_id": 51796300405,
+    "workflow_run_url": "https://github.com/foued2/failure-concentration-study/actions/runs/51796300405",
+    "job_id": 160129007396,
+    "verifier_path": "lc518_measurement/verify_source_archive.py",
+    "source_archive_artifact_id": 13210063805,
+    "source_archive_workflow_run_id": 41591572358,
+    "verification_type": "read-only historical source-bank and oracle integrity audit",
+    "interpretation_limit": "Verifies archived input/oracle integrity only; it is not solver evaluation, Y coding, or scientific inference."
+  }
+}
