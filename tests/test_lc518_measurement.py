@@ -414,6 +414,36 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(missing_boundary)},
         )
 
+        missing_thread_capture = {
+            **provenance,
+            "result_evidence": valid_result_evidence(),
+        }
+        missing_thread_capture["result_evidence"]["protected_exception_capture"]["interpreter_instances"][0]["path_coverage"]["low_level_thread"] = False
+        self.assertIn(
+            "PROTECTED_CAPTURE_PATH_LOW_LEVEL_THREAD_NOT_COVERED",
+            {x.code for x in validate_status_record(missing_thread_capture)},
+        )
+
+        missing_interpreter_binding = {
+            **provenance,
+            "result_evidence": valid_result_evidence(),
+        }
+        del missing_interpreter_binding["result_evidence"]["protected_exception_capture"]["interpreter_instances"][0]["interpreter_identity"]
+        self.assertIn(
+            "PROTECTED_EXCEPTION_CAPTURE_INTERPRETER_ID_MISSING",
+            {x.code for x in validate_status_record(missing_interpreter_binding)},
+        )
+
+        unproven_subinterpreter_denial = {
+            **provenance,
+            "result_evidence": valid_result_evidence(),
+        }
+        unproven_subinterpreter_denial["result_evidence"]["protected_exception_capture"]["candidate_subinterpreters_denied"] = False
+        self.assertIn(
+            "PROTECTED_EXCEPTION_CAPTURE_SUBINTERPRETERS_NOT_PROVEN_DENIED",
+            {x.code for x in validate_status_record(unproven_subinterpreter_denial)},
+        )
+
         incorrect_value = {
             **provenance,
             "result_evidence": valid_result_evidence(return_value=4, oracle_value=3),
@@ -580,7 +610,10 @@ class OutcomeTests(unittest.TestCase):
             **provenance,
             "uncaught_memory_error_evidence": {
                 **common,
+                "candidate_source_sha256": "b" * 64,
                 "runtime_build_sha256": "a" * 64,
+                "candidate_interpreter_identity": "main-interpreter-001",
+                "thread_identity": "thread-instance-001",
                 "execution_phase": "CANDIDATE_ENTRYPOINT",
                 "event_sequence": 14,
                 "event_monotonic_timestamp_ns": 123456789,
@@ -589,6 +622,18 @@ class OutcomeTests(unittest.TestCase):
                 "exception_receipt": {
                     **common, "event_id": "exception-1",
                     "evidence_sha256": "d" * 64, "signature_sha256": "e" * 64,
+                    "candidate_source_sha256": "b" * 64,
+                    "runtime_build_sha256": "a" * 64,
+                    "interpreter_identity": "main-interpreter-001",
+                    "thread_identity": "thread-instance-001",
+                    "execution_phase": "CANDIDATE_ENTRYPOINT",
+                    "exception_path_type": "DIRECT_INVOCATION",
+                    "capture_dispatch_point": "PROTECTED_NATIVE_BEFORE_PYTHON_HOOK",
+                    "capture_before_python_hook": True,
+                    "native_observer_build_sha256": "f" * 64,
+                    "protected_capture_attestation_sha256": "1" * 64,
+                    "protected_capture_attestation_signature_sha256": "2" * 64,
+                    "capture_signer_public_key_fingerprint": "supervisor-key-fingerprint",
                     "event_sequence": 13, "event_monotonic_timestamp_ns": 123456700,
                     "exception_type_identity": "CPYTHON_BUILTIN_MEMORYERROR",
                 },
