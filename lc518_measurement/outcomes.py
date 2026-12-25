@@ -361,6 +361,8 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
                 issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_LIMIT_NOT_POSITIVE")
             if refusal["allocation_incremental_commit_bytes"] <= 0:
                 issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_ALLOCATION_NOT_POSITIVE")
+            if refusal["job_commit_before_refusal_bytes"] > refusal["m_hard_limit_bytes"]:
+                issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_PRE_REFUSAL_COMMIT_ALREADY_OVER_LIMIT")
             if refusal["projected_job_commit_bytes"] != (
                 refusal["job_commit_before_refusal_bytes"]
                 + refusal["allocation_incremental_commit_bytes"]
