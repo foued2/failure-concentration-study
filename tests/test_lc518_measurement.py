@@ -992,6 +992,37 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(wrong_ordering_snapshot)},
         )
 
+        # bool is a subclass of int and compares equal to 1 in Python.
+        # Ordering snapshots must nevertheless contain exact JSON integers.
+        bool_sequence_snapshot = json.loads(json.dumps(record))
+        bool_sequence_snapshot["concurrent_events"][0]["event_sequence"] = 1
+        bool_sequence_snapshot["concurrent_events"][0]["result_evidence"]["event_sequence"] = 1
+        bool_sequence_snapshot["event_ordering_evidence"] = valid_event_ordering_evidence(
+            bool_sequence_snapshot["concurrent_events"]
+        )
+        bool_sequence_snapshot["event_ordering_evidence"]["event_sequences"]["result-event-001"] = True
+        self.assertIn(
+            "MULTIPLE_CAUSES_ORDERING_SEQUENCES_MISMATCH",
+            {x.code for x in validate_status_record(bool_sequence_snapshot)},
+        )
+
+        bool_timestamp_snapshot = json.loads(json.dumps(record))
+        for event in bool_timestamp_snapshot["concurrent_events"]:
+            event["event_monotonic_timestamp_ns"] = 1
+            nested_key = (
+                "result_evidence" if event["cause_code"] == "WRONG_RESULT"
+                else "candidate_exception_evidence"
+            )
+            event[nested_key]["event_monotonic_timestamp_ns"] = 1
+        bool_timestamp_snapshot["event_ordering_evidence"] = valid_event_ordering_evidence(
+            bool_timestamp_snapshot["concurrent_events"]
+        )
+        bool_timestamp_snapshot["event_ordering_evidence"]["earliest_timestamp_ns"] = True
+        self.assertIn(
+            "MULTIPLE_CAUSES_ORDERING_EARLIEST_TIMESTAMP_MISMATCH",
+            {x.code for x in validate_status_record(bool_timestamp_snapshot)},
+        )
+
         ordered_but_wrong_disposition = {
             **record,
             "event_ordering_disposition": "DETERMINED",
