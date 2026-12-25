@@ -1044,6 +1044,13 @@ def _concurrent_ordering_evidence_issues(
     evidence = record.get("event_ordering_evidence")
     if not isinstance(evidence, Mapping):
         return ["MULTIPLE_CAUSES_ORDERING_PROOF_MISSING"]
+    expected_proof_fields = {
+        "method", "event_ids", "event_sequences",
+        "event_monotonic_timestamps_ns", "earliest_timestamp_ns",
+        "earliest_event_ids", "evidence_sha256",
+    }
+    if set(evidence) != expected_proof_fields:
+        issues.append("MULTIPLE_CAUSES_ORDERING_PROOF_FIELDS_INVALID")
     expected_event_ids = sorted(event_ids)
     expected_sequences = {
         identity["event_id"]: identity["event_sequence"]
@@ -1109,6 +1116,25 @@ def _concurrent_ordering_evidence_issues(
         issues.append("MULTIPLE_CAUSES_ORDERING_PROOF_DIGEST_INVALID")
     if digest != record.get("event_ordering_evidence_sha256"):
         issues.append("MULTIPLE_CAUSES_ORDERING_PROOF_DIGEST_BINDING_FAILED")
+
+    proof_payload = {
+        key: evidence.get(key)
+        for key in (
+            "method", "event_ids", "event_sequences",
+            "event_monotonic_timestamps_ns", "earliest_timestamp_ns",
+            "earliest_event_ids",
+        )
+    }
+    try:
+        proof_canonical_json = _canonical_json(proof_payload)
+    except (TypeError, ValueError):
+        issues.append("MULTIPLE_CAUSES_ORDERING_PROOF_NOT_CANONICAL_JSON")
+    else:
+        calculated_digest = hashlib.sha256(
+            proof_canonical_json.encode("utf-8")
+        ).hexdigest()
+        if digest != calculated_digest:
+            issues.append("MULTIPLE_CAUSES_ORDERING_PROOF_CONTENT_HASH_MISMATCH")
     return issues
 
 
