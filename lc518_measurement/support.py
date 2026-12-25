@@ -12,7 +12,7 @@ import hashlib
 import json
 from typing import Any, Iterable, Mapping
 
-from .concentration import _counts
+from .concentration import RECORDS_PER_STRATUM, _counts
 
 
 class SupportInputError(ValueError):
@@ -35,6 +35,12 @@ class VersionDiagnostics:
                 raise SupportInputError(f"{field_name} must be a non-empty string")
         object.__setattr__(self, "failures", _counts(self.failures, "failures"))
         object.__setattr__(self, "unresolved", _counts(self.unresolved, "unresolved"))
+        for i, (failure_count, unresolved_count) in enumerate(zip(self.failures, self.unresolved)):
+            if failure_count + unresolved_count > RECORDS_PER_STRATUM:
+                raise SupportInputError(
+                    f"failures[{i}] + unresolved[{i}] cannot exceed "
+                    f"{RECORDS_PER_STRATUM} diagnostic records"
+                )
 
     @classmethod
     def from_mapping(cls, value: Mapping[str, Any]) -> "VersionDiagnostics":
