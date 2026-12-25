@@ -1215,8 +1215,12 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                         for item in event_issues:
                             code = item.code if isinstance(item, Issue) else str(item)
                             message = item.message if isinstance(item, Issue) else "Nested event evidence is invalid."
+                            normalized_code = (
+                                code if code.startswith("CONCURRENT_EVENT_")
+                                else "CONCURRENT_EVENT_" + code
+                            )
                             issues.append(Issue(
-                                "CONCURRENT_EVENT_" + code,
+                                normalized_code,
                                 version_id, canonical_id,
                                 f"Concurrent event {event_code} is not independently valid: {message}"
                             ))
