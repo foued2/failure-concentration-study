@@ -1279,6 +1279,11 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                     # accounting remain authoritative and cannot be replaced
                     # by wrapper keys.
                     event_record = dict(record)
+                    # Never inherit one event's evidence from the parent
+                    # aggregate (or another cause slot). Every concurrent
+                    # event must carry its own cause-specific nested receipt.
+                    for evidence_key in CONCURRENT_EVENT_EVIDENCE_KEYS:
+                        event_record.pop(evidence_key, None)
                     for evidence_key in CONCURRENT_EVENT_EVIDENCE_KEYS:
                         if evidence_key in event:
                             event_record[evidence_key] = event[evidence_key]
