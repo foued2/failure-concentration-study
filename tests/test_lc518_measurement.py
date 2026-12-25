@@ -6,6 +6,7 @@ import random
 import copy
 import json
 import math
+import hashlib
 from pathlib import Path
 import unittest
 
@@ -26,6 +27,7 @@ from lc518_measurement.outcomes import (
     PASS,
     UNRESOLVED,
     _manifest_roster,
+    _resource_pass_evidence_issues,
     classify_verified_exact_int_return,
     validate_status_record,
     validate_y_coverage,
@@ -386,6 +388,140 @@ class OutcomeTests(unittest.TestCase):
         self.assertIn(
             "PASS_RETURN_DOES_NOT_MATCH_ORACLE",
             {x.code for x in validate_status_record(incorrect_value)},
+        )
+
+    def test_synthetic_resource_profile_packet_is_structurally_checked_but_not_production_adopted(self):
+        profile = {
+            "profile_kind": "SYNTHETIC_TEST_ONLY",
+            "limits": {
+                "T_WALL": {"threshold": 1000, "units": "milliseconds"},
+                "B_OUTPUT": {"threshold": 2048, "units": "bytes"},
+            },
+        }
+        profile_bytes = json.dumps(
+            profile, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        ).encode("utf-8")
+        profile_sha256 = hashlib.sha256(profile_bytes).hexdigest()
+        interval = {"start_monotonic_ns": 100, "end_monotonic_ns": 200}
+        digest = "a" * 64
+        memory_closeout = {
+            "pid_reporting_exception_closure": {
+                "complete": True, "route": "PATH_A", "evidence_sha256": digest,
+                "all_descendant_creation_routes_covered": True,
+                "candidate_work_blocked_until_pid_registration": True,
+            },
+            "monitoring_continuity": {
+                "complete": True, "evidence_sha256": digest,
+                "initialized_before_candidate_start": True,
+                "continuously_healthy_through_termination": True,
+                "correct_job_object_correlation": True, "continuity_complete": True,
+                "interval_start_ns": 100, "interval_end_ns": 200,
+            },
+            "full_interval_detector_coverage": {
+                "complete": True, "evidence_sha256": digest,
+                "full_interval_covered": True, "transient_crossings_covered": True,
+                "coverage_route": "PATH_A",
+            },
+            "job_object_terminal_closeout": {
+                "complete": True, "evidence_sha256": digest,
+                "notifications_drained": True, "final_limit_violation_queries_valid": True,
+                "accounting_valid": True, "process_membership_valid": True,
+                "event_correlation_valid": True,
+            },
+            "peak_current_memory_measurements": {
+                "complete": True, "evidence_sha256": digest,
+                "peak_measurement_retained": True, "peak_measurement_evaluated": True,
+                "current_measurements_retained": True, "source": "synthetic-test-counter",
+                "job_object_handle_correlation": "synthetic-job-handle",
+                "units": "bytes", "scope": "candidate-job",
+                "lifecycle_reset_state": "no-reset", "interval_start_ns": 100,
+                "interval_end_ns": 200, "peak_value": 10, "current_value": 8,
+            },
+            "positive_no_memory_event": {
+                "complete": True, "evidence_sha256": digest,
+                "affirmative_no_memory_event": True, "no_m_notice_crossing": True,
+                "no_m_hard_refusal": True, "no_uncaught_memory_error": True,
+                "no_guest_commit_exhaustion": True, "no_other_memory_event": True,
+                "no_peak_counter_discrepancy": True, "telemetry_valid": True,
+                "full_interval": True,
+            },
+        }
+        evidence = {
+            "resource_profile_id": "synthetic-profile",
+            "resource_profile_sha256": profile_sha256,
+            "execution_interval": interval,
+            "resource_limit_evidence": {
+                "T_WALL": {
+                    "limit_id": "T_WALL", "threshold": 1000, "units": "milliseconds",
+                    "observed_value": 500, "observation_start_ns": 100,
+                    "observation_end_ns": 200, "coverage_complete": True,
+                    "sample_count": 2, "source_id": "synthetic-wall-monitor",
+                    "evidence_sha256": digest,
+                },
+                "B_OUTPUT": {
+                    "limit_id": "B_OUTPUT", "threshold": 2048, "units": "bytes",
+                    "observed_value": 128, "observation_start_ns": 100,
+                    "observation_end_ns": 200, "coverage_complete": True,
+                    "sample_count": 2, "source_id": "synthetic-output-monitor",
+                    "evidence_sha256": digest,
+                },
+            },
+            "memory_closeout": memory_closeout,
+            "candidate_child_process_instance": "child-1",
+            "candidate_job_object_instance": "job-1",
+            "terminal_attempt_id": "attempt-1",
+            "execution_boundary_id": "boundary-1",
+            "child_exit_state": "NORMAL",
+            "candidate_execution_returned": True,
+            "terminal_closeout": {
+                "candidate_child_process_instance": "child-1",
+                "candidate_job_object_instance": "job-1",
+                "attempt_id": "attempt-1", "execution_boundary_id": "boundary-1",
+                "child_exit_state": "NORMAL", "candidate_execution_returned": True,
+                "end_monotonic_ns": 200, "closeout_sha256": digest,
+            },
+        }
+        issues = _resource_pass_evidence_issues(
+            evidence,
+            profile_registry={"synthetic-profile": profile},
+            allow_synthetic_test_profile=True,
+        )
+        self.assertEqual(issues, [])
+
+        # The same synthetic profile cannot be used by the production PASS path.
+        record = {
+            "version_id": "v", "canonical_id": "c", "status": PASS, "y_value": 1,
+            "cause_code": None, "attempt_ledger_sha256": "a" * 64,
+            "attempt_count": 1, "attempt_limit": 1,
+            "result_evidence": {**valid_result_evidence(), **evidence},
+        }
+        self.assertIn(
+            "RESOURCE_PROFILE_NOT_ADOPTED",
+            {item.code for item in validate_status_record(record)},
+        )
+
+        for section in memory_closeout:
+            altered = {**evidence, "memory_closeout": dict(memory_closeout)}
+            del altered["memory_closeout"][section]
+            codes = set(_resource_pass_evidence_issues(
+                altered,
+                profile_registry={"synthetic-profile": profile},
+                allow_synthetic_test_profile=True,
+            ))
+            self.assertIn(f"MEMORY_CLOSEOUT_FIELD_MISSING:{section}", codes)
+
+        exceeded = {**evidence, "resource_limit_evidence": dict(evidence["resource_limit_evidence"])}
+        exceeded["resource_limit_evidence"]["B_OUTPUT"] = {
+            **exceeded["resource_limit_evidence"]["B_OUTPUT"], "observed_value": 2049,
+        }
+        self.assertIn(
+            "RESOURCE_LIMIT_EXCEEDED:B_OUTPUT",
+            set(_resource_pass_evidence_issues(
+                exceeded,
+                profile_registry={"synthetic-profile": profile},
+                allow_synthetic_test_profile=True,
+            )),
         )
 
     def test_pass_requires_explicit_resource_profile_and_memory_closeout_fields(self):
