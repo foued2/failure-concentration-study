@@ -205,6 +205,43 @@ def fixture_manifest():
     return {"rows": rows}
 
 
+def fixture_verified_oracle_mapping(manifest):
+    """Synthetic mapping fixture; not a production archive-verification result."""
+    manifest_bytes = json.dumps(
+        manifest, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, allow_nan=False,
+    ).encode("utf-8")
+    records = {}
+    for row in manifest["rows"]:
+        canonical_id = row["canonical_id"]
+        raw_ids = list(row["raw_input_ids"])
+        records[canonical_id] = {
+            "canonical_id": canonical_id,
+            "answer": row["oracle_answer_integer"],
+            "source_input_ids": raw_ids,
+            "source_record_sha256s": ["a" * 64 for _ in raw_ids],
+            "canonical_payload_sha256": "b" * 64,
+            "oracle_record_sha256": "c" * 64,
+        }
+    base = {
+        "schema": "LC518_VERIFIED_ORACLE_MAPPING_V1",
+        "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+        "archive_sha256": "6e6d60c1cb703ed80c1d4fc8191ad764a81b3c06517caeff9db15bf52db2bbe2",
+        "oracle_member_sha256": "d" * 64,
+        "records": records,
+    }
+    mapping = {
+        **base,
+        "mapping_sha256": hashlib.sha256(
+            json.dumps(
+                base, sort_keys=True, separators=(",", ":"),
+                ensure_ascii=False, allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest(),
+    }
+    return mapping, manifest_bytes
+
+
 class ConcentrationTests(unittest.TestCase):
     def test_observed_exact_and_zero_convention(self):
         self.assertEqual(observed_concentration([3, 1, 0, 0, 0, 0, 0, 0]), Fraction(3, 4))
@@ -744,8 +781,59 @@ class OutcomeTests(unittest.TestCase):
         # with its own supplied oracle value 9. The manifest says this ID's
         # pinned oracle answer is 3, so fixed-78 coverage must reject it.
         rows[0]["result_evidence"] = valid_result_evidence(return_value=9, oracle_value=9)
-        report = validate_y_coverage(manifest, {"v1": rows})
+        verified_mapping, manifest_bytes = fixture_verified_oracle_mapping(manifest)
+        report = validate_y_coverage(
+            manifest, {"v1": rows}, verified_mapping, manifest_bytes=manifest_bytes
+        )
         self.assertIn("OUTCOME_ORACLE_VALUE_MISMATCH", {x.code for x in report.issues})
+
+    def test_y_coverage_requires_exact_verified_oracle_mapping_bindings(self):
+        manifest = fixture_manifest()
+        outcomes = {"v1": []}
+        for row in manifest["rows"]:
+            outcomes["v1"].append({
+                "version_id": "v1", "canonical_id": row["canonical_id"],
+                "status": PASS, "y_value": 1, "cause_code": None,
+                "attempt_ledger_sha256": "a" * 64,
+                "attempt_count": 1, "attempt_limit": 1,
+                "result_evidence": valid_result_evidence(),
+            })
+
+        missing = validate_y_coverage(manifest, outcomes)
+        self.assertIn("VERIFIED_ORACLE_MAPPING_MISSING", {x.code for x in missing.issues})
+
+        mapping, manifest_bytes = fixture_verified_oracle_mapping(manifest)
+        valid = validate_y_coverage(manifest, outcomes, mapping, manifest_bytes=manifest_bytes)
+        self.assertNotIn("VERIFIED_ORACLE_MAPPING_MISSING", {x.code for x in valid.issues})
+
+        # A manifest numeric-answer edit cannot change the expected answer
+        # supplied by the old verified mapping and must invalidate its binding.
+        tampered = copy.deepcopy(manifest)
+        tampered["rows"][0]["oracle_answer_integer"] += 1
+        tampered_bytes = json.dumps(
+            tampered, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        ).encode("utf-8")
+        stale = validate_y_coverage(
+            tampered, outcomes, mapping, manifest_bytes=manifest_bytes
+        )
+        stale_codes = {x.code for x in stale.issues}
+        self.assertIn("VERIFIED_ORACLE_MANIFEST_OBJECT_BYTES_MISMATCH", stale_codes)
+        self.assertIn("MANIFEST_ORACLE_ANSWER_MISMATCH_VERIFIED:" + tampered["rows"][0]["canonical_id"], stale_codes)
+
+        changed_archive = dict(mapping)
+        changed_archive["archive_sha256"] = "e" * 64
+        base = {key: value for key, value in changed_archive.items() if key != "mapping_sha256"}
+        changed_archive["mapping_sha256"] = hashlib.sha256(
+            json.dumps(base, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+        ).hexdigest()
+        archive_mismatch = validate_y_coverage(
+            manifest, outcomes, changed_archive, manifest_bytes=manifest_bytes
+        )
+        self.assertIn(
+            "VERIFIED_ORACLE_ARCHIVE_DIGEST_MISMATCH",
+            {x.code for x in archive_mismatch.issues},
+        )
 
     def test_result_based_failures_require_correct_result_receipt_semantics(self):
         provenance = {
@@ -1485,7 +1573,10 @@ class OutcomeTests(unittest.TestCase):
                 "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
                 "result_evidence": valid_result_evidence(),
             })
-        report = validate_y_coverage(manifest, {"v1": rows})
+        verified_mapping, manifest_bytes = fixture_verified_oracle_mapping(manifest)
+        report = validate_y_coverage(
+            manifest, {"v1": rows}, verified_mapping, manifest_bytes=manifest_bytes
+        )
         self.assertFalse(report.analysis_ready)
         self.assertEqual(report.common_identity_count, 78)
         self.assertEqual(report.h6_pair_count, 2)
@@ -1571,7 +1662,10 @@ class OutcomeTests(unittest.TestCase):
             for item in manifest["rows"][:-1]
         ]
         rows.append(dict(rows[0]))
-        report = validate_y_coverage(manifest, {"v1": rows})
+        verified_mapping, manifest_bytes = fixture_verified_oracle_mapping(manifest)
+        report = validate_y_coverage(
+            manifest, {"v1": rows}, verified_mapping, manifest_bytes=manifest_bytes
+        )
         codes = {x.code for x in report.issues}
         self.assertIn("DUPLICATE_CANONICAL_OUTCOME", codes)
         self.assertIn("CANONICAL_OUTCOME_MISSING", codes)
