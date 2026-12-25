@@ -292,7 +292,10 @@ def _result_evidence_issues(
         return ["RESULT_EVIDENCE_MISSING"]
     required = {
         "receipt_sha256", "worker_envelope_sha256", "oracle_sha256",
-        "candidate_child_process_instance", "terminal_attempt_id", "return_value",
+        "source_sha256", "input_sha256", "runtime_build_sha256",
+        "adapter_build_sha256", "worker_build_sha256",
+        "candidate_child_process_instance", "candidate_job_object_instance",
+        "terminal_attempt_id", "return_value",
         "execution_boundary_id", "return_type_identity", "candidate_execution_returned",
         "child_exit_state", "oracle_value",
     }
@@ -300,11 +303,18 @@ def _result_evidence_issues(
     missing = required - set(evidence)
     if missing:
         issues.append("RESULT_EVIDENCE_FIELDS_MISSING:" + ",".join(sorted(missing)))
-    for key in ("receipt_sha256", "worker_envelope_sha256", "oracle_sha256"):
+    for key in (
+        "receipt_sha256", "worker_envelope_sha256", "oracle_sha256",
+        "source_sha256", "input_sha256", "runtime_build_sha256",
+        "adapter_build_sha256", "worker_build_sha256",
+    ):
         value = evidence.get(key)
         if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
             issues.append(f"RESULT_EVIDENCE_{key.upper()}_INVALID")
-    for key in ("candidate_child_process_instance", "terminal_attempt_id", "execution_boundary_id"):
+    for key in (
+        "candidate_child_process_instance", "candidate_job_object_instance",
+        "terminal_attempt_id", "execution_boundary_id",
+    ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
             issues.append(f"RESULT_EVIDENCE_{key.upper()}_INVALID")
     if evidence.get("candidate_execution_returned") is not True:
@@ -415,24 +425,39 @@ def _candidate_exception_issues(record: Mapping[str, Any]) -> list[str]:
         return ["CANDIDATE_EXCEPTION_EVIDENCE_MISSING"]
     required = {
         "event_id", "receipt_sha256", "signature_sha256", "runtime_build_sha256",
-        "source_sha256", "candidate_child_process_instance", "attempt_id",
-        "execution_boundary_id", "execution_phase", "thread_identity",
-        "exception_type_identity",
+        "source_sha256", "input_sha256", "candidate_job_object_instance",
+        "candidate_child_process_instance", "attempt_id", "execution_boundary_id",
+        "execution_boundary_state", "execution_phase", "thread_identity",
+        "event_sequence", "event_monotonic_timestamp_ns", "exception_type_identity",
     }
     issues: list[str] = []
     missing = required - set(evidence)
     if missing:
         issues.append("CANDIDATE_EXCEPTION_FIELDS_MISSING:" + ",".join(sorted(missing)))
-    for key in ("receipt_sha256", "signature_sha256", "runtime_build_sha256", "source_sha256"):
+    for key in (
+        "receipt_sha256", "signature_sha256", "runtime_build_sha256",
+        "source_sha256", "input_sha256",
+    ):
         value = evidence.get(key)
         if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
             issues.append(f"CANDIDATE_EXCEPTION_{key.upper()}_INVALID")
-    for key in ("event_id", "candidate_child_process_instance", "attempt_id",
-                "execution_boundary_id", "thread_identity", "exception_type_identity"):
+    for key in (
+        "event_id", "candidate_job_object_instance", "candidate_child_process_instance",
+        "attempt_id", "execution_boundary_id", "thread_identity", "exception_type_identity",
+    ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
             issues.append(f"CANDIDATE_EXCEPTION_{key.upper()}_INVALID")
+    if evidence.get("execution_boundary_state") != "OPEN":
+        issues.append("CANDIDATE_EXCEPTION_BOUNDARY_NOT_OPEN")
     if evidence.get("execution_phase") not in ("CANDIDATE_MODULE_LOAD", "CANDIDATE_ENTRYPOINT"):
         issues.append("CANDIDATE_EXCEPTION_PHASE_INVALID")
+    if type(evidence.get("event_sequence")) is not int or evidence["event_sequence"] < 1:
+        issues.append("CANDIDATE_EXCEPTION_EVENT_SEQUENCE_INVALID")
+    if (
+        type(evidence.get("event_monotonic_timestamp_ns")) is not int
+        or evidence["event_monotonic_timestamp_ns"] < 0
+    ):
+        issues.append("CANDIDATE_EXCEPTION_EVENT_TIMESTAMP_INVALID")
     return issues
 
 
@@ -441,20 +466,32 @@ def _candidate_crash_issues(record: Mapping[str, Any]) -> list[str]:
     if not isinstance(evidence, Mapping):
         return ["CANDIDATE_CRASH_EVIDENCE_MISSING"]
     required = {
-        "event_id", "evidence_sha256", "candidate_child_process_instance",
-        "attempt_id", "execution_boundary_id", "exit_code", "termination_source",
+        "event_id", "evidence_sha256", "source_sha256", "input_sha256",
+        "runtime_build_sha256", "candidate_job_object_instance",
+        "candidate_child_process_instance", "attempt_id", "execution_boundary_id",
+        "event_sequence", "event_monotonic_timestamp_ns", "exit_code", "termination_source",
     }
     issues: list[str] = []
     missing = required - set(evidence)
     if missing:
         issues.append("CANDIDATE_CRASH_FIELDS_MISSING:" + ",".join(sorted(missing)))
-    digest = evidence.get("evidence_sha256")
-    if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
-        issues.append("CANDIDATE_CRASH_EVIDENCE_HASH_INVALID")
-    for key in ("event_id", "candidate_child_process_instance", "attempt_id",
-                "execution_boundary_id", "termination_source"):
+    for key in ("evidence_sha256", "source_sha256", "input_sha256", "runtime_build_sha256"):
+        digest = evidence.get(key)
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            issues.append(f"CANDIDATE_CRASH_{key.upper()}_INVALID")
+    for key in (
+        "event_id", "candidate_job_object_instance", "candidate_child_process_instance",
+        "attempt_id", "execution_boundary_id", "termination_source",
+    ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
             issues.append(f"CANDIDATE_CRASH_{key.upper()}_INVALID")
+    if type(evidence.get("event_sequence")) is not int or evidence["event_sequence"] < 1:
+        issues.append("CANDIDATE_CRASH_EVENT_SEQUENCE_INVALID")
+    if (
+        type(evidence.get("event_monotonic_timestamp_ns")) is not int
+        or evidence["event_monotonic_timestamp_ns"] < 0
+    ):
+        issues.append("CANDIDATE_CRASH_EVENT_TIMESTAMP_INVALID")
     if type(evidence.get("exit_code")) is not int or evidence.get("exit_code") == 0:
         issues.append("CANDIDATE_CRASH_EXIT_CODE_INVALID")
     return issues
