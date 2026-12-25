@@ -839,7 +839,7 @@ class OutcomeTests(unittest.TestCase):
             "event_ordering_evidence_sha256": "e" * 64,
         }
         exception_evidence = {
-            "event_id": "exception-1", "receipt_sha256": "a" * 64,
+            "event_id": "exception-1", "receipt_sha256": "7" * 64,
             "signature_sha256": "b" * 64, "runtime_build_sha256": "c" * 64,
             "source_sha256": "d" * 64, "input_sha256": "e" * 64,
             "candidate_job_object_instance": "candidate-job-001",
@@ -972,6 +972,21 @@ class OutcomeTests(unittest.TestCase):
         self.assertIn(
             "CONCURRENT_EVENT_INPUT_SHA256_BINDING_FAILED",
             {x.code for x in validate_status_record(mixed_input)},
+        )
+
+        duplicate_event_digest = json.loads(json.dumps(record))
+        reused_receipt = duplicate_event_digest["concurrent_events"][1]["candidate_exception_evidence"]
+        reused_receipt["event_id"] = "exception-2"
+        reused_receipt["event_sequence"] = 12
+        reused_wrapper = duplicate_event_digest["concurrent_events"][1]
+        reused_wrapper["event_id"] = "exception-2"
+        reused_wrapper["event_sequence"] = 12
+        attach_event_ordering_evidence(
+            duplicate_event_digest, duplicate_event_digest["concurrent_events"]
+        )
+        self.assertIn(
+            "MULTIPLE_CAUSES_EVENT_EVIDENCE_DIGESTS_NOT_DISTINCT",
+            {x.code for x in validate_status_record(duplicate_event_digest)},
         )
 
         duplicate_ledger_sequence = json.loads(json.dumps(record))
