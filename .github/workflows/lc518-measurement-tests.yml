@@ -9,6 +9,7 @@ on:
       - "lc518_measurement/**"
       - "reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
       - "tests/test_lc518_measurement.py"
+      - "tests/fixtures/**"
       - ".github/workflows/lc518-measurement-tests.yml"
       - "pyproject.toml"
   pull_request:
