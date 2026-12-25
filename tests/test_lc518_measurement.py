@@ -442,25 +442,68 @@ class OutcomeTests(unittest.TestCase):
         )
         record["uncaught_memory_error_evidence"]["exception_receipt"]["exception_type_identity"] = "CPYTHON_BUILTIN_MEMORYERROR"
         record["memory_evidence_disposition"] = "VERIFIED_NOTICE_LIMIT"
-        self.assertEqual(validate_status_record(record), ())
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_M_HARD_DISPOSITION_MISSING",
+            {x.code for x in validate_status_record(record)},
+        )
         record["memory_evidence_disposition"] = "PEAK_COUNTER_DISCREPANCY_UNRESOLVED"
         self.assertIn(
             "UNCAUGHT_MEMORY_ERROR_M_HARD_DISPOSITION_MISSING",
             {x.code for x in validate_status_record(record)},
         )
 
-    def test_multiple_simultaneous_causes_requires_event_composition(self):
-        record = {
-            "version_id": "v", "canonical_id": "c", "status": FAIL,
-            "cause_code": "MULTIPLE_SIMULTANEOUS_CAUSES", "y_value": 0,
+    def test_multiple_simultaneous_causes_validates_each_event_evidence(self):
+        common = {
+            "version_id": "v", "canonical_id": "c", "status": FAIL, "y_value": 0,
+            "cause_code": "MULTIPLE_SIMULTANEOUS_CAUSES",
             "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 1,
-            "concurrent_cause_codes": ["WRONG_RESULT", "CANDIDATE_EXCEPTION"],
+        }
+        exception_evidence = {
+            "event_id": "exception-1", "receipt_sha256": "a" * 64,
+            "signature_sha256": "b" * 64, "runtime_build_sha256": "c" * 64,
+            "source_sha256": "d" * 64, "candidate_child_process_instance": "child-1",
+            "attempt_id": "attempt-1", "execution_boundary_id": "boundary-1",
+            "execution_phase": "CANDIDATE_ENTRYPOINT", "thread_identity": "thread-1",
+            "exception_type_identity": "CPYTHON_BUILTIN_VALUEERROR",
+        }
+        record = {
+            **common,
+            "concurrent_events": [
+                {
+                    "cause_code": "WRONG_RESULT", "event_id": "result-1",
+                    "evidence_sha256": "e" * 64, "execution_boundary_id": "boundary-1",
+                    "result_evidence": valid_result_evidence(return_value=4, oracle_value=3),
+                },
+                {
+                    "cause_code": "CANDIDATE_EXCEPTION", "event_id": "exception-1",
+                    "evidence_sha256": "f" * 64, "execution_boundary_id": "boundary-1",
+                    "candidate_exception_evidence": exception_evidence,
+                },
+            ],
         }
         self.assertEqual(validate_status_record(record), ())
-        record["concurrent_cause_codes"] = ["WRONG_RESULT"]
+
+        missing_event_evidence = {
+            **common,
+            "concurrent_events": [
+                {"cause_code": "WRONG_RESULT", "event_id": "r1",
+                 "evidence_sha256": "1" * 64, "execution_boundary_id": "b1"},
+                {"cause_code": "CANDIDATE_EXCEPTION", "event_id": "e1",
+                 "evidence_sha256": "2" * 64, "execution_boundary_id": "b1"},
+            ],
+        }
         self.assertIn(
             "MULTIPLE_CAUSES_COMPOSITION_INVALID",
-            {x.code for x in validate_status_record(record)},
+            {x.code for x in validate_status_record(missing_event_evidence)},
+        )
+
+        duplicate_event_code = {
+            **record,
+            "concurrent_events": [record["concurrent_events"][0], record["concurrent_events"][0]],
+        }
+        self.assertIn(
+            "MULTIPLE_CAUSES_COMPOSITION_INVALID",
+            {x.code for x in validate_status_record(duplicate_event_code)},
         )
 
     def test_fixed_78_coverage_hard_blocks_unadopted_h6(self):
@@ -503,6 +546,15 @@ class OutcomeTests(unittest.TestCase):
         if not manifest_path.is_file():
             self.skipTest("live 78-ID manifest is only present when tests run from the repository")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+        empty_raw_tamper = json.loads(json.dumps(manifest))
+        empty_raw_tamper["rows"][0]["raw_input_ids"] = []
+        empty_raw_tamper["rows"][0]["raw_bank_array_positions_1based"] = []
+        _, _, empty_raw_issues = _manifest_roster(empty_raw_tamper)
+        self.assertIn(
+            "MANIFEST_RAW_INPUT_IDS_INVALID",
+            {x.code for x in empty_raw_issues},
+        )
 
         raw_tamper = json.loads(json.dumps(manifest))
         raw_tamper["rows"][0]["raw_input_ids"][0] = "H080"
