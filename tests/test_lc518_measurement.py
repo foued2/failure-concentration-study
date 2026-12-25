@@ -131,6 +131,9 @@ def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="
         "candidate_job_object_instance": "candidate-job-001",
         "candidate_interpreter_identity": "main-interpreter-001",
         "terminal_attempt_id": "attempt-001",
+        "event_id": "result-event-001",
+        "event_sequence": 10,
+        "event_monotonic_timestamp_ns": 123456789,
         "execution_boundary_id": "boundary-001",
         "return_type_identity": return_type_identity,
         "return_value": return_value,
@@ -144,6 +147,27 @@ def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="
         "stderr_capture_complete": True,
         "writer_handle_audit_complete": True,
         "memory_evidence_disposition": "VERIFIED_NO_MEMORY_BUDGET_BREACH",
+    }
+
+
+def valid_event_ordering_evidence(events):
+    event_ids = sorted(event["event_id"] for event in events)
+    sequences = {event["event_id"]: event["event_sequence"] for event in events}
+    timestamps = {
+        event["event_id"]: event["event_monotonic_timestamp_ns"] for event in events
+    }
+    earliest = min(timestamps.values())
+    earliest_ids = sorted(
+        event_id for event_id, timestamp in timestamps.items() if timestamp == earliest
+    )
+    return {
+        "method": "TIED_EARLIEST_MONOTONIC_TIMESTAMP",
+        "event_ids": event_ids,
+        "event_sequences": sequences,
+        "event_monotonic_timestamps_ns": timestamps,
+        "earliest_timestamp_ns": earliest,
+        "earliest_event_ids": earliest_ids,
+        "evidence_sha256": "e" * 64,
     }
 
 
@@ -792,7 +816,7 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(record)},
         )
 
-    def test_multiple_simultaneous_causes_validates_each_event_evidence(self):
+    def test_multiple_simultaneous_causes_binds_nested_events_and_requires_tied_earliest_time(self):
         common = {
             "version_id": "v", "canonical_id": "c", "status": FAIL, "y_value": 0,
             "cause_code": "MULTIPLE_SIMULTANEOUS_CAUSES",
@@ -804,10 +828,10 @@ class OutcomeTests(unittest.TestCase):
             "event_id": "exception-1", "receipt_sha256": "a" * 64,
             "signature_sha256": "b" * 64, "runtime_build_sha256": "c" * 64,
             "source_sha256": "d" * 64, "input_sha256": "e" * 64,
-            "candidate_job_object_instance": "job-1",
-            "candidate_child_process_instance": "child-1",
+            "candidate_job_object_instance": "candidate-job-001",
+            "candidate_child_process_instance": "candidate-child-001",
             "interpreter_identity": "main-interpreter-001",
-            "attempt_id": "attempt-1", "execution_boundary_id": "boundary-1",
+            "attempt_id": "attempt-001", "execution_boundary_id": "boundary-001",
             "execution_boundary_state": "OPEN",
             "execution_phase": "CANDIDATE_ENTRYPOINT", "thread_identity": "thread-1",
             "exception_path_type": "FINALIZER_DEL",
@@ -818,33 +842,93 @@ class OutcomeTests(unittest.TestCase):
             "protected_capture_attestation_signature_sha256": "2" * 64,
             "exception_path_attestation_sha256": "3" * 64,
             "capture_signer_public_key_fingerprint": "supervisor-key-fingerprint",
-            "event_sequence": 13, "event_monotonic_timestamp_ns": 123456789,
+            "event_sequence": 11, "event_monotonic_timestamp_ns": 123456789,
             "exception_type_identity": "CPYTHON_BUILTIN_VALUEERROR",
         }
+        result_evidence = valid_result_evidence(return_value=4, oracle_value=3)
+        events = [
+            {
+                "cause_code": "WRONG_RESULT",
+                "event_id": result_evidence["event_id"],
+                "evidence_sha256": result_evidence["receipt_sha256"],
+                "execution_boundary_id": result_evidence["execution_boundary_id"],
+                "event_sequence": result_evidence["event_sequence"],
+                "event_monotonic_timestamp_ns": result_evidence["event_monotonic_timestamp_ns"],
+                "attempt_id": result_evidence["terminal_attempt_id"],
+                "candidate_child_process_instance": result_evidence["candidate_child_process_instance"],
+                "candidate_job_object_instance": result_evidence["candidate_job_object_instance"],
+                "result_evidence": result_evidence,
+            },
+            {
+                "cause_code": "CANDIDATE_EXCEPTION",
+                "event_id": "exception-1",
+                "evidence_sha256": exception_evidence["receipt_sha256"],
+                "execution_boundary_id": exception_evidence["execution_boundary_id"],
+                "event_sequence": exception_evidence["event_sequence"],
+                "event_monotonic_timestamp_ns": exception_evidence["event_monotonic_timestamp_ns"],
+                "attempt_id": exception_evidence["attempt_id"],
+                "candidate_child_process_instance": exception_evidence["candidate_child_process_instance"],
+                "candidate_job_object_instance": exception_evidence["candidate_job_object_instance"],
+                "candidate_exception_evidence": exception_evidence,
+            },
+        ]
         record = {
             **common,
-            "concurrent_events": [
-                {
-                    "cause_code": "WRONG_RESULT", "event_id": "result-1",
-                    "evidence_sha256": "e" * 64, "execution_boundary_id": "boundary-1",
-                    "result_evidence": valid_result_evidence(return_value=4, oracle_value=3),
-                },
-                {
-                    "cause_code": "CANDIDATE_EXCEPTION", "event_id": "exception-1",
-                    "evidence_sha256": "f" * 64, "execution_boundary_id": "boundary-1",
-                    "candidate_exception_evidence": exception_evidence,
-                },
-            ],
+            "concurrent_events": events,
+            "event_ordering_evidence": valid_event_ordering_evidence(events),
         }
         self.assertEqual(validate_status_record(record), ())
 
-        ordered_but_conflicting = {
+        wrong_wrapper_id = json.loads(json.dumps(record))
+        wrong_wrapper_id["concurrent_events"][1]["event_id"] = "wrapper-substitution"
+        self.assertIn(
+            "CONCURRENT_EVENT_EVENT_ID_BINDING_FAILED",
+            {x.code for x in validate_status_record(wrong_wrapper_id)},
+        )
+
+        wrong_wrapper_digest = json.loads(json.dumps(record))
+        wrong_wrapper_digest["concurrent_events"][1]["evidence_sha256"] = "f" * 64
+        self.assertIn(
+            "CONCURRENT_EVENT_EVIDENCE_SHA256_BINDING_FAILED",
+            {x.code for x in validate_status_record(wrong_wrapper_digest)},
+        )
+
+        wrong_wrapper_boundary = json.loads(json.dumps(record))
+        wrong_wrapper_boundary["concurrent_events"][1]["execution_boundary_id"] = "other-boundary"
+        self.assertIn(
+            "CONCURRENT_EVENT_EXECUTION_BOUNDARY_ID_BINDING_FAILED",
+            {x.code for x in validate_status_record(wrong_wrapper_boundary)},
+        )
+
+        # Two distinct wrapper IDs must not make one nested receipt look like
+        # two independent events.
+        reused_nested_receipt = json.loads(json.dumps(record))
+        reused_nested_receipt["concurrent_events"][1]["event_id"] = "exception-2"
+        self.assertIn(
+            "CONCURRENT_EVENT_EVENT_ID_BINDING_FAILED",
+            {x.code for x in validate_status_record(reused_nested_receipt)},
+        )
+
+        # A one-nanosecond strict ordering identifies the earliest qualifying
+        # event. MULTIPLE_SIMULTANEOUS_CAUSES is therefore invalid.
+        resolvable_order = json.loads(json.dumps(record))
+        resolvable_order["concurrent_events"][1]["event_monotonic_timestamp_ns"] += 1
+        resolvable_order["concurrent_events"][1]["candidate_exception_evidence"]["event_monotonic_timestamp_ns"] += 1
+        resolvable_order["event_ordering_evidence"] = valid_event_ordering_evidence(
+            resolvable_order["concurrent_events"]
+        )
+        self.assertIn(
+            "MULTIPLE_CAUSES_ORDERING_RESOLVABLE",
+            {x.code for x in validate_status_record(resolvable_order)},
+        )
+
+        ordered_but_wrong_disposition = {
             **record,
             "event_ordering_disposition": "DETERMINED",
         }
         self.assertIn(
             "MULTIPLE_CAUSES_ORDERING_NOT_UNRESOLVED",
-            {x.code for x in validate_status_record(ordered_but_conflicting)},
+            {x.code for x in validate_status_record(ordered_but_wrong_disposition)},
         )
 
         missing_event_evidence = {
@@ -861,17 +945,18 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(missing_event_evidence)},
         )
 
-        duplicate_event_id = {
-            **record,
-            "concurrent_events": [record["concurrent_events"][0], record["concurrent_events"][0]],
-        }
+        duplicate_nested_event = json.loads(json.dumps(record))
+        duplicate_nested_event["concurrent_events"][1] = json.loads(
+            json.dumps(duplicate_nested_event["concurrent_events"][0])
+        )
         self.assertIn(
             "MULTIPLE_CAUSES_EVENT_IDS_NOT_DISTINCT",
-            {x.code for x in validate_status_record(duplicate_event_id)},
+            {x.code for x in validate_status_record(duplicate_nested_event)},
         )
 
-        # Same primary cause label is allowed for distinct, independently
-        # evidenced events when ordering cannot be resolved.
+        # Repeated cause labels are valid only for distinct nested receipts;
+        # here the observation timestamps tie for earliest, while ledger
+        # sequence numbers remain unique.
         second_exception = dict(exception_evidence)
         second_exception.update({
             "event_id": "exception-2",
@@ -881,28 +966,28 @@ class OutcomeTests(unittest.TestCase):
             "protected_capture_attestation_sha256": "6" * 64,
             "protected_capture_attestation_signature_sha256": "7" * 64,
             "exception_path_attestation_sha256": "8" * 64,
-            "event_sequence": 14,
-            "event_monotonic_timestamp_ns": 123456790,
+            "event_sequence": 12,
+            "event_monotonic_timestamp_ns": 123456789,
             "exception_path_type": "LOW_LEVEL_THREAD",
         })
+        repeated_events = []
+        for evidence in (exception_evidence, second_exception):
+            repeated_events.append({
+                "cause_code": "CANDIDATE_EXCEPTION",
+                "event_id": evidence["event_id"],
+                "evidence_sha256": evidence["receipt_sha256"],
+                "execution_boundary_id": evidence["execution_boundary_id"],
+                "event_sequence": evidence["event_sequence"],
+                "event_monotonic_timestamp_ns": evidence["event_monotonic_timestamp_ns"],
+                "attempt_id": evidence["attempt_id"],
+                "candidate_child_process_instance": evidence["candidate_child_process_instance"],
+                "candidate_job_object_instance": evidence["candidate_job_object_instance"],
+                "candidate_exception_evidence": evidence,
+            })
         repeated_cause_different_events = {
             **common,
-            "concurrent_events": [
-                {
-                    "cause_code": "CANDIDATE_EXCEPTION",
-                    "event_id": "exception-1",
-                    "evidence_sha256": "9" * 64,
-                    "execution_boundary_id": "boundary-1",
-                    "candidate_exception_evidence": exception_evidence,
-                },
-                {
-                    "cause_code": "CANDIDATE_EXCEPTION",
-                    "event_id": "exception-2",
-                    "evidence_sha256": "a" * 64,
-                    "execution_boundary_id": "boundary-1",
-                    "candidate_exception_evidence": second_exception,
-                },
-            ],
+            "concurrent_events": repeated_events,
+            "event_ordering_evidence": valid_event_ordering_evidence(repeated_events),
         }
         self.assertEqual(validate_status_record(repeated_cause_different_events), ())
 
