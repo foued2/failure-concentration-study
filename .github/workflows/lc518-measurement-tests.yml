@@ -91,9 +91,49 @@ jobs:
 
       - name: Recompute source identities and all stored oracle answers
         run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/lc518-source-archive-audit.json"
           python -m lc518_measurement.verify_source_archive \
             "$RUNNER_TEMP/lc518-b1-source-archive.zip" \
-            --manifest reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json
+            --manifest reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json \
+            > "$report"
+          cat "$report"
+
+      - name: Match verifier output to the Y oracle mapping pin
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          from lc518_measurement.outcomes import (
+              EXPECTED_B1_MANIFEST_SHA256,
+              EXPECTED_HELDOUT_ORACLE_MEMBER_SHA256,
+              EXPECTED_SOURCE_ARCHIVE_SHA256,
+              EXPECTED_VERIFIED_ORACLE_MAPPING_SHA256,
+          )
+
+          report_path = Path(os.environ["RUNNER_TEMP"]) / "lc518-source-archive-audit.json"
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          mapping = report.get("verified_oracle_mapping")
+          if not isinstance(mapping, dict):
+              raise SystemExit("source verifier did not return a verified oracle mapping")
+
+          expected = {
+              "manifest_sha256": EXPECTED_B1_MANIFEST_SHA256,
+              "archive_sha256": EXPECTED_SOURCE_ARCHIVE_SHA256,
+              "oracle_member_sha256": EXPECTED_HELDOUT_ORACLE_MEMBER_SHA256,
+              "mapping_sha256": EXPECTED_VERIFIED_ORACLE_MAPPING_SHA256,
+          }
+          for key, value in expected.items():
+              if mapping.get(key) != value:
+                  raise SystemExit(
+                      f"source verifier mapping {key} does not match the Y-validator pin"
+                  )
+          if len(mapping.get("records", {})) != 78:
+              raise SystemExit("source verifier mapping does not contain exactly 78 records")
+          print("Source-verified oracle mapping matches all four Y-validator pins.")
+          PY
 
       - name: Prove tampered manifest joins are refused
         run: |
