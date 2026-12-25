@@ -909,9 +909,18 @@ def _concurrent_event_binding_issues(
         ("attempt_id", attempt_key),
         ("candidate_child_process_instance", "candidate_child_process_instance"),
         ("candidate_job_object_instance", "candidate_job_object_instance"),
+        ("candidate_source_sha256", None),
+        ("input_sha256", "input_sha256"),
     )
     for wrapper_key, nested_key in identity_pairs:
-        expected = nested_digest if wrapper_key == "evidence_sha256" else nested.get(nested_key)
+        if wrapper_key == "evidence_sha256":
+            expected = nested_digest
+        elif wrapper_key == "candidate_source_sha256":
+            expected = nested.get("candidate_source_sha256")
+            if expected is None:
+                expected = nested.get("source_sha256")
+        else:
+            expected = nested.get(nested_key)
         actual = wrapper.get(wrapper_key)
         if actual != expected:
             issues.append(f"CONCURRENT_EVENT_{wrapper_key.upper()}_BINDING_FAILED")
@@ -919,6 +928,7 @@ def _concurrent_event_binding_issues(
     for key in (
         "event_sequence", "event_monotonic_timestamp_ns",
         "candidate_child_process_instance", "candidate_job_object_instance",
+        "candidate_source_sha256", "input_sha256",
         "attempt_id", "execution_boundary_id", "event_id",
     ):
         if key not in wrapper:
@@ -934,6 +944,9 @@ def _concurrent_event_binding_issues(
     ):
         issues.append("CONCURRENT_EVENT_WRAPPER_TIMESTAMP_INVALID")
 
+    nested_source_hash = nested.get("candidate_source_sha256")
+    if nested_source_hash is None:
+        nested_source_hash = nested.get("source_sha256")
     identity = {
         "event_id": nested.get("event_id"),
         "evidence_sha256": nested_digest,
@@ -943,6 +956,8 @@ def _concurrent_event_binding_issues(
         "attempt_id": nested.get(attempt_key),
         "candidate_child_process_instance": nested.get("candidate_child_process_instance"),
         "candidate_job_object_instance": nested.get("candidate_job_object_instance"),
+        "candidate_source_sha256": nested_source_hash,
+        "input_sha256": nested.get("input_sha256"),
     }
     return issues, identity
 
@@ -1201,6 +1216,8 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                             identity.get("candidate_child_process_instance"),
                             identity.get("candidate_job_object_instance"),
                             identity.get("execution_boundary_id"),
+                            identity.get("candidate_source_sha256"),
+                            identity.get("input_sha256"),
                         )
                         if common_context is None:
                             common_context = context
