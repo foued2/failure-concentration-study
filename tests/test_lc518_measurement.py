@@ -436,6 +436,20 @@ class OutcomeTests(unittest.TestCase):
                 "telemetry_source": "trusted-job-object-monitor",
                 "event_id": "evt-001",
                 "evidence_sha256": "b" * 64,
+                "candidate_source_sha256": "c" * 64,
+                "input_sha256": "d" * 64,
+                "candidate_child_process_instance": "child-instance-001",
+                "candidate_job_object_instance": "job-instance-001",
+                "attempt_id": "attempt-001",
+                "execution_boundary_id": "boundary-001",
+                "event_code": "JOB_OBJECT_MSG_NOTIFICATION_LIMIT",
+                "event_sequence": 12,
+                "event_monotonic_timestamp_ns": 123456789,
+                "resource_scope": "candidate-job-commit",
+                "supervisor_identity": "trusted-supervisor-001",
+                "monitor_identity": "trusted-job-object-monitor-001",
+                "resource_profile_sha256": "e" * 64,
+                "cause_taxonomy_sha256": "f" * 64,
             },
         }
         self.assertEqual(validate_status_record(record), ())
@@ -454,7 +468,19 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(record)},
         )
         record["resource_evidence"]["frozen_limit_id"] = "P_MAX"
+        self.assertIn(
+            "RESOURCE_EVIDENCE_UNITS_DO_NOT_MATCH_LIMIT",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["resource_evidence"]["units"] = "processes"
         self.assertEqual(validate_status_record(record), ())
+        record["resource_evidence"]["units"] = "bytes"
+        del record["resource_evidence"]["candidate_child_process_instance"]
+        self.assertIn(
+            "RESOURCE_EVIDENCE_FIELDS_MISSING:candidate_child_process_instance",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["resource_evidence"]["candidate_child_process_instance"] = "child-instance-001"
         del record["resource_evidence"]
         self.assertIn(
             "RESOURCE_FAIL_MISSING_TELEMETRY_EVIDENCE",
