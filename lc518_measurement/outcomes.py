@@ -390,6 +390,13 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
                 issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_EXCEPTION_EVENT_MISMATCH")
             if causal_link.get("causal_relation") != "REFUSED_ALLOCATION_CAUSED_TERMINAL_MEMORYERROR":
                 issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_RELATION_INVALID")
+            if (
+                not isinstance(causal_link.get("allocation_request_id"), str)
+                or not causal_link.get("allocation_request_id")
+            ):
+                issues.append("UNCAUGHT_MEMORY_ERROR_ALLOCATION_REQUEST_ID_INVALID")
+            if causal_link.get("evidence_sha256") != evidence.get("causal_link_sha256"):
+                issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_DIGEST_BINDING_FAILED")
             for key in (
                 "candidate_child_process_instance", "candidate_job_object_instance",
                 "attempt_id", "execution_boundary_id",
