@@ -161,5 +161,5 @@ jobs:
                       raise SystemExit(f"tamper test returned malformed failure: {name}")
                   print(f"REJECTED AS EXPECTED: {name}: {failure.get('error')}")
 
-          print("All 5 manifest/archive tampering cases were rejected.")
+          print("All 6 manifest/archive tampering cases were rejected.")
           PY
