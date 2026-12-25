@@ -317,6 +317,123 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
     return issues
 
 
+PROTECTED_CAPTURE_PATHS = (
+    "candidate_module_load",
+    "candidate_entrypoint",
+    "trace_profile_hooks",
+    "finalizer_del",
+    "threading_thread",
+    "low_level_thread",
+    "atexit",
+)
+PROTECTED_CAPTURE_DISPATCH_POINTS = {
+    "PROTECTED_NATIVE_BEFORE_PYTHON_HOOK",
+    "SUPERVISOR_SIDE_PROTECTED_OBSERVER",
+}
+
+
+def _protected_exception_coverage_issues(
+    record: Mapping[str, Any], evidence: Mapping[str, Any]
+) -> list[str]:
+    """Check the Stage 2 §3.1 full-boundary capture attestation structure.
+
+    This is structural validation only: signatures, signer identity, hashes,
+    and the truth of the attested runtime coverage are not authenticated here.
+    """
+    coverage = evidence.get("protected_exception_capture")
+    if not isinstance(coverage, Mapping):
+        return ["PROTECTED_EXCEPTION_CAPTURE_ATTESTATION_MISSING"]
+    required = {
+        "attestation_sha256", "attestation_signature_sha256",
+        "signer_public_key_fingerprint", "native_observer_build_sha256",
+        "execution_boundary_id", "candidate_source_sha256",
+        "candidate_child_process_instance", "runtime_build_sha256",
+        "candidate_interpreter_identity", "capture_dispatch_point",
+        "captured_before_candidate_overridable_hooks",
+        "python_hooks_cannot_suppress_or_alter_receipts",
+        "candidate_subinterpreters_denied",
+        "subinterpreter_capability_inventory_sha256",
+        "subinterpreter_denial_attestation_sha256",
+        "subinterpreter_denial_signature_sha256",
+        "subinterpreter_signer_public_key_fingerprint",
+        "interpreter_instances",
+    }
+    issues: list[str] = []
+    missing = required - set(coverage)
+    if missing:
+        issues.append(
+            "PROTECTED_EXCEPTION_CAPTURE_FIELDS_MISSING:"
+            + ",".join(sorted(missing))
+        )
+    for key in (
+        "attestation_sha256", "attestation_signature_sha256",
+        "native_observer_build_sha256", "candidate_source_sha256",
+        "runtime_build_sha256", "subinterpreter_capability_inventory_sha256",
+        "subinterpreter_denial_attestation_sha256",
+        "subinterpreter_denial_signature_sha256",
+    ):
+        value = coverage.get(key)
+        if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+            issues.append(f"PROTECTED_EXCEPTION_CAPTURE_{key.upper()}_INVALID")
+    for key in (
+        "signer_public_key_fingerprint",
+        "subinterpreter_signer_public_key_fingerprint",
+        "execution_boundary_id", "candidate_child_process_instance",
+        "candidate_interpreter_identity",
+    ):
+        if not isinstance(coverage.get(key), str) or not coverage.get(key):
+            issues.append(f"PROTECTED_EXCEPTION_CAPTURE_{key.upper()}_INVALID")
+    for key in (
+        "execution_boundary_id", "candidate_child_process_instance",
+        "candidate_source_sha256", "runtime_build_sha256",
+    ):
+        expected = evidence.get(key)
+        if coverage.get(key) != expected:
+            issues.append(f"PROTECTED_EXCEPTION_CAPTURE_{key.upper()}_BINDING_FAILED")
+    if coverage.get("candidate_interpreter_identity") != evidence.get("candidate_interpreter_identity"):
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_INTERPRETER_IDENTITY_BINDING_FAILED")
+    if coverage.get("capture_dispatch_point") not in PROTECTED_CAPTURE_DISPATCH_POINTS:
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_DISPATCH_POINT_INVALID")
+    if coverage.get("captured_before_candidate_overridable_hooks") is not True:
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_NOT_BEFORE_HOOKS")
+    if coverage.get("python_hooks_cannot_suppress_or_alter_receipts") is not True:
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_HOOK_RESISTANCE_NOT_ATTESTED")
+    if coverage.get("candidate_subinterpreters_denied") is not True:
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_SUBINTERPRETERS_NOT_PROVEN_DENIED")
+
+    instances = coverage.get("interpreter_instances")
+    if not isinstance(instances, list) or len(instances) != 1:
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_INTERPRETER_INVENTORY_INVALID")
+        return issues
+    instance = instances[0]
+    if not isinstance(instance, Mapping):
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_INTERPRETER_ENTRY_NOT_OBJECT")
+        return issues
+    interpreter_id = instance.get("interpreter_identity")
+    if not isinstance(interpreter_id, str) or not interpreter_id:
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_INTERPRETER_ID_MISSING")
+    if interpreter_id != coverage.get("candidate_interpreter_identity"):
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_INTERPRETER_ID_MISMATCH")
+    if interpreter_id != evidence.get("candidate_interpreter_identity"):
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_INTERPRETER_ID_NOT_BOUND_TO_RESULT")
+    path_coverage = instance.get("path_coverage")
+    if not isinstance(path_coverage, Mapping):
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_PATH_COVERAGE_MISSING")
+        path_coverage = {}
+    for path_name in PROTECTED_CAPTURE_PATHS:
+        if path_coverage.get(path_name) is not True:
+            issues.append(f"PROTECTED_CAPTURE_PATH_{path_name.upper()}_NOT_COVERED")
+    path_hashes = instance.get("path_attestation_sha256")
+    if not isinstance(path_hashes, Mapping):
+        issues.append("PROTECTED_EXCEPTION_CAPTURE_PATH_HASHES_MISSING")
+    else:
+        for path_name in PROTECTED_CAPTURE_PATHS:
+            value = path_hashes.get(path_name)
+            if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+                issues.append(f"PROTECTED_CAPTURE_PATH_{path_name.upper()}_HASH_INVALID")
+    return issues
+
+
 def _result_evidence_issues(
     record: Mapping[str, Any], *, require_boundary_coverage: bool
 ) -> list[str]:
@@ -334,7 +451,7 @@ def _result_evidence_issues(
         "source_sha256", "input_sha256", "runtime_build_sha256",
         "adapter_build_sha256", "worker_build_sha256",
         "candidate_child_process_instance", "candidate_job_object_instance",
-        "terminal_attempt_id", "return_value",
+        "candidate_interpreter_identity", "terminal_attempt_id", "return_value",
         "execution_boundary_id", "return_type_identity", "candidate_execution_returned",
         "child_exit_state", "oracle_value",
     }
@@ -352,7 +469,7 @@ def _result_evidence_issues(
             issues.append(f"RESULT_EVIDENCE_{key.upper()}_INVALID")
     for key in (
         "candidate_child_process_instance", "candidate_job_object_instance",
-        "terminal_attempt_id", "execution_boundary_id",
+        "candidate_interpreter_identity", "terminal_attempt_id", "execution_boundary_id",
     ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
             issues.append(f"RESULT_EVIDENCE_{key.upper()}_INVALID")
@@ -375,6 +492,7 @@ def _result_evidence_issues(
         coverage_hash = evidence.get("boundary_coverage_sha256")
         if not isinstance(coverage_hash, str) or not SHA256_RE.fullmatch(coverage_hash):
             issues.append("BOUNDARY_COVERAGE_HASH_INVALID")
+        issues.extend(_protected_exception_coverage_issues(record, evidence))
         for key in ("stdout_capture_complete", "stderr_capture_complete", "writer_handle_audit_complete"):
             if evidence.get(key) is not True:
                 issues.append(f"{key.upper()}_NOT_COMPLETE")
@@ -465,8 +583,13 @@ def _candidate_exception_issues(record: Mapping[str, Any]) -> list[str]:
     required = {
         "event_id", "receipt_sha256", "signature_sha256", "runtime_build_sha256",
         "source_sha256", "input_sha256", "candidate_job_object_instance",
-        "candidate_child_process_instance", "attempt_id", "execution_boundary_id",
-        "execution_boundary_state", "execution_phase", "thread_identity",
+        "candidate_child_process_instance", "interpreter_identity",
+        "attempt_id", "execution_boundary_id", "execution_boundary_state",
+        "execution_phase", "thread_identity", "exception_path_type",
+        "capture_dispatch_point", "capture_before_python_hook",
+        "native_observer_build_sha256", "protected_capture_attestation_sha256",
+        "protected_capture_attestation_signature_sha256",
+        "capture_signer_public_key_fingerprint",
         "event_sequence", "event_monotonic_timestamp_ns", "exception_type_identity",
     }
     issues: list[str] = []
@@ -475,14 +598,17 @@ def _candidate_exception_issues(record: Mapping[str, Any]) -> list[str]:
         issues.append("CANDIDATE_EXCEPTION_FIELDS_MISSING:" + ",".join(sorted(missing)))
     for key in (
         "receipt_sha256", "signature_sha256", "runtime_build_sha256",
-        "source_sha256", "input_sha256",
+        "source_sha256", "input_sha256", "native_observer_build_sha256",
+        "protected_capture_attestation_sha256",
+        "protected_capture_attestation_signature_sha256",
     ):
         value = evidence.get(key)
         if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
             issues.append(f"CANDIDATE_EXCEPTION_{key.upper()}_INVALID")
     for key in (
         "event_id", "candidate_job_object_instance", "candidate_child_process_instance",
-        "attempt_id", "execution_boundary_id", "thread_identity", "exception_type_identity",
+        "interpreter_identity", "attempt_id", "execution_boundary_id", "thread_identity",
+        "exception_type_identity", "capture_signer_public_key_fingerprint",
     ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
             issues.append(f"CANDIDATE_EXCEPTION_{key.upper()}_INVALID")
@@ -490,6 +616,16 @@ def _candidate_exception_issues(record: Mapping[str, Any]) -> list[str]:
         issues.append("CANDIDATE_EXCEPTION_BOUNDARY_NOT_OPEN")
     if evidence.get("execution_phase") not in ("CANDIDATE_MODULE_LOAD", "CANDIDATE_ENTRYPOINT"):
         issues.append("CANDIDATE_EXCEPTION_PHASE_INVALID")
+    allowed_exception_paths = {
+        "DIRECT_INVOCATION", "MODULE_IMPORT", "TRACE_PROFILE_HOOK",
+        "FINALIZER_DEL", "THREADING_THREAD", "LOW_LEVEL_THREAD", "ATEXIT",
+    }
+    if evidence.get("exception_path_type") not in allowed_exception_paths:
+        issues.append("CANDIDATE_EXCEPTION_PATH_TYPE_INVALID")
+    if evidence.get("capture_dispatch_point") not in PROTECTED_CAPTURE_DISPATCH_POINTS:
+        issues.append("CANDIDATE_EXCEPTION_CAPTURE_DISPATCH_POINT_INVALID")
+    if evidence.get("capture_before_python_hook") is not True:
+        issues.append("CANDIDATE_EXCEPTION_CAPTURE_NOT_BEFORE_HOOK")
     if type(evidence.get("event_sequence")) is not int or evidence["event_sequence"] < 1:
         issues.append("CANDIDATE_EXCEPTION_EVENT_SEQUENCE_INVALID")
     if (
