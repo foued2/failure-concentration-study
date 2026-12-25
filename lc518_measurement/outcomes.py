@@ -1040,15 +1040,54 @@ def _concurrent_ordering_evidence_issues(
     }
     if evidence.get("method") != "TIED_EARLIEST_MONOTONIC_TIMESTAMP":
         issues.append("MULTIPLE_CAUSES_ORDERING_METHOD_INVALID")
-    if evidence.get("event_ids") != expected_event_ids:
+
+    reported_event_ids = evidence.get("event_ids")
+    if (
+        not isinstance(reported_event_ids, list)
+        or any(not isinstance(value, str) for value in reported_event_ids)
+        or reported_event_ids != expected_event_ids
+    ):
         issues.append("MULTIPLE_CAUSES_ORDERING_EVENT_SET_MISMATCH")
-    if evidence.get("event_sequences") != expected_sequences:
-        issues.append("MULTIPLE_CAUSES_ORDERING_SEQUENCES_MISMATCH")
-    if evidence.get("event_monotonic_timestamps_ns") != expected_timestamps:
-        issues.append("MULTIPLE_CAUSES_ORDERING_TIMESTAMPS_MISMATCH")
-    if evidence.get("earliest_timestamp_ns") != earliest_timestamp:
+
+    reported_sequences = evidence.get("event_sequences")
+    if not isinstance(reported_sequences, Mapping):
+        issues.append("MULTIPLE_CAUSES_ORDERING_SEQUENCES_NOT_OBJECT")
+    else:
+        if set(reported_sequences) != set(expected_sequences):
+            issues.append("MULTIPLE_CAUSES_ORDERING_SEQUENCES_MISMATCH")
+        elif any(
+            type(reported_sequences[event_id]) is not int
+            or reported_sequences[event_id] != expected_sequences[event_id]
+            for event_id in expected_sequences
+        ):
+            issues.append("MULTIPLE_CAUSES_ORDERING_SEQUENCES_MISMATCH")
+
+    reported_timestamps = evidence.get("event_monotonic_timestamps_ns")
+    if not isinstance(reported_timestamps, Mapping):
+        issues.append("MULTIPLE_CAUSES_ORDERING_TIMESTAMPS_NOT_OBJECT")
+    else:
+        if set(reported_timestamps) != set(expected_timestamps):
+            issues.append("MULTIPLE_CAUSES_ORDERING_TIMESTAMPS_MISMATCH")
+        elif any(
+            type(reported_timestamps[event_id]) is not int
+            or reported_timestamps[event_id] != expected_timestamps[event_id]
+            for event_id in expected_timestamps
+        ):
+            issues.append("MULTIPLE_CAUSES_ORDERING_TIMESTAMPS_MISMATCH")
+
+    reported_earliest_timestamp = evidence.get("earliest_timestamp_ns")
+    if (
+        type(reported_earliest_timestamp) is not int
+        or reported_earliest_timestamp != earliest_timestamp
+    ):
         issues.append("MULTIPLE_CAUSES_ORDERING_EARLIEST_TIMESTAMP_MISMATCH")
-    if evidence.get("earliest_event_ids") != earliest_ids:
+
+    reported_earliest_ids = evidence.get("earliest_event_ids")
+    if (
+        not isinstance(reported_earliest_ids, list)
+        or any(not isinstance(value, str) for value in reported_earliest_ids)
+        or reported_earliest_ids != earliest_ids
+    ):
         issues.append("MULTIPLE_CAUSES_ORDERING_EARLIEST_EVENT_SET_MISMATCH")
     digest = evidence.get("evidence_sha256")
     if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
