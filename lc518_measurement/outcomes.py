@@ -522,6 +522,9 @@ def _manifest_roster(
     all_raw_ids: list[str] = []
     stratum_counts: dict[str, int] = {}
     all_raw_positions: list[int] = []
+    reporting_indices: list[int] = []
+    oracle_positions: list[int] = []
+    canonical_ordinals: list[int] = []
     expected_hash_rule = (
         'C- + SHA256(UTF-8(json.dumps({"amount": amount, "coins": sorted(coins)}, '
         'sort_keys=True, separators=(",", ":"), ensure_ascii=False)))'
@@ -539,6 +542,27 @@ def _manifest_roster(
             issues.append(Issue("MANIFEST_ROW_STRATUM_INVALID", None, canonical_id, "Every canonical row requires a stratum."))
         else:
             stratum_counts[stratum] = stratum_counts.get(stratum, 0) + 1
+        if row.get("rule_id") != stratum:
+            issues.append(Issue("MANIFEST_RULE_STRATUM_MISMATCH", None, canonical_id,
+                                "Each row's rule_id must equal its recorded H1-H8 stratum."))
+        for field_name, accumulator in (
+            ("B1_identity_reporting_index", reporting_indices),
+            ("oracle_array_position_1based", oracle_positions),
+            ("bank_first_canonical_ordinal_1based", canonical_ordinals),
+        ):
+            value = row.get(field_name)
+            if type(value) is not int or not 1 <= value <= 78:
+                issues.append(Issue(f"MANIFEST_{field_name.upper()}_INVALID", None, canonical_id,
+                                    f"{field_name} must be an exact integer in 1..78."))
+            else:
+                accumulator.append(value)
+        if row.get("oracle_answer_is_binary_label") is not False:
+            issues.append(Issue("MANIFEST_ORACLE_ANSWER_MISLABELED_AS_Y", None, canonical_id,
+                                "Oracle answers are expected solver outputs, never binary Y labels."))
+        oracle_answer = row.get("oracle_answer_integer")
+        if type(oracle_answer) is not int or oracle_answer < 0:
+            issues.append(Issue("MANIFEST_ORACLE_ANSWER_INVALID", None, canonical_id,
+                                "Every oracle answer must be a non-negative exact integer."))
 
         # Recompute the canonical identity from the actual payload, not only from
         # the manifest's precomputed canonical_id field.
@@ -651,6 +675,25 @@ def _manifest_roster(
     if set(all_raw_positions) != set(range(1, 81)) or len(all_raw_positions) != 80:
         issues.append(Issue("MANIFEST_RAW_POSITION_SET_MISMATCH", None, None,
                             "Raw bank positions 1..80 must each appear exactly once."))
+    expected_78_positions = set(range(1, 79))
+    for label, values in (
+        ("REPORTING_INDEX", reporting_indices),
+        ("ORACLE_POSITION", oracle_positions),
+        ("CANONICAL_ORDINAL", canonical_ordinals),
+    ):
+        if set(values) != expected_78_positions or len(values) != 78 or len(set(values)) != 78:
+            issues.append(Issue(
+                f"MANIFEST_{label}_SET_MISMATCH", None, None,
+                f"{label} values must each cover the integers 1..78 exactly once."
+            ))
+    if any(
+        row.get("oracle_array_position_1based") != row.get("bank_first_canonical_ordinal_1based")
+        for row in rows if isinstance(row, Mapping)
+    ):
+        issues.append(Issue(
+            "MANIFEST_ORACLE_POSITION_CANONICAL_ORDINAL_MISMATCH", None, None,
+            "Oracle row position must equal the first canonical occurrence's ordinal."
+        ))
     expected_strata = {"H1": 12, "H2": 12, "H3": 8, "H4": 8, "H5": 10, "H6": 8, "H7": 8, "H8": 12}
     if stratum_counts != expected_strata:
         issues.append(Issue("MANIFEST_CANONICAL_STRATUM_COUNTS_MISMATCH", None, None,
@@ -709,6 +752,37 @@ def _manifest_roster(
             "MANIFEST_H6_STATUS_NOT_PINNED", None, None,
             "This validator pins the live manifest state in which H6 outcome selection remains unadjudicated."
         ))
+    row_by_id = {
+        row.get("canonical_id"): row
+        for row in rows if isinstance(row, Mapping) and isinstance(row.get("canonical_id"), str)
+    }
+    for pair in pair_records if isinstance(pair_records, list) else []:
+        if not isinstance(pair, Mapping):
+            issues.append(Issue("MANIFEST_H6_PAIR_RECORD_NOT_OBJECT", None, None,
+                                "Every H6 pair metadata record must be an object."))
+            continue
+        cid = pair.get("canonical_id")
+        row = row_by_id.get(cid)
+        if pair.get("roles") != ["original", "permutation"]:
+            issues.append(Issue("MANIFEST_H6_PAIR_ROLES_MISMATCH", None, cid if isinstance(cid, str) else None,
+                                "H6 pair roles must be exactly [original, permutation]."))
+        if row is None:
+            issues.append(Issue("MANIFEST_H6_PAIR_ROW_MISSING", None, cid if isinstance(cid, str) else None,
+                                "Every H6 pair metadata record must map to a canonical identity row."))
+            continue
+        if pair.get("amount") != row.get("amount") or pair.get("coins_sorted") != row.get("coins_sorted"):
+            issues.append(Issue("MANIFEST_H6_PAIR_PAYLOAD_MISMATCH", None, cid,
+                                "H6 pair metadata payload must match the canonical identity row."))
+        raw_orders = pair.get("raw_orders")
+        sorted_coins = row.get("coins_sorted")
+        if (
+            not isinstance(raw_orders, list) or len(raw_orders) != 2
+            or not isinstance(sorted_coins, list)
+            or any(not isinstance(order, list) or sorted(order) != sorted_coins for order in raw_orders)
+            or raw_orders[0] == raw_orders[1]
+        ):
+            issues.append(Issue("MANIFEST_H6_RAW_ORDERS_INVALID", None, cid,
+                                "H6 raw orders must be two distinct permutations of the canonical coin multiset."))
     row_pair_ids = {
         row.get("canonical_id"): row.get("raw_input_ids")
         for row in rows if isinstance(row, Mapping) and row.get("canonical_id") in paired_ids
