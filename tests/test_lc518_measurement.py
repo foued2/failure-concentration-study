@@ -617,6 +617,22 @@ class OutcomeTests(unittest.TestCase):
             },
         }
         self.assertEqual(validate_status_record(record), ())
+
+        # This frozen limit already has a specific primary-cause code.
+        # A downstream substrate fault does not permit relabelling it as the
+        # generic substrate-fault cause.
+        generic_substrate_relabel = json.loads(json.dumps(record))
+        generic_substrate_relabel["cause_code"] = "CANDIDATE_INDUCED_SUBSTRATE_FAULT"
+        generic_substrate_relabel["downstream_fault_evidence"] = {
+            "fault_id": "substrate-fault-001",
+            "causal_link": True,
+            "evidence_sha256": "9" * 64,
+        }
+        self.assertIn(
+            "SUBSTRATE_CAUSE_SPECIFIC_RESOURCE_LIMIT_REQUIRES_SPECIFIC_CAUSE_CODE",
+            {x.code for x in validate_status_record(generic_substrate_relabel)},
+        )
+
         record["resource_evidence"]["measured_value"] = 134217728
         self.assertIn(
             "RESOURCE_BREACH_MEASUREMENT_NOT_ABOVE_LIMIT",
