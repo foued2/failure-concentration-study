@@ -11,6 +11,7 @@ from fractions import Fraction
 from typing import Sequence
 
 N_STRATA = 8
+RECORDS_PER_STRATUM = 8
 
 
 class ConcentrationInputError(ValueError):
@@ -26,6 +27,10 @@ def _counts(values: Sequence[int], name: str) -> tuple[int, ...]:
             raise ConcentrationInputError(f"{name}[{i}] must have exact type int")
         if value < 0:
             raise ConcentrationInputError(f"{name}[{i}] must be non-negative")
+        if value > RECORDS_PER_STRATUM:
+            raise ConcentrationInputError(
+                f"{name}[{i}] cannot exceed {RECORDS_PER_STRATUM} records in one stratum"
+            )
         out.append(value)
     return tuple(out)
 
@@ -68,6 +73,12 @@ def concentration_envelope(
     """
     f = _counts(failures, "failures")
     u = _counts(unresolved, "unresolved")
+    for i, (failure_count, unresolved_count) in enumerate(zip(f, u)):
+        if failure_count + unresolved_count > RECORDS_PER_STRATUM:
+            raise ConcentrationInputError(
+                f"failures[{i}] + unresolved[{i}] cannot exceed "
+                f"{RECORDS_PER_STRATUM} diagnostic records"
+            )
     k = sum(f)
     max_initial = max(f)
     max_possible = max(fi + ui for fi, ui in zip(f, u))
