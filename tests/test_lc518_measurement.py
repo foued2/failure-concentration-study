@@ -921,6 +921,13 @@ class OutcomeTests(unittest.TestCase):
                 parent_key,
             )
 
+        unrelated_nested_receipt = json.loads(json.dumps(record))
+        unrelated_nested_receipt["concurrent_events"][0]["candidate_exception_evidence"] = exception_evidence
+        self.assertIn(
+            "CONCURRENT_EVENT_EVIDENCE_FIELDS_UNEXPECTED",
+            {x.code for x in validate_status_record(unrelated_nested_receipt)},
+        )
+
         # Two distinct wrapper IDs must not make one nested receipt look like
         # two independent events.
         reused_nested_receipt = json.loads(json.dumps(record))
