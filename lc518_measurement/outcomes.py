@@ -633,7 +633,8 @@ def _result_evidence_issues(
         "source_sha256", "candidate_source_sha256", "input_sha256", "runtime_build_sha256",
         "adapter_build_sha256", "worker_build_sha256",
         "candidate_child_process_instance", "candidate_job_object_instance",
-        "candidate_interpreter_identity", "terminal_attempt_id", "return_value",
+        "candidate_interpreter_identity", "terminal_attempt_id", "event_id",
+        "event_sequence", "event_monotonic_timestamp_ns", "return_value",
         "execution_boundary_id", "return_type_identity", "candidate_execution_returned",
         "child_exit_state", "oracle_value",
     }
@@ -651,10 +652,18 @@ def _result_evidence_issues(
             issues.append(f"RESULT_EVIDENCE_{key.upper()}_INVALID")
     for key in (
         "candidate_child_process_instance", "candidate_job_object_instance",
-        "candidate_interpreter_identity", "terminal_attempt_id", "execution_boundary_id",
+        "candidate_interpreter_identity", "terminal_attempt_id", "event_id",
+        "execution_boundary_id",
     ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
             issues.append(f"RESULT_EVIDENCE_{key.upper()}_INVALID")
+    if type(evidence.get("event_sequence")) is not int or evidence["event_sequence"] < 1:
+        issues.append("RESULT_EVIDENCE_EVENT_SEQUENCE_INVALID")
+    if (
+        type(evidence.get("event_monotonic_timestamp_ns")) is not int
+        or evidence["event_monotonic_timestamp_ns"] < 0
+    ):
+        issues.append("RESULT_EVIDENCE_EVENT_TIMESTAMP_INVALID")
     if evidence.get("candidate_execution_returned") is not True:
         issues.append("CANDIDATE_RETURN_NOT_CONFIRMED")
     if evidence.get("child_exit_state") != "NORMAL":
@@ -856,6 +865,160 @@ def _candidate_crash_issues(record: Mapping[str, Any]) -> list[str]:
     return issues
 
 
+def _concurrent_nested_event(
+    event_record: Mapping[str, Any], cause_code: str
+) -> Mapping[str, Any] | None:
+    """Return the exact nested receipt representing one concurrent event."""
+    if cause_code in RESOURCE_CAUSES:
+        nested = event_record.get("resource_evidence")
+    elif cause_code in ("WRONG_RESULT", "INVALID_RETURN_TYPE"):
+        nested = event_record.get("result_evidence")
+    elif cause_code == "CANDIDATE_EXCEPTION":
+        nested = event_record.get("candidate_exception_evidence")
+    elif cause_code == "CANDIDATE_CRASH":
+        nested = event_record.get("candidate_crash_evidence")
+    elif cause_code == "UNCAUGHT_MEMORY_ERROR":
+        memory = event_record.get("uncaught_memory_error_evidence")
+        nested = memory.get("exception_receipt") if isinstance(memory, Mapping) else None
+    else:
+        nested = None
+    return nested if isinstance(nested, Mapping) else None
+
+
+def _concurrent_event_binding_issues(
+    wrapper: Mapping[str, Any],
+    event_record: Mapping[str, Any],
+    cause_code: str,
+) -> tuple[list[str], dict[str, Any] | None]:
+    """Bind a concurrent-event wrapper to its own exact nested evidence receipt."""
+    nested = _concurrent_nested_event(event_record, cause_code)
+    if nested is None:
+        return ["CONCURRENT_EVENT_NESTED_RECEIPT_MISSING"], None
+
+    issues: list[str] = []
+    nested_digest = nested.get("evidence_sha256")
+    if nested_digest is None:
+        nested_digest = nested.get("receipt_sha256")
+    attempt_key = "terminal_attempt_id" if cause_code in ("WRONG_RESULT", "INVALID_RETURN_TYPE") else "attempt_id"
+    identity_pairs = (
+        ("event_id", "event_id"),
+        ("evidence_sha256", None),
+        ("execution_boundary_id", "execution_boundary_id"),
+        ("event_sequence", "event_sequence"),
+        ("event_monotonic_timestamp_ns", "event_monotonic_timestamp_ns"),
+        ("attempt_id", attempt_key),
+        ("candidate_child_process_instance", "candidate_child_process_instance"),
+        ("candidate_job_object_instance", "candidate_job_object_instance"),
+    )
+    for wrapper_key, nested_key in identity_pairs:
+        expected = nested_digest if wrapper_key == "evidence_sha256" else nested.get(nested_key)
+        actual = wrapper.get(wrapper_key)
+        if actual != expected:
+            issues.append(f"CONCURRENT_EVENT_{wrapper_key.upper()}_BINDING_FAILED")
+
+    for key in (
+        "event_sequence", "event_monotonic_timestamp_ns",
+        "candidate_child_process_instance", "candidate_job_object_instance",
+        "attempt_id", "execution_boundary_id", "event_id",
+    ):
+        if key not in wrapper:
+            issues.append(f"CONCURRENT_EVENT_WRAPPER_{key.upper()}_MISSING")
+
+    if not isinstance(wrapper.get("evidence_sha256"), str) or not SHA256_RE.fullmatch(wrapper.get("evidence_sha256", "")):
+        issues.append("CONCURRENT_EVENT_WRAPPER_EVIDENCE_SHA256_INVALID")
+    if type(wrapper.get("event_sequence")) is not int or wrapper.get("event_sequence", 0) < 1:
+        issues.append("CONCURRENT_EVENT_WRAPPER_SEQUENCE_INVALID")
+    if (
+        type(wrapper.get("event_monotonic_timestamp_ns")) is not int
+        or wrapper.get("event_monotonic_timestamp_ns", -1) < 0
+    ):
+        issues.append("CONCURRENT_EVENT_WRAPPER_TIMESTAMP_INVALID")
+
+    identity = {
+        "event_id": nested.get("event_id"),
+        "evidence_sha256": nested_digest,
+        "execution_boundary_id": nested.get("execution_boundary_id"),
+        "event_sequence": nested.get("event_sequence"),
+        "event_monotonic_timestamp_ns": nested.get("event_monotonic_timestamp_ns"),
+        "attempt_id": nested.get(attempt_key),
+        "candidate_child_process_instance": nested.get("candidate_child_process_instance"),
+        "candidate_job_object_instance": nested.get("candidate_job_object_instance"),
+    }
+    return issues, identity
+
+
+def _concurrent_ordering_evidence_issues(
+    record: Mapping[str, Any],
+    event_identities: Sequence[Mapping[str, Any]],
+) -> list[str]:
+    """Require a tied earliest observation time to justify MULTIPLE_SIMULTANEOUS_CAUSES.
+
+    The sequence field identifies append order in the host ledger. It must be
+    unique, but it does not replace the event-observation timestamp when the
+    ledger may append an observed event after its occurrence. Equal earliest
+    monotonic observation timestamps therefore remain unresolved at the
+    declared nanosecond resolution.
+    """
+    issues: list[str] = []
+    if len(event_identities) < 2:
+        return ["MULTIPLE_CAUSES_ORDERING_REQUIRES_TWO_EVENTS"]
+
+    event_ids = [item.get("event_id") for item in event_identities]
+    sequences = [item.get("event_sequence") for item in event_identities]
+    timestamps = [item.get("event_monotonic_timestamp_ns") for item in event_identities]
+    if any(not isinstance(value, str) or not value for value in event_ids):
+        issues.append("MULTIPLE_CAUSES_ORDERING_EVENT_ID_INVALID")
+    if any(type(value) is not int or value < 1 for value in sequences):
+        issues.append("MULTIPLE_CAUSES_ORDERING_SEQUENCE_INVALID")
+    elif len(sequences) != len(set(sequences)):
+        issues.append("MULTIPLE_CAUSES_EVENT_SEQUENCES_NOT_DISTINCT")
+    if any(type(value) is not int or value < 0 for value in timestamps):
+        issues.append("MULTIPLE_CAUSES_ORDERING_TIMESTAMP_INVALID")
+    if issues:
+        return issues
+
+    earliest_timestamp = min(timestamps)
+    earliest_ids = sorted(
+        identity["event_id"]
+        for identity in event_identities
+        if identity["event_monotonic_timestamp_ns"] == earliest_timestamp
+    )
+    if len(earliest_ids) < 2:
+        issues.append("MULTIPLE_CAUSES_ORDERING_RESOLVABLE")
+        return issues
+
+    evidence = record.get("event_ordering_evidence")
+    if not isinstance(evidence, Mapping):
+        return ["MULTIPLE_CAUSES_ORDERING_PROOF_MISSING"]
+    expected_event_ids = sorted(event_ids)
+    expected_sequences = {
+        identity["event_id"]: identity["event_sequence"]
+        for identity in event_identities
+    }
+    expected_timestamps = {
+        identity["event_id"]: identity["event_monotonic_timestamp_ns"]
+        for identity in event_identities
+    }
+    if evidence.get("method") != "TIED_EARLIEST_MONOTONIC_TIMESTAMP":
+        issues.append("MULTIPLE_CAUSES_ORDERING_METHOD_INVALID")
+    if evidence.get("event_ids") != expected_event_ids:
+        issues.append("MULTIPLE_CAUSES_ORDERING_EVENT_SET_MISMATCH")
+    if evidence.get("event_sequences") != expected_sequences:
+        issues.append("MULTIPLE_CAUSES_ORDERING_SEQUENCES_MISMATCH")
+    if evidence.get("event_monotonic_timestamps_ns") != expected_timestamps:
+        issues.append("MULTIPLE_CAUSES_ORDERING_TIMESTAMPS_MISMATCH")
+    if evidence.get("earliest_timestamp_ns") != earliest_timestamp:
+        issues.append("MULTIPLE_CAUSES_ORDERING_EARLIEST_TIMESTAMP_MISMATCH")
+    if evidence.get("earliest_event_ids") != earliest_ids:
+        issues.append("MULTIPLE_CAUSES_ORDERING_EARLIEST_EVENT_SET_MISMATCH")
+    digest = evidence.get("evidence_sha256")
+    if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+        issues.append("MULTIPLE_CAUSES_ORDERING_PROOF_DIGEST_INVALID")
+    if digest != record.get("event_ordering_evidence_sha256"):
+        issues.append("MULTIPLE_CAUSES_ORDERING_PROOF_DIGEST_BINDING_FAILED")
+    return issues
+
+
 def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
     """Check one already-adjudicated canonical row's status/Y/evidence structure."""
     if not isinstance(record, Mapping):
@@ -966,6 +1129,7 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
         elif cause == "MULTIPLE_SIMULTANEOUS_CAUSES":
             concurrent = record.get("concurrent_events")
             event_ids: list[str] = []
+            event_identities: list[dict[str, Any]] = []
             composition_invalid = (
                 not isinstance(concurrent, list) or len(concurrent) < 2
             )
@@ -973,7 +1137,7 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                 composition_invalid = True
                 issues.append(Issue(
                     "MULTIPLE_CAUSES_ORDERING_NOT_UNRESOLVED", version_id, canonical_id,
-                    "MULTIPLE_SIMULTANEOUS_CAUSES requires an upstream determination that earliest qualifying event order cannot be resolved."
+                    "MULTIPLE_SIMULTANEOUS_CAUSES requires an unresolved earliest-event adjudication."
                 ))
             ordering_hash = record.get("event_ordering_evidence_sha256")
             if not isinstance(ordering_hash, str) or not SHA256_RE.fullmatch(ordering_hash):
@@ -982,6 +1146,7 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                     "MULTIPLE_CAUSES_ORDERING_EVIDENCE_INVALID", version_id, canonical_id,
                     "Unresolved event ordering requires a preserved evidence digest."
                 ))
+            common_context: tuple[Any, ...] | None = None
             if isinstance(concurrent, list):
                 for event in concurrent:
                     if not isinstance(event, Mapping):
@@ -994,28 +1159,17 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                     ):
                         composition_invalid = True
                         continue
-                    event_id = event.get("event_id")
-                    if not isinstance(event_id, str) or not event_id:
-                        composition_invalid = True
-                    else:
-                        event_ids.append(event_id)
-                    if (
-                        not isinstance(event.get("evidence_sha256"), str)
-                        or not SHA256_RE.fullmatch(event.get("evidence_sha256", ""))
-                        or not isinstance(event.get("execution_boundary_id"), str)
-                        or not event.get("execution_boundary_id")
-                    ):
-                        composition_invalid = True
-                        continue
 
-                    # Validate each concurrent event through the ordinary
-                    # single-cause path, using its own evidence fields.
                     event_record = dict(record)
                     event_record.update(event)
                     event_record["status"] = FAIL
                     event_record["y_value"] = 0
                     event_record["cause_code"] = event_code
                     event_record.pop("concurrent_events", None)
+
+                    # Validate each event through its ordinary single-cause
+                    # path, then bind the outer event wrapper to that exact
+                    # nested receipt. These are separate, non-substitutable checks.
                     event_issues = validate_status_record(event_record)
                     event_issues = [
                         item for item in event_issues
@@ -1025,24 +1179,75 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                             "ATTEMPTS_EXCEED_LIMIT",
                         }
                     ]
+                    binding_issues, identity = _concurrent_event_binding_issues(
+                        event, event_record, event_code
+                    )
+                    if binding_issues:
+                        composition_invalid = True
+                        event_issues.extend(
+                            Issue(code, version_id, canonical_id, "Outer event wrapper does not identify its nested receipt.")
+                            for code in binding_issues
+                        )
+                    if identity is not None:
+                        event_id = identity.get("event_id")
+                        if isinstance(event_id, str) and event_id:
+                            event_ids.append(event_id)
+                        else:
+                            composition_invalid = True
+                        event_identities.append(identity)
+
+                        context = (
+                            identity.get("attempt_id"),
+                            identity.get("candidate_child_process_instance"),
+                            identity.get("candidate_job_object_instance"),
+                            identity.get("execution_boundary_id"),
+                        )
+                        if common_context is None:
+                            common_context = context
+                        elif context != common_context:
+                            composition_invalid = True
+                            event_issues.append(Issue(
+                                "CONCURRENT_EVENTS_CONTEXT_MISMATCH", version_id, canonical_id,
+                                "All concurrent events for one canonical invocation must share the attempt, candidate process, Job Object and execution boundary."
+                            ))
                     if event_issues:
                         composition_invalid = True
                         for item in event_issues:
+                            code = item.code if isinstance(item, Issue) else str(item)
+                            message = item.message if isinstance(item, Issue) else "Nested event evidence is invalid."
                             issues.append(Issue(
-                                "CONCURRENT_EVENT_" + item.code,
+                                "CONCURRENT_EVENT_" + code,
                                 version_id, canonical_id,
-                                f"Concurrent event {event_code} is not independently valid: {item.message}"
+                                f"Concurrent event {event_code} is not independently valid: {message}"
                             ))
+
             if len(event_ids) != len(set(event_ids)):
                 composition_invalid = True
                 issues.append(Issue(
                     "MULTIPLE_CAUSES_EVENT_IDS_NOT_DISTINCT", version_id, canonical_id,
-                    "Each concurrent cause event must have its own unique trusted event ID; event cause-code names may repeat."
+                    "Each concurrent cause event must map to a unique nested receipt event ID."
                 ))
+            if len({
+                identity.get("event_sequence") for identity in event_identities
+            }) != len(event_identities):
+                composition_invalid = True
+                issues.append(Issue(
+                    "MULTIPLE_CAUSES_EVENT_SEQUENCES_NOT_DISTINCT", version_id, canonical_id,
+                    "Every event must occupy a unique append-only ledger sequence."
+                ))
+
+            ordering_issues = _concurrent_ordering_evidence_issues(record, event_identities)
+            if ordering_issues:
+                composition_invalid = True
+                for code in ordering_issues:
+                    issues.append(Issue(
+                        code, version_id, canonical_id,
+                        "The earliest qualifying event is not structurally proven unresolved."
+                    ))
             if composition_invalid:
                 issues.append(Issue(
                     "MULTIPLE_CAUSES_COMPOSITION_INVALID", version_id, canonical_id,
-                    "MULTIPLE_SIMULTANEOUS_CAUSES requires at least two individually evidence-valid events and an unresolved ordering adjudication."
+                    "MULTIPLE_SIMULTANEOUS_CAUSES requires distinct independently valid nested events, exact wrapper bindings, common invocation context, and a tied earliest observation time."
                 ))
     elif status == UNRESOLVED:
         if y_value is not None:
