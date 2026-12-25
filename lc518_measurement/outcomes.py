@@ -93,6 +93,9 @@ CONCURRENT_EVENT_EVIDENCE_KEYS_BY_CAUSE = {
 BUILTIN_INT_IDENTITY = "CPYTHON_BUILTIN_INT"
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 EXPECTED_SOURCE_ARCHIVE_SHA256 = "6e6d60c1cb703ed80c1d4fc8191ad764a81b3c06517caeff9db15bf52db2bbe2"
+EXPECTED_B1_MANIFEST_SHA256 = "f3289fec5749b76ec4abc743e23f61b889d8831fc055590b034656f4d6bd1989"
+EXPECTED_HELDOUT_ORACLE_MEMBER_SHA256 = "eaae81040424881cc9939e7415a8a5a0328fa870bd2a790d0b4409babd03e244"
+EXPECTED_VERIFIED_ORACLE_MAPPING_SHA256 = "a53bd19006943cf45a3c5739fffcb3c2268a45b0d8d225f0427da8bb7b69f6f7"
 EXPECTED_CANONICAL_ID_DIGEST = (
     "01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd"
 )
@@ -2147,10 +2150,14 @@ def _verified_oracle_mapping_issues(
         issues.append("VERIFIED_ORACLE_MANIFEST_OBJECT_BYTES_MISMATCH")
 
     actual_manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+    if actual_manifest_sha256 != EXPECTED_B1_MANIFEST_SHA256:
+        issues.append("VERIFIED_ORACLE_MANIFEST_BYTES_NOT_PINNED")
     if verified_oracle_mapping.get("manifest_sha256") != actual_manifest_sha256:
         issues.append("VERIFIED_ORACLE_MANIFEST_DIGEST_MISMATCH")
     if verified_oracle_mapping.get("archive_sha256") != EXPECTED_SOURCE_ARCHIVE_SHA256:
         issues.append("VERIFIED_ORACLE_ARCHIVE_DIGEST_MISMATCH")
+    if verified_oracle_mapping.get("oracle_member_sha256") != EXPECTED_HELDOUT_ORACLE_MEMBER_SHA256:
+        issues.append("VERIFIED_ORACLE_MEMBER_DIGEST_MISMATCH")
 
     required_top_level = {
         "schema", "manifest_sha256", "archive_sha256",
@@ -2179,6 +2186,8 @@ def _verified_oracle_mapping_issues(
         expected_mapping_sha256 = None
     if expected_mapping_sha256 is None or verified_oracle_mapping.get("mapping_sha256") != expected_mapping_sha256:
         issues.append("VERIFIED_ORACLE_MAPPING_DIGEST_MISMATCH")
+    if verified_oracle_mapping.get("mapping_sha256") != EXPECTED_VERIFIED_ORACLE_MAPPING_SHA256:
+        issues.append("VERIFIED_ORACLE_MAPPING_DIGEST_NOT_PINNED")
 
     rows = manifest.get("rows") if isinstance(manifest, Mapping) else None
     if not isinstance(rows, list):
