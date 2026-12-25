@@ -662,6 +662,17 @@ class OutcomeTests(unittest.TestCase):
                 "event_monotonic_timestamp_ns": 123456789,
                 "causal_link_sha256": "c" * 64,
                 "causal_link_verified": True,
+                "causal_link": {
+                    "m_hard_refusal_event_id": "refusal-1",
+                    "terminal_exception_event_id": "exception-1",
+                    "allocation_request_id": "allocation-1",
+                    "causal_relation": "REFUSED_ALLOCATION_CAUSED_TERMINAL_MEMORYERROR",
+                    "candidate_child_process_instance": "child-instance-001",
+                    "candidate_job_object_instance": "job-instance-001",
+                    "attempt_id": "attempt-001",
+                    "execution_boundary_id": "boundary-001",
+                    "evidence_sha256": "c" * 64,
+                },
                 "exception_receipt": {
                     **common, "event_id": "exception-1",
                     "evidence_sha256": "d" * 64, "signature_sha256": "e" * 64,
@@ -686,10 +697,38 @@ class OutcomeTests(unittest.TestCase):
                     "evidence_sha256": "f" * 64, "signature_sha256": "1" * 64,
                     "event_sequence": 12, "event_monotonic_timestamp_ns": 123456600,
                     "limit_id": "M_HARD",
+                    "candidate_attributable": True,
+                    "resource_scope": "CANDIDATE_JOB_MEMORY",
+                    "refusal_kind": "JOB_OBJECT_MEMORY_ALLOCATION_REFUSAL",
+                    "telemetry_source": "trusted-job-object-memory-accounting",
+                    "event_code": "JOB_MEMORY_ALLOCATION_REFUSED",
+                    "supervisor_identity": "trusted-supervisor-001",
+                    "monitor_identity": "job-object-memory-monitor-001",
+                    "resource_profile_sha256": "4" * 64,
+                    "cause_taxonomy_sha256": "5" * 64,
+                    "m_hard_limit_bytes": 134217728,
+                    "job_commit_before_refusal_bytes": 134210000,
+                    "allocation_incremental_commit_bytes": 10000,
+                    "projected_job_commit_bytes": 134220000,
                 },
             },
         }
         self.assertEqual(validate_status_record(record), ())
+
+        record["uncaught_memory_error_evidence"]["causal_link"]["terminal_exception_event_id"] = "other-exception"
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_EXCEPTION_EVENT_MISMATCH",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["uncaught_memory_error_evidence"]["causal_link"]["terminal_exception_event_id"] = "exception-1"
+
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["projected_job_commit_bytes"] = 134217728
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_M_HARD_PROJECTED_COMMIT_NOT_OVER_LIMIT",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["projected_job_commit_bytes"] = 134220000
+
         record["uncaught_memory_error_evidence"]["exception_receipt"]["execution_boundary_id"] = "other-boundary"
         self.assertIn(
             "UNCAUGHT_MEMORY_ERROR_SAME_EXECUTION_BOUNDARY_ID_BINDING_FAILED",
