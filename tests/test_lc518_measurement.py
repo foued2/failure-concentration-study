@@ -108,6 +108,13 @@ class ConcentrationTests(unittest.TestCase):
     def test_envelope_none_when_no_possible_failure(self):
         self.assertIsNone(concentration_envelope([0] * 8, [0] * 8))
 
+    def test_zero_failure_resolution_is_exposed_as_undefined(self):
+        envelope = concentration_envelope([0] * 8, [1] * 8)
+        self.assertIsNotNone(envelope)
+        self.assertTrue(envelope.zero_failure_possible)
+        self.assertEqual((envelope.lower, envelope.upper), (Fraction(1, 8), Fraction(1, 1)))
+        self.assertIsNone(apply_allocation([0] * 8, [0] * 8))
+
 
 class SupportTests(unittest.TestCase):
     @staticmethod
