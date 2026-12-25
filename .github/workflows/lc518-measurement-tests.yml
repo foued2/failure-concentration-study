@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - gpt/lc518-core-measurement-support-y-validators-2026-12-25
+      - gpt/lc518-protected-boundary-coverage-2026-12-25
     paths:
       - "lc518_measurement/**"
       - "tests/test_lc518_measurement.py"
@@ -12,6 +13,7 @@ on:
   pull_request:
     branches:
       - master
+      - gpt/lc518-core-measurement-support-y-validators-2026-12-25
     paths:
       - "lc518_measurement/**"
       - "tests/test_lc518_measurement.py"
