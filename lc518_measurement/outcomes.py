@@ -656,6 +656,308 @@ def _protected_exception_coverage_issues(
     return issues
 
 
+# No production resource profile has been adopted under Stage 2 v3 §5.
+# Keep this registry empty until a separately adopted, numeric profile exists.
+ADOPTED_RESOURCE_PROFILES: dict[str, Mapping[str, Any]] = {}
+
+_MEMORY_CLOSEOUT_SCHEMA = {
+    "pid_reporting_exception_closure": {
+        "common": ("complete", "evidence_sha256", "route"),
+        "path_a": ("all_descendant_creation_routes_covered", "candidate_work_blocked_until_pid_registration"),
+        "path_b": ("independent_detector_covers_pid_suppression", "transient_crossings_detected"),
+    },
+    "monitoring_continuity": {
+        "common": (
+            "complete", "evidence_sha256", "initialized_before_candidate_start",
+            "continuously_healthy_through_termination", "correct_job_object_correlation",
+            "continuity_complete", "interval_start_ns", "interval_end_ns",
+        ),
+    },
+    "full_interval_detector_coverage": {
+        "common": (
+            "complete", "evidence_sha256", "full_interval_covered",
+            "transient_crossings_covered", "coverage_route",
+        ),
+    },
+    "job_object_terminal_closeout": {
+        "common": (
+            "complete", "evidence_sha256", "notifications_drained",
+            "final_limit_violation_queries_valid", "accounting_valid",
+            "process_membership_valid", "event_correlation_valid",
+        ),
+    },
+    "peak_current_memory_measurements": {
+        "common": (
+            "complete", "evidence_sha256", "peak_measurement_retained",
+            "peak_measurement_evaluated", "current_measurements_retained",
+            "source", "job_object_handle_correlation", "units", "scope",
+            "lifecycle_reset_state", "interval_start_ns", "interval_end_ns",
+            "peak_value", "current_value",
+        ),
+    },
+    "positive_no_memory_event": {
+        "common": (
+            "complete", "evidence_sha256", "affirmative_no_memory_event",
+            "no_m_notice_crossing", "no_m_hard_refusal",
+            "no_uncaught_memory_error", "no_guest_commit_exhaustion",
+            "no_other_memory_event", "no_peak_counter_discrepancy",
+            "telemetry_valid", "full_interval",
+        ),
+    },
+}
+
+
+def _resource_pass_evidence_issues(
+    evidence: Any,
+    *,
+    profile_registry: Mapping[str, Mapping[str, Any]] | None = None,
+    allow_synthetic_test_profile: bool = False,
+) -> list[str]:
+    """Check the structural PASS resource packet; this does not authenticate telemetry.
+
+    Production PASS is unavailable while ADOPTED_RESOURCE_PROFILES is empty.
+    Tests may inject a profile explicitly marked SYNTHETIC_TEST_ONLY, but that
+    path is private and can never be reached through validate_status_record().
+    """
+    if not isinstance(evidence, Mapping):
+        return ["RESOURCE_PROFILE_EVIDENCE_MISSING"]
+
+    issues: list[str] = []
+    profile_id = evidence.get("resource_profile_id")
+    if not isinstance(profile_id, str) or not profile_id.strip():
+        issues.append("RESOURCE_PROFILE_ID_MISSING")
+    profile_digest = evidence.get("resource_profile_sha256")
+    if not isinstance(profile_digest, str) or not SHA256_RE.fullmatch(profile_digest):
+        issues.append("RESOURCE_PROFILE_SHA256_MISSING_OR_INVALID")
+
+    interval = evidence.get("execution_interval")
+    if not isinstance(interval, Mapping):
+        issues.append("RESOURCE_EXECUTION_INTERVAL_MISSING_OR_INVALID")
+        start_ns = end_ns = None
+    else:
+        start_ns = interval.get("start_monotonic_ns")
+        end_ns = interval.get("end_monotonic_ns")
+        if (
+            type(start_ns) is not int or start_ns < 0
+            or type(end_ns) is not int or end_ns <= start_ns
+        ):
+            issues.append("RESOURCE_EXECUTION_INTERVAL_MISSING_OR_INVALID")
+            start_ns = end_ns = None
+
+    registry = ADOPTED_RESOURCE_PROFILES if profile_registry is None else profile_registry
+    profile = registry.get(profile_id) if isinstance(profile_id, str) else None
+    if profile is None:
+        issues.append("RESOURCE_PROFILE_NOT_ADOPTED")
+    else:
+        profile_payload = {key: value for key, value in profile.items() if key != "sha256"}
+        try:
+            canonical_profile = json.dumps(
+                profile_payload, sort_keys=True, separators=(",", ":"),
+                ensure_ascii=False, allow_nan=False,
+            ).encode("utf-8")
+            expected_profile_digest = hashlib.sha256(canonical_profile).hexdigest()
+        except (TypeError, ValueError):
+            expected_profile_digest = None
+        if expected_profile_digest is None or profile_digest != expected_profile_digest:
+            issues.append("RESOURCE_PROFILE_DIGEST_MISMATCH")
+        profile_kind = profile.get("profile_kind")
+        if profile_kind == "SYNTHETIC_TEST_ONLY":
+            if not allow_synthetic_test_profile:
+                issues.append("SYNTHETIC_RESOURCE_PROFILE_NOT_ALLOWED_FOR_PRODUCTION_PASS")
+        elif profile_kind != "PRODUCTION_ADOPTED":
+            issues.append("RESOURCE_PROFILE_KIND_NOT_ADOPTED")
+        profile_limits = profile.get("limits")
+        if not isinstance(profile_limits, Mapping) or not profile_limits:
+            issues.append("RESOURCE_PROFILE_LIMITS_MISSING_OR_INVALID")
+            profile_limits = {}
+    if profile is None:
+        profile_limits = {}
+
+    limit_evidence = evidence.get("resource_limit_evidence")
+    if not isinstance(limit_evidence, Mapping) or not limit_evidence:
+        issues.append("RESOURCE_LIMIT_EVIDENCE_MISSING_OR_INVALID")
+        limit_evidence = {}
+    if profile is not None:
+        missing_limits = set(profile_limits) - set(limit_evidence)
+        extra_limits = set(limit_evidence) - set(profile_limits)
+        if missing_limits:
+            issues.append(
+                "RESOURCE_LIMIT_EVIDENCE_MISSING:"
+                + ",".join(sorted(str(value) for value in missing_limits))
+            )
+        if extra_limits:
+            issues.append(
+                "RESOURCE_LIMIT_EVIDENCE_UNPROFILED:"
+                + ",".join(sorted(str(value) for value in extra_limits))
+            )
+
+    required_limit_fields = {
+        "limit_id", "threshold", "units", "observed_value",
+        "observation_start_ns", "observation_end_ns", "coverage_complete",
+        "sample_count", "source_id", "evidence_sha256",
+    }
+    for limit_id, item in limit_evidence.items():
+        if not isinstance(item, Mapping):
+            issues.append(f"RESOURCE_LIMIT_EVIDENCE_INVALID:{limit_id}")
+            continue
+        missing = required_limit_fields - set(item)
+        if missing:
+            issues.append(
+                f"RESOURCE_LIMIT_FIELDS_MISSING:{limit_id}:"
+                + ",".join(sorted(missing))
+            )
+        if item.get("limit_id") != limit_id:
+            issues.append(f"RESOURCE_LIMIT_ID_MISMATCH:{limit_id}")
+        threshold = item.get("threshold")
+        observed = item.get("observed_value")
+        valid_threshold = type(threshold) is int or (
+            type(threshold) is float and math.isfinite(threshold)
+        )
+        valid_observed = type(observed) is int or (
+            type(observed) is float and math.isfinite(observed)
+        )
+        if not valid_threshold or not valid_observed:
+            issues.append(f"RESOURCE_LIMIT_VALUE_INVALID:{limit_id}")
+        elif observed > threshold:
+            issues.append(f"RESOURCE_LIMIT_EXCEEDED:{limit_id}")
+        if not isinstance(item.get("units"), str) or not item.get("units"):
+            issues.append(f"RESOURCE_LIMIT_UNITS_INVALID:{limit_id}")
+        if type(item.get("coverage_complete")) is not bool or item.get("coverage_complete") is not True:
+            issues.append(f"RESOURCE_LIMIT_COVERAGE_INCOMPLETE:{limit_id}")
+        if (
+            type(item.get("sample_count")) is not int
+            or item.get("sample_count") < 1
+        ):
+            issues.append(f"RESOURCE_LIMIT_SAMPLE_COUNT_INVALID:{limit_id}")
+        if not isinstance(item.get("source_id"), str) or not item.get("source_id").strip():
+            issues.append(f"RESOURCE_LIMIT_SOURCE_INVALID:{limit_id}")
+        digest = item.get("evidence_sha256")
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            issues.append(f"RESOURCE_LIMIT_EVIDENCE_SHA256_INVALID:{limit_id}")
+        if (
+            start_ns is None or end_ns is None
+            or item.get("observation_start_ns") != start_ns
+            or item.get("observation_end_ns") != end_ns
+        ):
+            issues.append(f"RESOURCE_LIMIT_INTERVAL_INCOMPLETE:{limit_id}")
+        if profile is not None and isinstance(profile_limits.get(limit_id), Mapping):
+            expected_limit = profile_limits[limit_id]
+            if threshold != expected_limit.get("threshold"):
+                issues.append(f"RESOURCE_LIMIT_THRESHOLD_MISMATCH:{limit_id}")
+            if item.get("units") != expected_limit.get("units"):
+                issues.append(f"RESOURCE_LIMIT_PROFILE_UNITS_MISMATCH:{limit_id}")
+
+    memory_closeout = evidence.get("memory_closeout")
+    if not isinstance(memory_closeout, Mapping):
+        issues.append("RESOURCE_MEMORY_CLOSEOUT_MISSING_OR_INVALID")
+        memory_closeout = {}
+    pid_route_record = memory_closeout.get("pid_reporting_exception_closure")
+    pid_route = pid_route_record.get("route") if isinstance(pid_route_record, Mapping) else None
+    for section, schema in _MEMORY_CLOSEOUT_SCHEMA.items():
+        item = memory_closeout.get(section)
+        if not isinstance(item, Mapping):
+            issues.append(f"MEMORY_CLOSEOUT_FIELD_MISSING:{section}")
+            continue
+        required = set(schema["common"])
+        route = item.get("route") if section == "pid_reporting_exception_closure" else None
+        if section == "pid_reporting_exception_closure":
+            if route == "PATH_A":
+                required.update(schema["path_a"])
+            elif route == "PATH_B":
+                required.update(schema["path_b"])
+            else:
+                issues.append("MEMORY_CLOSEOUT_PID_ROUTE_INVALID")
+                required.update(schema["path_a"])
+                required.update(schema["path_b"])
+        missing = required - set(item)
+        if missing:
+            issues.append(
+                f"MEMORY_CLOSEOUT_FIELDS_MISSING:{section}:"
+                + ",".join(sorted(missing))
+            )
+        if item.get("complete") is not True:
+            issues.append(f"MEMORY_CLOSEOUT_INCOMPLETE:{section}")
+        digest = item.get("evidence_sha256")
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            issues.append(f"MEMORY_CLOSEOUT_EVIDENCE_SHA256_INVALID:{section}")
+        for field_name in required:
+            if field_name in {
+                "complete", "initialized_before_candidate_start",
+                "continuously_healthy_through_termination", "correct_job_object_correlation",
+                "continuity_complete", "full_interval_covered",
+                "transient_crossings_covered", "notifications_drained",
+                "final_limit_violation_queries_valid", "accounting_valid",
+                "process_membership_valid", "event_correlation_valid",
+                "peak_measurement_retained", "peak_measurement_evaluated",
+                "current_measurements_retained", "affirmative_no_memory_event",
+                "no_m_notice_crossing", "no_m_hard_refusal",
+                "no_uncaught_memory_error", "no_guest_commit_exhaustion",
+                "no_other_memory_event", "no_peak_counter_discrepancy",
+                "telemetry_valid", "full_interval",
+                "all_descendant_creation_routes_covered",
+                "candidate_work_blocked_until_pid_registration",
+                "independent_detector_covers_pid_suppression",
+                "transient_crossings_detected",
+            } and item.get(field_name) is not True:
+                issues.append(f"MEMORY_CLOSEOUT_CONDITION_FALSE:{section}:{field_name}")
+        if section in ("monitoring_continuity", "peak_current_memory_measurements"):
+            if (
+                start_ns is None or end_ns is None
+                or item.get("interval_start_ns") != start_ns
+                or item.get("interval_end_ns") != end_ns
+            ):
+                issues.append(f"MEMORY_CLOSEOUT_INTERVAL_MISMATCH:{section}")
+        if section == "full_interval_detector_coverage":
+            if item.get("coverage_route") not in ("PATH_A", "PATH_B"):
+                issues.append("MEMORY_CLOSEOUT_DETECTOR_ROUTE_INVALID")
+            if pid_route in ("PATH_A", "PATH_B") and item.get("coverage_route") != pid_route:
+                issues.append("MEMORY_CLOSEOUT_DETECTOR_ROUTE_MISMATCH")
+        if section == "peak_current_memory_measurements":
+            for field_name in ("source", "job_object_handle_correlation", "units", "scope", "lifecycle_reset_state"):
+                if not isinstance(item.get(field_name), str) or not item.get(field_name).strip():
+                    issues.append(f"MEMORY_CLOSEOUT_MEASUREMENT_FIELD_INVALID:{field_name}")
+            for field_name in ("peak_value", "current_value"):
+                value = item.get(field_name)
+                if type(value) is not int or value < 0:
+                    issues.append(f"MEMORY_CLOSEOUT_MEASUREMENT_VALUE_INVALID:{field_name}")
+
+    terminal = evidence.get("terminal_closeout")
+    if not isinstance(terminal, Mapping):
+        issues.append("RESOURCE_TERMINAL_CLOSEOUT_MISSING_OR_INVALID")
+    else:
+        required_terminal = {
+            "candidate_child_process_instance", "candidate_job_object_instance",
+            "attempt_id", "execution_boundary_id", "child_exit_state",
+            "candidate_execution_returned", "end_monotonic_ns", "closeout_sha256",
+        }
+        missing = required_terminal - set(terminal)
+        if missing:
+            issues.append("RESOURCE_TERMINAL_CLOSEOUT_FIELDS_MISSING:" + ",".join(sorted(missing)))
+        bindings = (
+            ("candidate_child_process_instance", "candidate_child_process_instance"),
+            ("candidate_job_object_instance", "candidate_job_object_instance"),
+            ("attempt_id", "terminal_attempt_id"),
+            ("execution_boundary_id", "execution_boundary_id"),
+            ("child_exit_state", "child_exit_state"),
+            ("candidate_execution_returned", "candidate_execution_returned"),
+        )
+        for terminal_key, result_key in bindings:
+            if terminal.get(terminal_key) != evidence.get(result_key):
+                issues.append(f"RESOURCE_TERMINAL_CLOSEOUT_BINDING_MISMATCH:{terminal_key}")
+        if terminal.get("child_exit_state") != "NORMAL":
+            issues.append("RESOURCE_TERMINAL_CHILD_EXIT_NOT_NORMAL")
+        if terminal.get("candidate_execution_returned") is not True:
+            issues.append("RESOURCE_TERMINAL_RETURN_NOT_CONFIRMED")
+        if end_ns is None or terminal.get("end_monotonic_ns") != end_ns:
+            issues.append("RESOURCE_TERMINAL_INTERVAL_END_MISMATCH")
+        digest = terminal.get("closeout_sha256")
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            issues.append("RESOURCE_TERMINAL_CLOSEOUT_SHA256_INVALID")
+
+    return issues
+
+
+
 def _result_evidence_issues(
     record: Mapping[str, Any], *, require_boundary_coverage: bool
 ) -> list[str]:
@@ -1207,6 +1509,11 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
         return tuple(issues)
 
     if status == PASS:
+        for code in _resource_pass_evidence_issues(record.get("result_evidence")):
+            issues.append(Issue(
+                code, version_id, canonical_id,
+                "PASS requires an adopted frozen resource profile, complete per-limit evidence, all six Stage 2 v3 §8.C memory-closeout conditions, and a consistent terminal closeout."
+            ))
         if type(y_value) is not int or y_value != 1:
             issues.append(Issue("PASS_Y_MUST_EQUAL_1", version_id, canonical_id, "PASS requires exact integer y_value=1."))
         if cause not in (None, ""):
