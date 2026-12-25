@@ -898,7 +898,7 @@ class OutcomeTests(unittest.TestCase):
         }
         exception_evidence = {
             "event_id": "exception-1", "receipt_sha256": "7" * 64,
-            "signature_sha256": "b" * 64, "runtime_build_sha256": "c" * 64,
+            "signature_sha256": "b" * 64, "runtime_build_sha256": "f" * 64,
             "source_sha256": "d" * 64, "input_sha256": "e" * 64,
             "candidate_job_object_instance": "candidate-job-001",
             "candidate_child_process_instance": "candidate-child-001",
@@ -953,6 +953,75 @@ class OutcomeTests(unittest.TestCase):
             "concurrent_events": events,
         }, events)
         self.assertEqual(validate_status_record(record), ())
+
+        # Runtime and interpreter identities are invocation context. Two
+        # independently valid exception receipts may not mix either identity;
+        # thread identity is event-local and may legitimately differ.
+        def two_exception_outcome(*, second_runtime=None, second_interpreter=None):
+            first = json.loads(json.dumps(exception_evidence))
+            second = json.loads(json.dumps(exception_evidence))
+            second.update({
+                "event_id": "exception-2",
+                "receipt_sha256": "8" * 64,
+                "signature_sha256": "9" * 64,
+                "event_sequence": 12,
+                "event_monotonic_timestamp_ns": 123456789,
+                "thread_identity": "thread-2",
+            })
+            if second_runtime is not None:
+                second["runtime_build_sha256"] = second_runtime
+            if second_interpreter is not None:
+                second["interpreter_identity"] = second_interpreter
+
+            def exception_wrapper(evidence):
+                return {
+                    "cause_code": "CANDIDATE_EXCEPTION",
+                    "event_id": evidence["event_id"],
+                    "evidence_sha256": evidence["receipt_sha256"],
+                    "execution_boundary_id": evidence["execution_boundary_id"],
+                    "event_sequence": evidence["event_sequence"],
+                    "event_monotonic_timestamp_ns": evidence["event_monotonic_timestamp_ns"],
+                    "attempt_id": evidence["attempt_id"],
+                    "candidate_child_process_instance": evidence["candidate_child_process_instance"],
+                    "candidate_job_object_instance": evidence["candidate_job_object_instance"],
+                    "candidate_source_sha256": evidence["source_sha256"],
+                    "input_sha256": evidence["input_sha256"],
+                    "candidate_exception_evidence": evidence,
+                }
+
+            two_events = [exception_wrapper(first), exception_wrapper(second)]
+            return attach_event_ordering_evidence({
+                **common,
+                "concurrent_events": two_events,
+            }, two_events)
+
+        mixed_runtime_exceptions = two_exception_outcome(
+            second_runtime="0" * 64
+        )
+        self.assertIn(
+            "CONCURRENT_EVENTS_RUNTIME_BUILD_MISMATCH",
+            {x.code for x in validate_status_record(mixed_runtime_exceptions)},
+        )
+
+        mixed_interpreter_exceptions = two_exception_outcome(
+            second_interpreter="subinterpreter-002"
+        )
+        self.assertIn(
+            "CONCURRENT_EVENTS_INTERPRETER_IDENTITY_MISMATCH",
+            {x.code for x in validate_status_record(mixed_interpreter_exceptions)},
+        )
+
+        different_threads_same_invocation = two_exception_outcome()
+        self.assertEqual(validate_status_record(different_threads_same_invocation), ())
+
+        result_exception_interpreter_mismatch = json.loads(json.dumps(record))
+        result_exception_interpreter_mismatch["concurrent_events"][1][
+            "candidate_exception_evidence"
+        ]["interpreter_identity"] = "subinterpreter-002"
+        self.assertIn(
+            "CONCURRENT_EVENTS_INTERPRETER_IDENTITY_MISMATCH",
+            {x.code for x in validate_status_record(result_exception_interpreter_mismatch)},
+        )
 
         wrong_wrapper_id = json.loads(json.dumps(record))
         wrong_wrapper_id["concurrent_events"][1]["event_id"] = "wrapper-substitution"
