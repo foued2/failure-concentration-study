@@ -51,6 +51,39 @@ def row(version, parent, f, u=(0,) * 8, q="Q1", z="Z1"):
     return VersionDiagnostics(version, parent, q, z, tuple(f), tuple(u))
 
 
+def valid_protected_exception_capture():
+    paths = (
+        "candidate_module_load", "candidate_entrypoint", "trace_profile_hooks",
+        "finalizer_del", "threading_thread", "low_level_thread", "atexit",
+    )
+    return {
+        "attestation_sha256": "3" * 64,
+        "attestation_signature_sha256": "4" * 64,
+        "signer_public_key_fingerprint": "supervisor-key-fingerprint",
+        "native_observer_build_sha256": "5" * 64,
+        "execution_boundary_id": "boundary-001",
+        "candidate_source_sha256": "d" * 64,
+        "candidate_child_process_instance": "candidate-child-001",
+        "runtime_build_sha256": "f" * 64,
+        "candidate_interpreter_identity": "main-interpreter-001",
+        "capture_dispatch_point": "PROTECTED_NATIVE_BEFORE_PYTHON_HOOK",
+        "captured_before_candidate_overridable_hooks": True,
+        "python_hooks_cannot_suppress_or_alter_receipts": True,
+        "candidate_subinterpreters_denied": True,
+        "subinterpreter_capability_inventory_sha256": "6" * 64,
+        "subinterpreter_denial_attestation_sha256": "7" * 64,
+        "subinterpreter_denial_signature_sha256": "8" * 64,
+        "subinterpreter_signer_public_key_fingerprint": "supervisor-key-fingerprint",
+        "interpreter_instances": [{
+            "interpreter_identity": "main-interpreter-001",
+            "path_coverage": {name: True for name in paths},
+            "path_attestation_sha256": {
+                name: format(index + 1, "064x") for index, name in enumerate(paths)
+            },
+        }],
+    }
+
+
 def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="CPYTHON_BUILTIN_INT"):
     return {
         "receipt_sha256": "a" * 64,
@@ -63,6 +96,7 @@ def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="
         "worker_build_sha256": "2" * 64,
         "candidate_child_process_instance": "candidate-child-001",
         "candidate_job_object_instance": "candidate-job-001",
+        "candidate_interpreter_identity": "main-interpreter-001",
         "terminal_attempt_id": "attempt-001",
         "execution_boundary_id": "boundary-001",
         "return_type_identity": return_type_identity,
@@ -72,6 +106,7 @@ def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="
         "child_exit_state": "NORMAL",
         "protected_boundary_coverage_complete": True,
         "boundary_coverage_sha256": "d" * 64,
+        "protected_exception_capture": valid_protected_exception_capture(),
         "stdout_capture_complete": True,
         "stderr_capture_complete": True,
         "writer_handle_audit_complete": True,
@@ -607,9 +642,17 @@ class OutcomeTests(unittest.TestCase):
             "source_sha256": "d" * 64, "input_sha256": "e" * 64,
             "candidate_job_object_instance": "job-1",
             "candidate_child_process_instance": "child-1",
+            "interpreter_identity": "main-interpreter-001",
             "attempt_id": "attempt-1", "execution_boundary_id": "boundary-1",
             "execution_boundary_state": "OPEN",
             "execution_phase": "CANDIDATE_ENTRYPOINT", "thread_identity": "thread-1",
+            "exception_path_type": "FINALIZER_DEL",
+            "capture_dispatch_point": "PROTECTED_NATIVE_BEFORE_PYTHON_HOOK",
+            "capture_before_python_hook": True,
+            "native_observer_build_sha256": "f" * 64,
+            "protected_capture_attestation_sha256": "1" * 64,
+            "protected_capture_attestation_signature_sha256": "2" * 64,
+            "capture_signer_public_key_fingerprint": "supervisor-key-fingerprint",
             "event_sequence": 13, "event_monotonic_timestamp_ns": 123456789,
             "exception_type_identity": "CPYTHON_BUILTIN_VALUEERROR",
         }
