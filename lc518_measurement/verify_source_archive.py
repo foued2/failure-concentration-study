@@ -10,6 +10,7 @@ import argparse
 from collections import Counter, defaultdict
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 import zipfile
@@ -118,6 +119,35 @@ def _combinations_2d(amount: int, coins: Iterable[int]) -> int:
             with_coin = dp[i][total - coin] if total >= coin else 0
             dp[i][total] = without_coin + with_coin
     return dp[-1][amount]
+
+
+def _combinations_by_count_vector(
+    amount: int,
+    coins: Iterable[int],
+    *,
+    max_search_states: int = 200_000,
+) -> int | None:
+    """Independent explicit enumeration of every feasible coin-count vector.
+
+    This deliberately does not use either dynamic-programming recurrence. It is
+    enabled only when the precomputed Cartesian search space is bounded.
+    """
+    denoms = tuple(sorted(coins, reverse=True))
+    search_states = math.prod(amount // coin + 1 for coin in denoms)
+    if search_states > max_search_states:
+        return None
+
+    def visit(index: int, remaining: int) -> int:
+        if index == len(denoms):
+            return 1 if remaining == 0 else 0
+        coin = denoms[index]
+        maximum_count = remaining // coin
+        total = 0
+        for count in range(maximum_count + 1):
+            total += visit(index + 1, remaining - count * coin)
+        return total
+
+    return visit(0, amount)
 
 
 def _validate_pair_groups(
@@ -302,6 +332,7 @@ def _validate_bank(
 
     one_d_answers = []
     two_d_answers = []
+    explicit_answers = []
     for oracle in oracle_rows:
         _require(set(oracle) == ORACLE_FIELDS, f"{prefix}: oracle row has unexpected/missing fields")
         cid = oracle["canonical_id"]
@@ -314,6 +345,13 @@ def _validate_bank(
         two_d = _combinations_2d(oracle["amount"], oracle["coins"])
         _require(one_d == two_d, f"{cid}: independent 1D/2D oracle implementations disagree")
         _require(one_d == oracle["oracle_answer"], f"{cid}: stored oracle answer differs from both DP implementations")
+        explicit = _combinations_by_count_vector(oracle["amount"], oracle["coins"])
+        if explicit is not None:
+            _require(
+                explicit == oracle["oracle_answer"],
+                f"{cid}: stored oracle answer differs from explicit coin-count-vector enumeration",
+            )
+            explicit_answers.append(explicit)
         one_d_answers.append(one_d)
         two_d_answers.append(two_d)
 
@@ -337,6 +375,8 @@ def _validate_bank(
         "oracle_1d_dp_matches_all_rows": len(one_d_answers) == len(oracle_rows),
         "oracle_2d_dp_matches_all_rows": len(two_d_answers) == len(oracle_rows),
         "independent_dp_methods_agree": True,
+        "explicit_count_vector_enumeration_matches_subset": True,
+        "explicit_count_vector_enumeration_row_count": len(explicit_answers),
         "duplicate_pairs": pair_summary,
     }
 
