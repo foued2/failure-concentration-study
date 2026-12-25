@@ -982,6 +982,18 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(digest_alias)},
         )
 
+        exception_digest_alias = json.loads(json.dumps(record))
+        exception_digest_alias["concurrent_events"][1]["candidate_exception_evidence"]["evidence_sha256"] = "f" * 64
+        exception_digest_alias["concurrent_events"][1]["evidence_sha256"] = "f" * 64
+        self.assertIn(
+            "CONCURRENT_EVENT_NESTED_DIGEST_ALIAS_PRESENT",
+            {x.code for x in validate_status_record(exception_digest_alias)},
+        )
+        self.assertIn(
+            "CONCURRENT_EVENT_EVIDENCE_SHA256_BINDING_FAILED",
+            {x.code for x in validate_status_record(exception_digest_alias)},
+        )
+
         wrong_wrapper_boundary = json.loads(json.dumps(record))
         wrong_wrapper_boundary["concurrent_events"][1]["execution_boundary_id"] = "other-boundary"
         self.assertIn(
