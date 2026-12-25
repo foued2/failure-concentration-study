@@ -928,6 +928,16 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(unrelated_nested_receipt)},
         )
 
+        parent_receipt_substitution = json.loads(json.dumps(record))
+        parent_receipt_substitution["result_evidence"] = valid_result_evidence(
+            return_value=4, oracle_value=3
+        )
+        del parent_receipt_substitution["concurrent_events"][0]["result_evidence"]
+        self.assertIn(
+            "CONCURRENT_EVENT_NESTED_RECEIPT_MISSING",
+            {x.code for x in validate_status_record(parent_receipt_substitution)},
+        )
+
         # Two distinct wrapper IDs must not make one nested receipt look like
         # two independent events.
         reused_nested_receipt = json.loads(json.dumps(record))
