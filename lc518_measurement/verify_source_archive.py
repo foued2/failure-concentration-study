@@ -11,7 +11,6 @@ from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
-import sys
 import zipfile
 from typing import Any, Iterable, Mapping
 
@@ -143,8 +142,8 @@ def _validate_pair_groups(
         pair_id = first_params.get("pair_id")
         _require(isinstance(pair_id, str) and pair_id == second_params.get("pair_id"),
                  f"{canonical_id}: pair_id metadata differs")
-        _require({first_params.get("ordering"), second_params.get("ordering")} == {"original", "permutation"},
-                 f"{canonical_id}: pair roles must be original and permutation")
+        _require(first_params.get("ordering") == "original" and second_params.get("ordering") == "permutation",
+                 f"{canonical_id}: pair rows must be ordered original then permutation")
         _require(pair_id not in observed_pairs, f"{pair_id}: duplicate pair_id")
         observed_pairs[pair_id] = members
     _require(set(observed_pairs) == expected_pairs,
@@ -217,8 +216,8 @@ def _validate_bank(
                  f"{record['input_id']}: int32_guard has the wrong schema")
         _require(type(guard["redraws"]) is int and guard["redraws"] >= 0,
                  f"{record['input_id']}: invalid int32 redraw count")
-        _require((guard["redraws"] == 0) == (guard["status"] == "accepted"),
-                 f"{record['input_id']}: int32 guard status/redraw count disagree")
+        _require(guard["status"] == "accepted" and guard["redraws"] == 0,
+                 f"{record['input_id']}: pinned source record is not a first-draw int32 acceptance")
 
         _require(record.get("oracle_output_file_sha256") == oracle_file_sha256,
                  f"{record['input_id']}: oracle-output file digest mismatch")
@@ -260,6 +259,9 @@ def _validate_bank(
     if prefix == "H":
         _require(sorted_id_digest == EXPECTED_B1_78_CANONICAL_ID_DIGEST,
                  "H bank canonical-ID set does not match the adopted B1 v3 78-ID set")
+    else:
+        _require(sorted_id_digest == EXPECTED_D64_CANONICAL_ID_DIGEST,
+                 "D bank canonical-ID set does not match its pinned D64 identity set")
 
     return {
         "raw_record_count": len(records),
