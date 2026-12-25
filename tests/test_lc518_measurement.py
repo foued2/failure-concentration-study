@@ -742,6 +742,7 @@ class OutcomeTests(unittest.TestCase):
             "native_observer_build_sha256": "f" * 64,
             "protected_capture_attestation_sha256": "1" * 64,
             "protected_capture_attestation_signature_sha256": "2" * 64,
+            "exception_path_attestation_sha256": "3" * 64,
             "capture_signer_public_key_fingerprint": "supervisor-key-fingerprint",
             "event_sequence": 13, "event_monotonic_timestamp_ns": 123456789,
             "exception_type_identity": "CPYTHON_BUILTIN_VALUEERROR",
