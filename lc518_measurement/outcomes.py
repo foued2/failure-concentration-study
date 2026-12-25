@@ -878,10 +878,23 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                                     "Special MemoryError cause requires exact built-in type identity and same-child/attempt/boundary M_hard causal evidence."))
         elif cause == "MULTIPLE_SIMULTANEOUS_CAUSES":
             concurrent = record.get("concurrent_events")
-            event_codes = []
+            event_ids: list[str] = []
             composition_invalid = (
                 not isinstance(concurrent, list) or len(concurrent) < 2
             )
+            if record.get("event_ordering_disposition") != "UNRESOLVED":
+                composition_invalid = True
+                issues.append(Issue(
+                    "MULTIPLE_CAUSES_ORDERING_NOT_UNRESOLVED", version_id, canonical_id,
+                    "MULTIPLE_SIMULTANEOUS_CAUSES requires an upstream determination that earliest qualifying event order cannot be resolved."
+                ))
+            ordering_hash = record.get("event_ordering_evidence_sha256")
+            if not isinstance(ordering_hash, str) or not SHA256_RE.fullmatch(ordering_hash):
+                composition_invalid = True
+                issues.append(Issue(
+                    "MULTIPLE_CAUSES_ORDERING_EVIDENCE_INVALID", version_id, canonical_id,
+                    "Unresolved event ordering requires a preserved evidence digest."
+                ))
             if isinstance(concurrent, list):
                 for event in concurrent:
                     if not isinstance(event, Mapping):
@@ -894,10 +907,13 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                     ):
                         composition_invalid = True
                         continue
-                    event_codes.append(event_code)
+                    event_id = event.get("event_id")
+                    if not isinstance(event_id, str) or not event_id:
+                        composition_invalid = True
+                    else:
+                        event_ids.append(event_id)
                     if (
-                        not isinstance(event.get("event_id"), str) or not event.get("event_id")
-                        or not isinstance(event.get("evidence_sha256"), str)
+                        not isinstance(event.get("evidence_sha256"), str)
                         or not SHA256_RE.fullmatch(event.get("evidence_sha256", ""))
                         or not isinstance(event.get("execution_boundary_id"), str)
                         or not event.get("execution_boundary_id")
@@ -930,12 +946,16 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                                 version_id, canonical_id,
                                 f"Concurrent event {event_code} is not independently valid: {item.message}"
                             ))
-            if len(event_codes) != len(set(event_codes)):
+            if len(event_ids) != len(set(event_ids)):
                 composition_invalid = True
+                issues.append(Issue(
+                    "MULTIPLE_CAUSES_EVENT_IDS_NOT_DISTINCT", version_id, canonical_id,
+                    "Each concurrent cause event must have its own unique trusted event ID; event cause-code names may repeat."
+                ))
             if composition_invalid:
                 issues.append(Issue(
                     "MULTIPLE_CAUSES_COMPOSITION_INVALID", version_id, canonical_id,
-                    "MULTIPLE_SIMULTANEOUS_CAUSES requires at least two distinct, individually evidence-valid concurrent_events."
+                    "MULTIPLE_SIMULTANEOUS_CAUSES requires at least two individually evidence-valid events and an unresolved ordering adjudication."
                 ))
     elif status == UNRESOLVED:
         if y_value is not None:
