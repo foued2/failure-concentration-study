@@ -933,6 +933,24 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(resolvable_order)},
         )
 
+        ledger_time_regression = json.loads(json.dumps(record))
+        ledger_time_regression["concurrent_events"][0]["event_monotonic_timestamp_ns"] += 1
+        ledger_time_regression["concurrent_events"][0]["result_evidence"]["event_monotonic_timestamp_ns"] += 1
+        ledger_time_regression["event_ordering_evidence"] = valid_event_ordering_evidence(
+            ledger_time_regression["concurrent_events"]
+        )
+        self.assertIn(
+            "MULTIPLE_CAUSES_LEDGER_TIMESTAMP_REGRESSION",
+            {x.code for x in validate_status_record(ledger_time_regression)},
+        )
+
+        wrong_ordering_snapshot = json.loads(json.dumps(record))
+        wrong_ordering_snapshot["event_ordering_evidence"]["event_sequences"]["exception-1"] = 999
+        self.assertIn(
+            "MULTIPLE_CAUSES_ORDERING_SEQUENCES_MISMATCH",
+            {x.code for x in validate_status_record(wrong_ordering_snapshot)},
+        )
+
         ordered_but_wrong_disposition = {
             **record,
             "event_ordering_disposition": "DETERMINED",
@@ -981,8 +999,23 @@ class OutcomeTests(unittest.TestCase):
             "event_monotonic_timestamp_ns": 123456789,
             "exception_path_type": "LOW_LEVEL_THREAD",
         })
+        # A later third event remains in the complete event set, but
+        # does not change the fact that the first two tie for earliest.
+        third_exception = dict(exception_evidence)
+        third_exception.update({
+            "event_id": "exception-3",
+            "receipt_sha256": "9" * 64,
+            "signature_sha256": "0" * 64,
+            "native_observer_build_sha256": "1" * 64,
+            "protected_capture_attestation_sha256": "2" * 64,
+            "protected_capture_attestation_signature_sha256": "3" * 64,
+            "exception_path_attestation_sha256": "4" * 64,
+            "event_sequence": 13,
+            "event_monotonic_timestamp_ns": 123456790,
+            "exception_path_type": "ATEXIT",
+        })
         repeated_events = []
-        for evidence in (exception_evidence, second_exception):
+        for evidence in (exception_evidence, second_exception, third_exception):
             repeated_events.append({
                 "cause_code": "CANDIDATE_EXCEPTION",
                 "event_id": evidence["event_id"],
