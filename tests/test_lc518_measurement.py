@@ -920,6 +920,30 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(mixed_source_input)},
         )
 
+        mixed_input = json.loads(json.dumps(record))
+        mixed_input["concurrent_events"][1]["input_sha256"] = "0" * 64
+        self.assertIn(
+            "CONCURRENT_EVENT_INPUT_SHA256_BINDING_FAILED",
+            {x.code for x in validate_status_record(mixed_input)},
+        )
+
+        duplicate_ledger_sequence = json.loads(json.dumps(record))
+        second_receipt = duplicate_ledger_sequence["concurrent_events"][1]["candidate_exception_evidence"]
+        second_receipt["event_id"] = "exception-2"
+        second_receipt["receipt_sha256"] = "3" * 64
+        second_receipt["event_sequence"] = duplicate_ledger_sequence["concurrent_events"][0]["event_sequence"]
+        second_event = duplicate_ledger_sequence["concurrent_events"][1]
+        second_event["event_id"] = "exception-2"
+        second_event["evidence_sha256"] = "3" * 64
+        second_event["event_sequence"] = second_receipt["event_sequence"]
+        duplicate_ledger_sequence["event_ordering_evidence"] = valid_event_ordering_evidence(
+            duplicate_ledger_sequence["concurrent_events"]
+        )
+        self.assertIn(
+            "MULTIPLE_CAUSES_EVENT_SEQUENCES_NOT_DISTINCT",
+            {x.code for x in validate_status_record(duplicate_ledger_sequence)},
+        )
+
         # A one-nanosecond strict ordering identifies the earliest qualifying
         # event. MULTIPLE_SIMULTANEOUS_CAUSES is therefore invalid.
         resolvable_order = json.loads(json.dumps(record))
