@@ -5,6 +5,17 @@
     "size_bytes": 75523,
     "workflow_run_id": 41591572358
   },
+  "b1_manifest_crosscheck": {
+    "all_canonical_rows_joined_to_raw_and_oracle": true,
+    "canonical_payloads_recomputed": 78,
+    "h6_outcome_selection": "NOT SELECTED",
+    "identity_reporting_indices_unique": 78,
+    "manifest_canonical_rows": 78,
+    "oracle_rows_joined": 78,
+    "raw_presentation_joins": 80,
+    "raw_record_hashes_matched": 80,
+    "status": "PASS"
+  },
   "cross_bank": {
     "canonical_overlap": [],
     "canonical_overlap_count": 0,
@@ -98,6 +109,19 @@
       "D8": 8
     }
   },
+  "diagnostic_rejections": {
+    "attempts_contiguous_per_candidate": true,
+    "reason_counts": {
+      "D5_GREEDY_EQUALS_MINIMUM": 36,
+      "GCD_DIVIDES_AMOUNT": 1
+    },
+    "rejection_attempt_count": 37,
+    "stratum_counts": {
+      "D3": 1,
+      "D5": 36
+    },
+    "unique_rejected_candidate_count": 6
+  },
   "heldout_bank": {
     "canonical_id_recomputation_all_match": true,
     "canonical_identity_count": 78,
@@ -154,6 +178,17 @@
       "H8": 12
     }
   },
+  "heldout_rejections": {
+    "attempts_contiguous_per_candidate": true,
+    "reason_counts": {
+      "H2_ORACLE_BELOW_TWO": 26
+    },
+    "rejection_attempt_count": 26,
+    "stratum_counts": {
+      "H2": 26
+    },
+    "unique_rejected_candidate_count": 7
+  },
   "member_sha256": {
     "diagnostic_bank.json": "13f2e435552b2aa1e0ba88104300b0a1dbc4bb5f8c5061d78a01fe90fc52bc92",
     "diagnostic_bank.rejections.jsonl": "259a2d076c9e533d3f808d1197d90deae920918f03e99e7fefcb0a22c67fde7a",
@@ -172,14 +207,16 @@
   "verification_provenance": {
     "github_repository": "foued2/failure-concentration-study",
     "branch": "gpt/lc518-core-measurement-support-y-validators-2026-12-25",
-    "commit_sha": "85002bf87583579508dd1068f5cb8dfd584176f4",
-    "workflow_run_id": 51796300405,
-    "workflow_run_url": "https://github.com/foued2/failure-concentration-study/actions/runs/51796300405",
-    "job_id": 160129007396,
+    "commit_sha": "9ce80b6d59796d3743d4c8c17a65ebe0dba4604b",
+    "workflow_run_id": 51796794343,
+    "workflow_run_url": "https://github.com/foued2/failure-concentration-study/actions/runs/51796794343",
+    "job_id": 160130560608,
     "verifier_path": "lc518_measurement/verify_source_archive.py",
+    "manifest_path": "reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json",
+    "manifest_git_blob_sha1": "4d2dfe3cf103f210c63b1e9476edf9b9fecfd131",
     "source_archive_artifact_id": 13210063805,
     "source_archive_workflow_run_id": 41591572358,
-    "verification_type": "read-only historical source-bank and oracle integrity audit",
-    "interpretation_limit": "Verifies archived input/oracle integrity only; it is not solver evaluation, Y coding, or scientific inference."
+    "verification_type": "read-only historical source-bank, rejection-sidecar, manifest-join and oracle-integrity audit",
+    "interpretation_limit": "Verifies historical input/oracle provenance and structural joins only; it is not candidate evaluation, Y coding, or scientific inference."
   }
 }
