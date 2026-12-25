@@ -2278,6 +2278,7 @@ def validate_y_coverage(
             code, None, None,
             "Y adjudication requires a source-archive-verified oracle mapping bound to the exact manifest bytes and pinned source archive."
         ))
+    oracle_mapping_valid = not oracle_mapping_issues
     row_counts: dict[str, int] = {}
     seen_sets: dict[str, set[str]] = {}
 
@@ -2311,6 +2312,15 @@ def validate_y_coverage(
                 ))
             issues.extend(validate_status_record(record))
             expected_oracle = verified_oracle_values.get(cid) if isinstance(cid, str) else None
+            result_evidence = record.get("result_evidence")
+            if oracle_mapping_valid and isinstance(result_evidence, Mapping):
+                expected_oracle_member_sha = verified_oracle_mapping.get("oracle_member_sha256")
+                if result_evidence.get("oracle_sha256") != expected_oracle_member_sha:
+                    issues.append(Issue(
+                        "OUTCOME_ORACLE_ARTIFACT_DIGEST_MISMATCH", version_id,
+                        cid if isinstance(cid, str) else None,
+                        "The result receipt oracle_sha256 must identify the held-out oracle member used by the verified mapping."
+                    ))
             status = record.get("status")
             cause = record.get("cause_code")
             if (
