@@ -12,6 +12,20 @@ This package implements deterministic, outcome-blind components only. It does no
 
 The live B1 canonical manifest contains 78 identities, including two two-presentation H6 pairs (`H057/H058` and `H059/H060`); the sorted-ID SHA-256 is pinned to `01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd`. The current H6 canonical-outcome decision file is marked `DRAFT FOR CLAUDE REVIEW — NOT ADOPTED`. Consequently `validate_y_coverage` always returns `H6_POLICY_NOT_ADOPTED` for the live 78-ID manifest and does not create a Y matrix. The function also refuses missing, duplicated, extra, unresolved, or not-observed identities. No H6 aggregator is embedded or inferred from the draft policy.
 
+## Pinned source-archive verifier
+
+`lc518_measurement.verify_source_archive` reads the historical source ZIP's JSON bank/oracle members only. It verifies the pinned artifact ID, workflow run, archive digest/size, six member digests, all 144 raw-record hashes, recomputed canonical IDs, held-out/diagnostic strata and duplicate-pair structure, all 138 stored oracle answers against independent 1D and 2D Coin Change II dynamic programs, exact first-occurrence oracle joins, and the zero-overlap claim between the two canonical banks. The verifier does not import or execute the archive's generator/launcher code.
+
+Run it with the pinned artifact ZIP:
+
+```bash
+python -m lc518_measurement.verify_source_archive /path/to/LC518_B1_source_archive.zip
+```
+
+The source-audit CI job downloads GitHub Actions artifact `13210063805` from run `41591572358`, checks its SHA-256 and recomputes these relationships on every relevant PR/push. The machine-readable result from CI run `51796300405` is preserved at `reviews/LC518_SOURCE_ARCHIVE_AUDIT_2026-12-25.json`. It reports 80 raw / 78 canonical / 78 oracle rows for H, 64 raw / 60 canonical / 60 oracle rows for D, independent DP agreement on all 138 oracle rows, and zero canonical overlap.
+
+This audit verifies source-bank and oracle integrity only. It does not establish population representativeness, measurement validity for every future study, solver correctness, or predictive value of concentration. The H6 primary outcome choice and D6 measurement treatment remain separate unresolved decisions; no canonical outcome or Y vector is created by this archive audit.
+
 ## Source and scope pins
 
 - B1 v1.7 symbolic plan: `lc518-150/review-v1.2/b1-m1-joint-incidence-feasibility/B1_ANALYSIS_PLAN_2026-11-14_v1.7.md`, Git blob `8c666e501a31726c728447d155045c0b20adc178`, SHA-256 `797BD9F72CF94FDC0EFF4A03B1544823D4042F8E530B27F4FB70CBD7F2BACA7C`. The separate exact-hash record accepts it as a symbolic plan only, not an execution GO; that record also leaves its joint-consent provenance caveat open.
