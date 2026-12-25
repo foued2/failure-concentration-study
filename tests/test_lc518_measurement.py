@@ -261,6 +261,41 @@ class ConcentrationTests(unittest.TestCase):
                 self.assertEqual(apply_allocation(f, got.lower_witness), got.lower)
                 self.assertEqual(apply_allocation(f, got.upper_witness), got.upper)
 
+    def test_envelope_exhaustive_eight_strata_unit_capacity(self):
+        # Each stratum has exactly three admissible states:
+        # neither observed nor unresolved, one definite failure, or one
+        # unresolved record. This exhausts all 3^8 input vectors and all
+        # 4^8 unresolved-allocation combinations over the eight strata.
+        one_stratum_states = ((0, 0), (1, 0), (0, 1))
+        checked_vectors = 0
+        checked_allocations = 0
+        for states in product(one_stratum_states, repeat=8):
+            failures = tuple(state[0] for state in states)
+            unresolved = tuple(state[1] for state in states)
+            allocation_count = math.prod(value + 1 for value in unresolved)
+            expected = brute_bounds(failures, unresolved)
+            actual = concentration_envelope(failures, unresolved)
+            if expected is None:
+                self.assertIsNone(actual, (failures, unresolved))
+            else:
+                self.assertIsNotNone(actual)
+                self.assertEqual(
+                    (actual.lower, actual.upper), expected,
+                    (failures, unresolved),
+                )
+                self.assertEqual(
+                    apply_allocation(failures, actual.lower_witness),
+                    actual.lower,
+                )
+                self.assertEqual(
+                    apply_allocation(failures, actual.upper_witness),
+                    actual.upper,
+                )
+            checked_vectors += 1
+            checked_allocations += allocation_count
+        self.assertEqual(checked_vectors, 3 ** 8)
+        self.assertEqual(checked_allocations, 4 ** 8)
+
     def test_envelope_matches_full_eight_stratum_brute_force_randomized(self):
         # Each case checks the analytic envelope against every unresolved
         # allocation across all eight strata. Failure/unresolved totals may
