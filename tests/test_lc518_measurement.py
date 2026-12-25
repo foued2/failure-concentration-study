@@ -538,6 +538,7 @@ class OutcomeTests(unittest.TestCase):
         common = {
             "execution_boundary_id": "boundary-001",
             "candidate_child_process_instance": "child-instance-001",
+            "candidate_job_object_instance": "job-instance-001",
             "attempt_id": "attempt-001",
         }
         record = {
@@ -546,15 +547,20 @@ class OutcomeTests(unittest.TestCase):
                 **common,
                 "runtime_build_sha256": "a" * 64,
                 "execution_phase": "CANDIDATE_ENTRYPOINT",
+                "event_sequence": 14,
+                "event_monotonic_timestamp_ns": 123456789,
                 "causal_link_sha256": "c" * 64,
+                "causal_link_verified": True,
                 "exception_receipt": {
                     **common, "event_id": "exception-1",
                     "evidence_sha256": "d" * 64, "signature_sha256": "e" * 64,
+                    "event_sequence": 13, "event_monotonic_timestamp_ns": 123456700,
                     "exception_type_identity": "CPYTHON_BUILTIN_MEMORYERROR",
                 },
                 "m_hard_refusal": {
                     **common, "event_id": "refusal-1",
                     "evidence_sha256": "f" * 64, "signature_sha256": "1" * 64,
+                    "event_sequence": 12, "event_monotonic_timestamp_ns": 123456600,
                     "limit_id": "M_HARD",
                 },
             },
@@ -580,6 +586,12 @@ class OutcomeTests(unittest.TestCase):
         record["memory_evidence_disposition"] = "PEAK_COUNTER_DISCREPANCY_UNRESOLVED"
         self.assertIn(
             "UNCAUGHT_MEMORY_ERROR_M_HARD_DISPOSITION_MISSING",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["memory_evidence_disposition"] = "VERIFIED_HARD_LIMIT"
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["event_sequence"] = 15
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_REFUSAL_AFTER_EXCEPTION_SEQUENCE",
             {x.code for x in validate_status_record(record)},
         )
 
