@@ -333,6 +333,12 @@ class OutcomeTests(unittest.TestCase):
             "ORACLE_CONFLICT_ANSWERS_NOT_CONFLICTING",
             {x.code for x in validate_status_record(record)},
         )
+        record["oracle_conflict_evidence"]["oracle_records"][1]["answer_value"] = 4
+        record["result_evidence"] = valid_result_evidence(return_value=9, oracle_value=3)
+        self.assertIn(
+            "ORACLE_CONFLICT_CANDIDATE_VALUE_MATCHES_NEITHER_ORACLE",
+            {x.code for x in validate_status_record(record)},
+        )
 
     def test_pass_requires_exact_result_and_complete_boundary_capture(self):
         provenance = {
