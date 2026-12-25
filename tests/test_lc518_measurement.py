@@ -629,6 +629,84 @@ class OutcomeTests(unittest.TestCase):
             ))
             self.assertIn(f"MEMORY_CLOSEOUT_FIELD_MISSING:{section}", codes)
 
+        # Delete every required §8.C field independently, not merely whole sections.
+        for section, section_values in memory_closeout.items():
+            for field_name in tuple(section_values):
+                altered_closeout = copy.deepcopy(memory_closeout)
+                del altered_closeout[section][field_name]
+                altered = {**evidence, "memory_closeout": altered_closeout}
+                codes = set(_resource_pass_evidence_issues(
+                    altered,
+                    profile_registry={"synthetic-profile": profile},
+                    allow_synthetic_test_profile=True,
+                ))
+                self.assertTrue(
+                    codes,
+                    f"Deleting §8.C field {section}.{field_name} must block PASS",
+                )
+
+                if section_values[field_name] is True:
+                    false_closeout = copy.deepcopy(memory_closeout)
+                    false_closeout[section][field_name] = False
+                    altered_false = {**evidence, "memory_closeout": false_closeout}
+                    false_codes = set(_resource_pass_evidence_issues(
+                        altered_false,
+                        profile_registry={"synthetic-profile": profile},
+                        allow_synthetic_test_profile=True,
+                    ))
+                    self.assertIn(
+                        f"MEMORY_CLOSEOUT_CONDITION_FALSE:{section}:{field_name}",
+                        false_codes,
+                    )
+
+        # Every per-limit evidence field and every required profile limit is
+        # independently necessary for a complete PASS packet.
+        for limit_id, limit_record in evidence["resource_limit_evidence"].items():
+            missing_record = {
+                **evidence,
+                "resource_limit_evidence": copy.deepcopy(evidence["resource_limit_evidence"]),
+            }
+            del missing_record["resource_limit_evidence"][limit_id]
+            self.assertIn(
+                f"RESOURCE_LIMIT_EVIDENCE_MISSING:{limit_id}",
+                set(_resource_pass_evidence_issues(
+                    missing_record,
+                    profile_registry={"synthetic-profile": profile},
+                    allow_synthetic_test_profile=True,
+                )),
+            )
+            for field_name in tuple(limit_record):
+                changed_limits = copy.deepcopy(evidence["resource_limit_evidence"])
+                del changed_limits[limit_id][field_name]
+                missing_field = {**evidence, "resource_limit_evidence": changed_limits}
+                codes = set(_resource_pass_evidence_issues(
+                    missing_field,
+                    profile_registry={"synthetic-profile": profile},
+                    allow_synthetic_test_profile=True,
+                ))
+                self.assertTrue(
+                    any(code.startswith(f"RESOURCE_LIMIT_FIELDS_MISSING:{limit_id}:") for code in codes),
+                    f"Deleting per-limit field {limit_id}.{field_name} must block PASS",
+                )
+
+        # Terminal closeout is required field-by-field and must remain bound
+        # to the result receipt and measured interval.
+        for field_name in tuple(evidence["terminal_closeout"]):
+            changed_terminal = copy.deepcopy(evidence["terminal_closeout"])
+            del changed_terminal[field_name]
+            altered = {**evidence, "terminal_closeout": changed_terminal}
+            self.assertIn(
+                "RESOURCE_TERMINAL_CLOSEOUT_FIELDS_MISSING:",
+                next(
+                    (code for code in _resource_pass_evidence_issues(
+                        altered,
+                        profile_registry={"synthetic-profile": profile},
+                        allow_synthetic_test_profile=True,
+                    ) if code.startswith("RESOURCE_TERMINAL_CLOSEOUT_FIELDS_MISSING:")),
+                    "",
+                ),
+            )
+
         exceeded = {**evidence, "resource_limit_evidence": dict(evidence["resource_limit_evidence"])}
         exceeded["resource_limit_evidence"]["B_OUTPUT"] = {
             **exceeded["resource_limit_evidence"]["B_OUTPUT"], "observed_value": 2049,
