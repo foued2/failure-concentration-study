@@ -14,12 +14,12 @@ The live B1 canonical manifest contains 78 identities, including two two-present
 
 ## Pinned source-archive verifier
 
-`lc518_measurement.verify_source_archive` reads the historical source ZIP's JSON bank/oracle members only. It verifies the pinned artifact ID, workflow run, archive digest/size, six member digests, all 144 raw-record hashes, recomputed canonical IDs, held-out/diagnostic strata and duplicate-pair structure, all 138 stored oracle answers against independent 1D and 2D Coin Change II dynamic programs, exact first-occurrence oracle joins, and the zero-overlap claim between the two canonical banks. The verifier does not import or execute the archive's generator/launcher code.
+`lc518_measurement.verify_source_archive` reads the historical source ZIP's JSON bank/oracle members only. It verifies the pinned artifact ID, workflow run, archive digest/size, six member digests, all 144 raw-record hashes, recomputed canonical IDs, held-out/diagnostic strata and duplicate-pair structure, rejection-sidecar schemas/reason strata/contiguous attempts, all 138 stored oracle answers against independent 1D and 2D Coin Change II dynamic programs, exact first-occurrence oracle joins, and the zero-overlap claim between the two canonical banks. It then cross-checks every one of the B1 manifest's 78 canonical rows against its raw held-out record(s), raw positions, raw-record hashes, payload hash, pair roles, and oracle position/value. The verifier does not import or execute the archive's generator/launcher code.
 
 Run it with the pinned artifact ZIP:
 
 ```bash
-python -m lc518_measurement.verify_source_archive /path/to/LC518_B1_source_archive.zip
+python -m lc518_measurement.verify_source_archive /path/to/LC518_B1_source_archive.zip --manifest reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json
 ```
 
 The source-audit CI job downloads GitHub Actions artifact `13210063805` from run `41591572358`, checks its SHA-256 and recomputes these relationships on every relevant PR/push. The machine-readable result from CI run `51796300405` is preserved at `reviews/LC518_SOURCE_ARCHIVE_AUDIT_2026-12-25.json`. It reports 80 raw / 78 canonical / 78 oracle rows for H, 64 raw / 60 canonical / 60 oracle rows for D, independent DP agreement on all 138 oracle rows, and zero canonical overlap.
