@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "record_type": "C2_BRANCH_LISTING_OBSERVATION_ONLY",
+  "study_purpose_key": "LC518-R2-C2",
+  "repository": "foued2/failure-concentration-study",
+  "observation_date": "2026-12-05",
+  "observed_at_utc": "2026-12-05T06:38:40Z",
+  "master_head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
+  "pr23_head_at_observation": "61e6cc405916849c0847b8ae0b58abb4c0355760",
+  "branch_head_count": 113,
+  "branch_listing_pages": [
+    {
+      "page": 1,
+      "per_page": 100,
+      "returned": 100
+    },
+    {
+      "page": 2,
+      "per_page": 100,
+      "returned": 13
+    }
+  ],
+  "branch_list_observation_is_atomic": false,
+  "branch_count_observations": [
+    {
+      "count": 110,
+      "observed_at_utc": "2026-12-04T14:02:26Z",
+      "source": "prior GitHub bounded-search observation"
+    },
+    {
+      "count": 111,
+      "observed_at_utc": "NOT_RECORDED",
+      "source": "Claude review message dated 2026-12-05",
+      "evidence_status": "REPORTED"
+    },
+    {
+      "count": 113,
+      "observed_at_utc": "2026-12-05T06:38:40Z",
+      "source": "paginated GitHub branch-list observation"
+    }
+  ],
+  "refs_inspected_at_observation": [
+    {
+      "ref": "master",
+      "head": "2d57c5a33fb1071fe7203f51234dcb36967e19e6",
+      "scope": "retained v0.5 verifier source and repository design records; no recursive all-branches scan"
+    },
+    {
+      "ref": "gpt/lc518-c2-revision9-admin-id-resolution-2026-12-04",
+      "head": "61e6cc405916849c0847b8ae0b58abb4c0355760",
+      "scope": "PR #23 Revision 9 draft, previous bounded-search record, registry proposal, historical owner record, verifier/harness files"
+    },
+    {
+      "ref": "glm/r2-c2-verification-evidence-2026-12-04",
+      "head": "38410895f63cdf02970d4b94fc3882766d9d302f",
+      "scope": "GLM parent report, correction addendum, and manifests; read as a pair"
+    }
+  ],
+  "method": "Read-only paginated GitHub branch listing; page 1 returned 100 refs and page 2 returned 13 refs. The observation is non-atomic and time-specific; it is not recursive inspection of all 113 branch trees, all histories, or all Git objects.",
+  "limitations": [
+    "The listing is time-stamped and non-atomic; refs may change while pages are read.",
+    "Counts 110, 111, and 113 are separate observations and not stable repository constants.",
+    "The count records refs observed, not recursive inspection of all listed refs.",
+    "Only the exact refs and file scopes stated above were inspected.",
+    "No global absence, uniqueness, or exhaustive external-source conclusion is made."
+  ]
+}

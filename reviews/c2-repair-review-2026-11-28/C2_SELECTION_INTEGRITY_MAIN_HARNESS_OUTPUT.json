@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "checks": 3,
+  "failures": 0,
+  "results": [
+    {
+      "name": "baseline main() accepts all four exact 64-hex vectors and canonical universe",
+      "pass": true
+    },
+    {
+      "name": "main() rejects forged interior-byte digest despite preserved prefix, suffix and modulo index",
+      "pass": true
+    },
+    {
+      "name": "main() rejects a reversed 28-item universe before selecting any pair",
+      "pass": true
+    }
+  ]
+}
