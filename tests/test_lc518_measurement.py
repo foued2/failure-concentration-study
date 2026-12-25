@@ -115,10 +115,17 @@ class ConcentrationTests(unittest.TestCase):
                 self.assertEqual(apply_allocation(f, got.lower_witness), got.lower)
                 self.assertEqual(apply_allocation(f, got.upper_witness), got.upper)
 
-    def test_envelope_exhaustive_two_strata_count_grid(self):
-        # Exhaust every f1,f2,u1,u2 in {0,1,2}: 81 vectors; the oracle checks
-        # every unresolved allocation for each vector.
-        for f1, f2, u1, u2 in product(range(3), repeat=4):
+    def test_envelope_exhaustive_two_strata_full_capacity(self):
+        # Every feasible (f,u) pair in one 8-record stratum has f+u<=8:
+        # 45 pairs per stratum, hence 45^2=2,025 two-active-stratum vectors.
+        # The oracle checks every possible unresolved allocation for each vector.
+        one_stratum_states = [
+            (failure_count, unresolved_count)
+            for failure_count in range(9)
+            for unresolved_count in range(9 - failure_count)
+        ]
+        self.assertEqual(len(one_stratum_states), 45)
+        for (f1, u1), (f2, u2) in product(one_stratum_states, repeat=2):
             f = (f1, f2, 0, 0, 0, 0, 0, 0)
             u = (u1, u2, 0, 0, 0, 0, 0, 0)
             expected = brute_bounds(f, u)
@@ -128,6 +135,8 @@ class ConcentrationTests(unittest.TestCase):
             else:
                 self.assertIsNotNone(got)
                 self.assertEqual((got.lower, got.upper), expected, (f, u))
+                self.assertEqual(apply_allocation(f, got.lower_witness), got.lower)
+                self.assertEqual(apply_allocation(f, got.upper_witness), got.upper)
 
     def test_envelope_matches_full_eight_stratum_brute_force_randomized(self):
         # Each case checks the analytic envelope against every unresolved
