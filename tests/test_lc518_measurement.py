@@ -29,6 +29,10 @@ from lc518_measurement.outcomes import (
     validate_status_record,
     validate_y_coverage,
 )
+from lc518_measurement.verify_source_archive import (
+    SourceArchiveAuditError,
+    _validate_rejection_sidecar,
+)
 
 
 def brute_bounds(f, u):
@@ -550,6 +554,54 @@ class OutcomeTests(unittest.TestCase):
         codes = {x.code for x in report.issues}
         self.assertIn("DUPLICATE_CANONICAL_OUTCOME", codes)
         self.assertIn("CANONICAL_OUTCOME_MISSING", codes)
+
+
+class SourceArchiveVerifierTests(unittest.TestCase):
+    def test_rejection_sidecar_accepts_contiguous_attempts_and_reports_reasons(self):
+        rows = [
+            {"attempt": 1, "bank": "diagnostic", "candidate_id": "D035",
+             "reason": "D5_GREEDY_EQUALS_MINIMUM", "stratum": "D5"},
+            {"attempt": 2, "bank": "diagnostic", "candidate_id": "D035",
+             "reason": "D5_GREEDY_EQUALS_MINIMUM", "stratum": "D5"},
+            {"attempt": 1, "bank": "diagnostic", "candidate_id": "D021",
+             "reason": "GCD_DIVIDES_AMOUNT", "stratum": "D3"},
+        ]
+        payload = ("\n".join(json.dumps(row) for row in rows) + "\n").encode()
+        result = _validate_rejection_sidecar("D", payload)
+        self.assertEqual(result["rejection_attempt_count"], 3)
+        self.assertEqual(result["unique_rejected_candidate_count"], 2)
+        self.assertEqual(result["reason_counts"], {
+            "D5_GREEDY_EQUALS_MINIMUM": 2,
+            "GCD_DIVIDES_AMOUNT": 1,
+        })
+        self.assertTrue(result["attempts_contiguous_per_candidate"])
+
+    def test_rejection_sidecar_rejects_attempt_gaps(self):
+        rows = [
+            {"attempt": 1, "bank": "heldout", "candidate_id": "H018",
+             "reason": "H2_ORACLE_BELOW_TWO", "stratum": "H2"},
+            {"attempt": 3, "bank": "heldout", "candidate_id": "H018",
+             "reason": "H2_ORACLE_BELOW_TWO", "stratum": "H2"},
+        ]
+        payload = ("\n".join(json.dumps(row) for row in rows) + "\n").encode()
+        with self.assertRaisesRegex(SourceArchiveAuditError, "not contiguous"):
+            _validate_rejection_sidecar("H", payload)
+
+    def test_rejection_sidecar_rejects_reason_stratum_mismatch(self):
+        row = {
+            "attempt": 1, "bank": "diagnostic", "candidate_id": "D021",
+            "reason": "GCD_DIVIDES_AMOUNT", "stratum": "D5",
+        }
+        with self.assertRaisesRegex(SourceArchiveAuditError, "unrecognized reason/stratum"):
+            _validate_rejection_sidecar("D", (json.dumps(row) + "\n").encode())
+
+    def test_rejection_sidecar_rejects_wrong_bank_namespace(self):
+        row = {
+            "attempt": 1, "bank": "heldout", "candidate_id": "H018",
+            "reason": "H2_ORACLE_BELOW_TWO", "stratum": "H2",
+        }
+        with self.assertRaisesRegex(SourceArchiveAuditError, "wrong bank"):
+            _validate_rejection_sidecar("D", (json.dumps(row) + "\n").encode())
 
 
 if __name__ == "__main__":
