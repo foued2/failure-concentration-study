@@ -19,8 +19,14 @@ class ConcentrationInputError(ValueError):
 
 
 def _counts(values: Sequence[int], name: str) -> tuple[int, ...]:
-    if isinstance(values, (str, bytes)) or len(values) != N_STRATA:
-        raise ConcentrationInputError(f"{name} must contain exactly {N_STRATA} counts")
+    if (
+        not isinstance(values, Sequence)
+        or isinstance(values, (str, bytes))
+        or len(values) != N_STRATA
+    ):
+        raise ConcentrationInputError(
+            f"{name} must be a sequence containing exactly {N_STRATA} counts"
+        )
     out: list[int] = []
     for i, value in enumerate(values):
         if type(value) is not int:
