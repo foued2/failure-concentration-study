@@ -721,6 +721,27 @@ class OutcomeTests(unittest.TestCase):
         }
         self.assertEqual(validate_status_record(record), ())
 
+        record["uncaught_memory_error_evidence"]["causal_link"]["evidence_sha256"] = "d" * 64
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_DIGEST_BINDING_FAILED",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["uncaught_memory_error_evidence"]["causal_link"]["evidence_sha256"] = "c" * 64
+
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["input_sha256"] = "0" * 64
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_INPUT_SHA256_BINDING_FAILED",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["input_sha256"] = "9" * 64
+
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["resource_profile_sha256"] = "0" * 64
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_RESOURCE_PROFILE_SHA256_BINDING_FAILED",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["resource_profile_sha256"] = "2" * 64
+
         record["uncaught_memory_error_evidence"]["causal_link"]["terminal_exception_event_id"] = "other-exception"
         self.assertIn(
             "UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_EXCEPTION_EVENT_MISMATCH",
