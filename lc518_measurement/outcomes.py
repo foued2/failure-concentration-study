@@ -35,6 +35,18 @@ RESOURCE_CAUSES = {
     "ACTIVE_PROCESS_LIMIT", "GUEST_DISK_LIMIT", "TEMP_GROWTH_LIMIT",
     "HANDLE_LIMIT", "CANDIDATE_INDUCED_SUBSTRATE_FAULT",
 }
+# Canonical identifiers used by this validator for the Stage 2 v3 frozen profile.
+RESOURCE_LIMIT_BY_CAUSE = {
+    "WALL_TIME_LIMIT": "T_WALL",
+    "MEMORY_NOTICE_LIMIT": "M_NOTICE",
+    "OUTPUT_BYTE_LIMIT": "B_OUTPUT",
+    "ACTIVE_PROCESS_LIMIT": "P_MAX",
+    "GUEST_DISK_LIMIT": "D_GUEST",
+    "TEMP_GROWTH_LIMIT": "D_TEMP",
+    "HANDLE_LIMIT": "H_MAX",
+}
+ALLOWED_RESOURCE_LIMIT_IDS = set(RESOURCE_LIMIT_BY_CAUSE.values())
+BUILTIN_INT_IDENTITY = "CPYTHON_BUILTIN_INT"
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 EXPECTED_CANONICAL_ID_DIGEST = (
     "01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd"
@@ -125,6 +137,13 @@ def _resource_evidence_issues(record: Mapping[str, Any]) -> list[str]:
         issues.append("RESOURCE_EVIDENCE_FIELDS_MISSING:" + ",".join(sorted(missing)))
     if evidence.get("candidate_attributable") is not True:
         issues.append("RESOURCE_BREACH_NOT_MARKED_DIRECTLY_CANDIDATE_ATTRIBUTABLE")
+    cause_code = record.get("cause_code")
+    expected_limit = RESOURCE_LIMIT_BY_CAUSE.get(cause_code)
+    frozen_limit_id = evidence.get("frozen_limit_id")
+    if expected_limit is not None and frozen_limit_id != expected_limit:
+        issues.append("RESOURCE_CAUSE_FROZEN_LIMIT_ID_MISMATCH")
+    elif cause_code == "CANDIDATE_INDUCED_SUBSTRATE_FAULT" and frozen_limit_id not in ALLOWED_RESOURCE_LIMIT_IDS:
+        issues.append("SUBSTRATE_CAUSE_FROZEN_LIMIT_ID_INVALID")
     for key in ("candidate_owned_resource", "frozen_limit_id", "units", "telemetry_source", "event_id"):
         if key in evidence and (not isinstance(evidence[key], str) or not evidence[key].strip()):
             issues.append(f"RESOURCE_EVIDENCE_INVALID_{key.upper()}")
@@ -222,6 +241,113 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
     return issues
 
 
+def _result_evidence_issues(
+    record: Mapping[str, Any], *, require_boundary_coverage: bool
+) -> list[str]:
+    """Validate the structural shape of an exact-return/result receipt.
+
+    This does not authenticate signatures or prove the supervisor's evidence
+    path. It prevents a PASS or result-based adjudication from being represented
+    by only a status label and a Y bit.
+    """
+    evidence = record.get("result_evidence")
+    if not isinstance(evidence, Mapping):
+        return ["RESULT_EVIDENCE_MISSING"]
+    required = {
+        "receipt_sha256", "worker_envelope_sha256", "oracle_sha256",
+        "candidate_child_process_instance", "terminal_attempt_id",
+        "execution_boundary_id", "return_type_identity", "candidate_execution_returned",
+        "child_exit_state", "oracle_value",
+    }
+    issues: list[str] = []
+    missing = required - set(evidence)
+    if missing:
+        issues.append("RESULT_EVIDENCE_FIELDS_MISSING:" + ",".join(sorted(missing)))
+    for key in ("receipt_sha256", "worker_envelope_sha256", "oracle_sha256"):
+        value = evidence.get(key)
+        if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+            issues.append(f"RESULT_EVIDENCE_{key.upper()}_INVALID")
+    for key in ("candidate_child_process_instance", "terminal_attempt_id", "execution_boundary_id"):
+        if not isinstance(evidence.get(key), str) or not evidence.get(key):
+            issues.append(f"RESULT_EVIDENCE_{key.upper()}_INVALID")
+    if evidence.get("candidate_execution_returned") is not True:
+        issues.append("CANDIDATE_RETURN_NOT_CONFIRMED")
+    if evidence.get("child_exit_state") != "NORMAL":
+        issues.append("CANDIDATE_CHILD_EXIT_NOT_NORMAL")
+    if type(evidence.get("oracle_value")) is not int:
+        issues.append("RESULT_EVIDENCE_ORACLE_VALUE_INVALID")
+    return_type = evidence.get("return_type_identity")
+    if not isinstance(return_type, str) or not return_type:
+        issues.append("RESULT_EVIDENCE_RETURN_TYPE_IDENTITY_INVALID")
+    return_value = evidence.get("return_value")
+    if return_type == BUILTIN_INT_IDENTITY:
+        if type(return_value) is not int:
+            issues.append("RESULT_EVIDENCE_EXACT_INT_VALUE_INVALID")
+    if require_boundary_coverage:
+        if evidence.get("protected_boundary_coverage_complete") is not True:
+            issues.append("PROTECTED_BOUNDARY_COVERAGE_INCOMPLETE")
+        coverage_hash = evidence.get("boundary_coverage_sha256")
+        if not isinstance(coverage_hash, str) or not SHA256_RE.fullmatch(coverage_hash):
+            issues.append("BOUNDARY_COVERAGE_HASH_INVALID")
+        for key in ("stdout_capture_complete", "stderr_capture_complete", "writer_handle_audit_complete"):
+            if evidence.get(key) is not True:
+                issues.append(f"{key.upper()}_NOT_COMPLETE")
+        if evidence.get("memory_evidence_disposition") != "VERIFIED_NO_MEMORY_BUDGET_BREACH":
+            issues.append("PASS_MEMORY_EVIDENCE_NOT_VERIFIED_CLEAN")
+    return issues
+
+
+def _candidate_exception_issues(record: Mapping[str, Any]) -> list[str]:
+    evidence = record.get("candidate_exception_evidence")
+    if not isinstance(evidence, Mapping):
+        return ["CANDIDATE_EXCEPTION_EVIDENCE_MISSING"]
+    required = {
+        "event_id", "receipt_sha256", "signature_sha256", "runtime_build_sha256",
+        "source_sha256", "candidate_child_process_instance", "attempt_id",
+        "execution_boundary_id", "execution_phase", "thread_identity",
+        "exception_type_identity",
+    }
+    issues: list[str] = []
+    missing = required - set(evidence)
+    if missing:
+        issues.append("CANDIDATE_EXCEPTION_FIELDS_MISSING:" + ",".join(sorted(missing)))
+    for key in ("receipt_sha256", "signature_sha256", "runtime_build_sha256", "source_sha256"):
+        value = evidence.get(key)
+        if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+            issues.append(f"CANDIDATE_EXCEPTION_{key.upper()}_INVALID")
+    for key in ("event_id", "candidate_child_process_instance", "attempt_id",
+                "execution_boundary_id", "thread_identity", "exception_type_identity"):
+        if not isinstance(evidence.get(key), str) or not evidence.get(key):
+            issues.append(f"CANDIDATE_EXCEPTION_{key.upper()}_INVALID")
+    if evidence.get("execution_phase") not in ("CANDIDATE_MODULE_LOAD", "CANDIDATE_ENTRYPOINT"):
+        issues.append("CANDIDATE_EXCEPTION_PHASE_INVALID")
+    return issues
+
+
+def _candidate_crash_issues(record: Mapping[str, Any]) -> list[str]:
+    evidence = record.get("candidate_crash_evidence")
+    if not isinstance(evidence, Mapping):
+        return ["CANDIDATE_CRASH_EVIDENCE_MISSING"]
+    required = {
+        "event_id", "evidence_sha256", "candidate_child_process_instance",
+        "attempt_id", "execution_boundary_id", "exit_code", "termination_source",
+    }
+    issues: list[str] = []
+    missing = required - set(evidence)
+    if missing:
+        issues.append("CANDIDATE_CRASH_FIELDS_MISSING:" + ",".join(sorted(missing)))
+    digest = evidence.get("evidence_sha256")
+    if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+        issues.append("CANDIDATE_CRASH_EVIDENCE_HASH_INVALID")
+    for key in ("event_id", "candidate_child_process_instance", "attempt_id",
+                "execution_boundary_id", "termination_source"):
+        if not isinstance(evidence.get(key), str) or not evidence.get(key):
+            issues.append(f"CANDIDATE_CRASH_{key.upper()}_INVALID")
+    if type(evidence.get("exit_code")) is not int or evidence.get("exit_code") == 0:
+        issues.append("CANDIDATE_CRASH_EXIT_CODE_INVALID")
+    return issues
+
+
 def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
     """Check one already-adjudicated canonical row's status/Y/evidence structure."""
     if not isinstance(record, Mapping):
@@ -271,6 +397,25 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
             issues.append(Issue("PASS_Y_MUST_EQUAL_1", version_id, canonical_id, "PASS requires exact integer y_value=1."))
         if cause not in (None, ""):
             issues.append(Issue("PASS_MUST_NOT_HAVE_FAIL_CAUSE", version_id, canonical_id, "PASS cannot carry a failure cause."))
+        for code in _result_evidence_issues(record, require_boundary_coverage=True):
+            issues.append(Issue(code, version_id, canonical_id,
+                                "PASS requires an exact matching return receipt and complete protected execution-boundary evidence."))
+        result = record.get("result_evidence")
+        if isinstance(result, Mapping):
+            if result.get("return_type_identity") != BUILTIN_INT_IDENTITY:
+                issues.append(Issue("PASS_RETURN_TYPE_NOT_EXACT_BUILTIN_INT", version_id, canonical_id,
+                                    "PASS requires an exact built-in integer return; bool is not accepted."))
+            if (
+                type(result.get("return_value")) is int
+                and type(result.get("oracle_value")) is int
+                and result.get("return_value") != result.get("oracle_value")
+            ):
+                issues.append(Issue("PASS_RETURN_DOES_NOT_MATCH_ORACLE", version_id, canonical_id,
+                                    "PASS requires exact equality between candidate result and verified oracle value."))
+            elif type(result.get("return_value")) is int and type(result.get("oracle_value")) is int:
+                if result.get("return_value") != result.get("oracle_value"):
+                    issues.append(Issue("PASS_RETURN_DOES_NOT_MATCH_ORACLE", version_id, canonical_id,
+                                        "PASS requires exact equality between candidate result and verified oracle value."))
     elif status == FAIL:
         if type(y_value) is not int or y_value != 0:
             issues.append(Issue("FAIL_Y_MUST_EQUAL_0", version_id, canonical_id, "FAIL requires exact integer y_value=0."))
@@ -280,6 +425,33 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
             for code in _resource_evidence_issues(record):
                 issues.append(Issue(code, version_id, canonical_id,
                                     "Resource FAIL requires structurally complete direct candidate-attributable telemetry evidence."))
+        elif cause in ("WRONG_RESULT", "INVALID_RETURN_TYPE"):
+            for code in _result_evidence_issues(record, require_boundary_coverage=False):
+                issues.append(Issue(code, version_id, canonical_id,
+                                    "Result-based FAIL requires a preserved exact worker result receipt and verified oracle reference."))
+            result = record.get("result_evidence")
+            if isinstance(result, Mapping):
+                return_type = result.get("return_type_identity")
+                return_value = result.get("return_value")
+                oracle_value = result.get("oracle_value")
+                if cause == "WRONG_RESULT":
+                    if return_type != BUILTIN_INT_IDENTITY:
+                        issues.append(Issue("WRONG_RESULT_RETURN_TYPE_NOT_EXACT_INT", version_id, canonical_id,
+                                            "WRONG_RESULT requires an exact built-in integer return."))
+                    if type(return_value) is not int or type(oracle_value) is not int or return_value == oracle_value:
+                        issues.append(Issue("WRONG_RESULT_VALUES_NOT_DIFFERENT_EXACT_INTS", version_id, canonical_id,
+                                            "WRONG_RESULT requires exact integer candidate/oracle values that differ."))
+                elif cause == "INVALID_RETURN_TYPE" and return_type == BUILTIN_INT_IDENTITY:
+                    issues.append(Issue("INVALID_RETURN_TYPE_RECEIPT_CLAIMS_EXACT_INT", version_id, canonical_id,
+                                        "INVALID_RETURN_TYPE requires a non-built-in-int return identity."))
+        elif cause == "CANDIDATE_EXCEPTION":
+            for code in _candidate_exception_issues(record):
+                issues.append(Issue(code, version_id, canonical_id,
+                                    "Candidate exception FAIL requires an authenticated boundary-scoped exception receipt."))
+        elif cause == "CANDIDATE_CRASH":
+            for code in _candidate_crash_issues(record):
+                issues.append(Issue(code, version_id, canonical_id,
+                                    "Candidate crash FAIL requires process-instance and termination evidence."))
         elif cause == "UNCAUGHT_MEMORY_ERROR":
             if record.get("memory_evidence_disposition") not in ("VERIFIED_HARD_LIMIT", "VERIFIED_NOTICE_LIMIT"):
                 issues.append(Issue(
@@ -304,6 +476,13 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
     elif status == UNRESOLVED:
         if y_value is not None:
             issues.append(Issue("UNRESOLVED_MUST_HAVE_NO_Y", version_id, canonical_id, "UNRESOLVED has no binary Y value."))
+        for code in _result_evidence_issues(record, require_boundary_coverage=True):
+            issues.append(Issue(code, version_id, canonical_id,
+                                "UNRESOLVED requires a valid exact-int candidate result and complete execution evidence."))
+        result = record.get("result_evidence")
+        if isinstance(result, Mapping) and result.get("return_type_identity") != BUILTIN_INT_IDENTITY:
+            issues.append(Issue("UNRESOLVED_RETURN_TYPE_NOT_EXACT_INT", version_id, canonical_id,
+                                "UNRESOLVED is allowed only after a valid exact built-in integer candidate return."))
         if cause != "SUPERVISOR_ADJUDICATION_AMBIGUITY":
             issues.append(Issue(
                 "UNRESOLVED_CAUSE_NOT_PERMITTED", version_id, canonical_id,
