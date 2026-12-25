@@ -229,9 +229,11 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
     if not isinstance(evidence, Mapping):
         return ["UNCAUGHT_MEMORY_ERROR_EVIDENCE_MISSING"]
     required = {
-        "runtime_build_sha256", "execution_phase", "candidate_child_process_instance",
-        "candidate_job_object_instance", "attempt_id", "execution_boundary_id",
-        "event_sequence", "event_monotonic_timestamp_ns",
+        "runtime_build_sha256", "candidate_source_sha256", "execution_phase",
+        "candidate_child_process_instance", "candidate_job_object_instance",
+        "candidate_interpreter_identity", "thread_identity",
+        "attempt_id", "execution_boundary_id", "event_sequence",
+        "event_monotonic_timestamp_ns",
         "exception_receipt", "m_hard_refusal", "causal_link_sha256",
         "causal_link_verified",
     }
@@ -246,9 +248,14 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
         issues.append("UNCAUGHT_MEMORY_ERROR_PHASE_INVALID")
     for key in (
         "candidate_child_process_instance", "candidate_job_object_instance",
+        "candidate_interpreter_identity", "thread_identity",
         "attempt_id", "execution_boundary_id",
     ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
+            issues.append(f"UNCAUGHT_MEMORY_ERROR_{key.upper()}_INVALID")
+    for key in ("candidate_source_sha256",):
+        value = evidence.get(key)
+        if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
             issues.append(f"UNCAUGHT_MEMORY_ERROR_{key.upper()}_INVALID")
     if type(evidence.get("event_sequence")) is not int or evidence["event_sequence"] < 1:
         issues.append("UNCAUGHT_MEMORY_ERROR_EVENT_SEQUENCE_INVALID")
@@ -291,6 +298,24 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_{label}_EVENT_TIMESTAMP_INVALID")
         if receipt.get("exception_type_identity") != "CPYTHON_BUILTIN_MEMORYERROR":
             issues.append("UNCAUGHT_MEMORY_ERROR_TYPE_IDENTITY_NOT_EXACT_BUILTIN")
+        for key in (
+            "interpreter_identity", "thread_identity", "exception_path_type",
+            "capture_signer_public_key_fingerprint",
+        ):
+            if not isinstance(receipt.get(key), str) or not receipt.get(key):
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_EXCEPTION_{key.upper()}_INVALID")
+        for key in (
+            "native_observer_build_sha256",
+            "protected_capture_attestation_sha256",
+            "protected_capture_attestation_signature_sha256",
+        ):
+            value = receipt.get(key)
+            if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_EXCEPTION_{key.upper()}_INVALID")
+        if receipt.get("capture_dispatch_point") not in PROTECTED_CAPTURE_DISPATCH_POINTS:
+            issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_CAPTURE_DISPATCH_POINT_INVALID")
+        if receipt.get("capture_before_python_hook") is not True:
+            issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_NOT_CAPTURED_BEFORE_HOOK")
         if refusal.get("limit_id") != "M_HARD":
             issues.append("UNCAUGHT_MEMORY_ERROR_REFUSAL_NOT_M_HARD")
         for key in (
@@ -300,6 +325,9 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
             expected = evidence.get(key)
             if receipt.get(key) != expected or refusal.get(key) != expected:
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_SAME_{key.upper()}_BINDING_FAILED")
+        for key in ("candidate_interpreter_identity", "thread_identity"):
+            if receipt.get(key) != evidence.get(key):
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_EXCEPTION_{key.upper()}_BINDING_FAILED")
         if receipt.get("execution_boundary_id") != refusal.get("execution_boundary_id"):
             issues.append("UNCAUGHT_MEMORY_ERROR_BOUNDARY_ID_MISMATCH")
         if (
