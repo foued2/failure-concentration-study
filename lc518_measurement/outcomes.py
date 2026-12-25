@@ -280,10 +280,10 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                 issues.append(Issue(code, version_id, canonical_id,
                                     "Resource FAIL requires structurally complete direct candidate-attributable telemetry evidence."))
         elif cause == "UNCAUGHT_MEMORY_ERROR":
-            if record.get("memory_evidence_disposition") != "VERIFIED_HARD_LIMIT":
+            if record.get("memory_evidence_disposition") not in ("VERIFIED_HARD_LIMIT", "VERIFIED_NOTICE_LIMIT"):
                 issues.append(Issue(
                     "UNCAUGHT_MEMORY_ERROR_M_HARD_DISPOSITION_MISSING", version_id, canonical_id,
-                    "UNCAUGHT_MEMORY_ERROR requires the independently adjudicated VERIFIED_HARD_LIMIT memory disposition."
+                    "UNCAUGHT_MEMORY_ERROR requires an applicable VERIFIED_HARD_LIMIT or higher-precedence VERIFIED_NOTICE_LIMIT memory disposition."
                 ))
             for code in _uncaught_memory_error_issues(record):
                 issues.append(Issue(code, version_id, canonical_id,
@@ -347,6 +347,11 @@ def _manifest_roster(
         for pair_id, (canonical_id, raw_ids) in EXPECTED_H6_PAIRS.items()
         for raw_id in raw_ids
     }
+    all_raw_positions: list[int] = []
+    expected_hash_rule = (
+        'C- + SHA256(UTF-8(json.dumps({"amount": amount, "coins": sorted(coins)}, '
+        'sort_keys=True, separators=(",", ":"), ensure_ascii=False)))'
+    )
     for row in rows:
         if not isinstance(row, Mapping) or not isinstance(row.get("canonical_id"), str):
             issues.append(Issue("MANIFEST_ROW_ID_INVALID", None, None, "Every manifest row requires canonical_id."))
@@ -354,21 +359,85 @@ def _manifest_roster(
         canonical_id = row["canonical_id"]
         ids.append(canonical_id)
         raw_ids = row.get("raw_input_ids", [])
+        raw_positions = row.get("raw_bank_array_positions_1based", [])
         stratum = row.get("stratum")
         if not isinstance(stratum, str) or not stratum:
             issues.append(Issue("MANIFEST_ROW_STRATUM_INVALID", None, canonical_id, "Every canonical row requires a stratum."))
         else:
             stratum_counts[stratum] = stratum_counts.get(stratum, 0) + 1
+
+        # Recompute the canonical identity from the actual payload, not only from
+        # the manifest's precomputed canonical_id field.
+        payload = row.get("canonical_payload")
+        if not isinstance(payload, Mapping):
+            issues.append(Issue("MANIFEST_CANONICAL_PAYLOAD_MISSING", None, canonical_id,
+                                "Every canonical row requires its canonical amount/coins payload."))
+        else:
+            amount = payload.get("amount")
+            coins = payload.get("coins")
+            if type(amount) is not int or amount < 0:
+                issues.append(Issue("MANIFEST_CANONICAL_AMOUNT_INVALID", None, canonical_id,
+                                    "Canonical amount must be a non-negative exact integer."))
+            if (
+                not isinstance(coins, list)
+                or any(type(coin) is not int or coin <= 0 for coin in coins)
+                or coins != sorted(coins)
+            ):
+                issues.append(Issue("MANIFEST_CANONICAL_COINS_INVALID", None, canonical_id,
+                                    "Canonical coins must be positive exact integers in sorted order."))
+            if type(amount) is int and isinstance(coins, list) and all(type(coin) is int and coin > 0 for coin in coins) and coins == sorted(coins):
+                canonical_text = _canonical_json({"amount": amount, "coins": coins})
+                payload_sha = hashlib.sha256(canonical_text.encode("utf-8")).hexdigest()
+                if payload_sha != canonical_id.removeprefix("C-"):
+                    issues.append(Issue("MANIFEST_CANONICAL_ID_PAYLOAD_MISMATCH", None, canonical_id,
+                                        "canonical_id does not hash the row's canonical payload."))
+                if row.get("canonical_payload_compact_json") != canonical_text:
+                    issues.append(Issue("MANIFEST_CANONICAL_JSON_MISMATCH", None, canonical_id,
+                                        "Canonical compact JSON does not match the canonical payload."))
+                if row.get("canonical_payload_sha256") != payload_sha:
+                    issues.append(Issue("MANIFEST_CANONICAL_PAYLOAD_HASH_MISMATCH", None, canonical_id,
+                                        "canonical_payload_sha256 does not match the canonical payload."))
+                if row.get("amount") != amount or row.get("coins_sorted") != coins:
+                    issues.append(Issue("MANIFEST_CANONICAL_DUPLICATE_FIELDS_MISMATCH", None, canonical_id,
+                                        "Top-level amount/coins_sorted must match canonical_payload."))
+            if row.get("canonical_id_hash_rule") != expected_hash_rule:
+                issues.append(Issue("MANIFEST_CANONICAL_HASH_RULE_MISMATCH", None, canonical_id,
+                                    "Canonical ID hash rule text differs from the adopted identity definition."))
+
         if not isinstance(raw_ids, list) or any(not isinstance(x, str) or not x for x in raw_ids):
             issues.append(Issue(
                 "MANIFEST_RAW_INPUT_IDS_INVALID", None, canonical_id,
                 "raw_input_ids must be an array of non-empty strings."
             ))
             continue
+        if (
+            not isinstance(raw_positions, list)
+            or len(raw_positions) != len(raw_ids)
+            or any(type(position) is not int or not 1 <= position <= 80 for position in raw_positions)
+        ):
+            issues.append(Issue("MANIFEST_RAW_POSITIONS_INVALID", None, canonical_id,
+                                "Raw bank positions must be aligned exact integers in the range 1..80."))
+        else:
+            all_raw_positions.extend(raw_positions)
+            expected_names = [f"H{position:03d}" for position in raw_positions]
+            if raw_ids != expected_names:
+                issues.append(Issue("MANIFEST_RAW_ID_POSITION_MISMATCH", None, canonical_id,
+                                    "Each H-number must match its raw bank array position."))
+            if row.get("bank_first_raw_array_position_1based") != min(raw_positions):
+                issues.append(Issue("MANIFEST_FIRST_RAW_POSITION_MISMATCH", None, canonical_id,
+                                    "First raw position must equal the minimum position in the canonical group."))
         all_raw_ids.extend(raw_ids)
         if row.get("raw_row_count") != len(raw_ids):
             issues.append(Issue("MANIFEST_RAW_ROW_COUNT_MISMATCH", None, canonical_id,
                                 "raw_row_count must equal the number of raw_input_ids."))
+        raw_hashes = row.get("raw_record_sha256s")
+        if (
+            not isinstance(raw_hashes, list)
+            or len(raw_hashes) != len(raw_ids)
+            or any(not isinstance(value, str) or not SHA256_RE.fullmatch(value) for value in raw_hashes)
+        ):
+            issues.append(Issue("MANIFEST_RAW_RECORD_HASHES_INVALID", None, canonical_id,
+                                "Every raw presentation requires an aligned raw-record SHA-256."))
         if len(raw_ids) == 2:
             paired_ids.add(canonical_id)
             matches = [
@@ -401,9 +470,13 @@ def _manifest_roster(
         issues.append(Issue("MANIFEST_DUPLICATE_CANONICAL_IDS", None, None, "Manifest canonical_id values must be unique."))
     if len(rows) != 78 or len(set(ids)) != 78:
         issues.append(Issue("MANIFEST_NOT_FIXED_78", None, None, "B1 v1.7 requires exactly 78 unique canonical identities."))
-    if len(all_raw_ids) != 80 or len(set(all_raw_ids)) != 80:
+    expected_raw_ids = {f"H{i:03d}" for i in range(1, 81)}
+    if set(all_raw_ids) != expected_raw_ids or len(all_raw_ids) != 80 or len(set(all_raw_ids)) != 80:
         issues.append(Issue("MANIFEST_RAW_ID_SET_MISMATCH", None, None,
-                            "The accepted source has 80 unique raw presentations for 78 canonical identities."))
+                            "The accepted source has exactly H001-H080, each appearing once across 80 raw presentations."))
+    if set(all_raw_positions) != set(range(1, 81)) or len(all_raw_positions) != 80:
+        issues.append(Issue("MANIFEST_RAW_POSITION_SET_MISMATCH", None, None,
+                            "Raw bank positions 1..80 must each appear exactly once."))
     expected_strata = {"H1": 12, "H2": 12, "H3": 8, "H4": 8, "H5": 10, "H6": 8, "H7": 8, "H8": 12}
     if stratum_counts != expected_strata:
         issues.append(Issue("MANIFEST_CANONICAL_STRATUM_COUNTS_MISMATCH", None, None,
@@ -447,7 +520,12 @@ def _manifest_roster(
         p.get("pair_id"): (p.get("canonical_id"), p.get("raw_input_ids"))
         for p in pair_records if isinstance(p, Mapping)
     }
-    if observed_pairs != EXPECTED_H6_PAIRS:
+    if (
+        not isinstance(pair_records, list)
+        or len(pair_records) != 2
+        or len(observed_pairs) != 2
+        or observed_pairs != EXPECTED_H6_PAIRS
+    ):
         issues.append(Issue(
             "MANIFEST_H6_PAIR_IDENTITIES_MISMATCH", None, None,
             "The H6 pair IDs and raw presentation identities differ from the accepted manifest."
