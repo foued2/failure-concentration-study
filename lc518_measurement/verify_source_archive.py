@@ -341,8 +341,142 @@ def _validate_bank(
     }
 
 
-def verify_source_archive(archive_path: str | Path) -> dict[str, Any]:
+def _crosscheck_b1_manifest(
+    manifest: Mapping[str, Any],
+    heldout_records: list[dict[str, Any]],
+    heldout_oracle_rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Tie every B1 v3 canonical row to its raw source records and oracle row."""
+    _require(
+        manifest.get("status") == "IDENTITY RECONSTRUCTION VERIFIED; H6 PRIMARY OUTCOME RULE NOT DECIDED",
+        "B1 identity manifest is not in the expected H6-unselected state",
+    )
+    manifest_rows = manifest.get("rows")
+    _require(isinstance(manifest_rows, list) and len(manifest_rows) == 78,
+             "B1 manifest must have exactly 78 rows")
+    manifest_by_id = {
+        row.get("canonical_id"): row
+        for row in manifest_rows if isinstance(row, Mapping)
+    }
+    _require(len(manifest_by_id) == 78 and None not in manifest_by_id,
+             "B1 manifest canonical IDs are missing or duplicated")
+
+    source_groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    raw_position_by_id: dict[str, int] = {}
+    for position, raw in enumerate(heldout_records, start=1):
+        source_groups[raw["canonical_id"]].append(raw)
+        raw_position_by_id[raw["input_id"]] = position
+    _require(set(manifest_by_id) == set(source_groups),
+             "B1 manifest canonical-ID set differs from the pinned held-out source bank")
+
+    oracle_position_by_id = {
+        row["canonical_id"]: index
+        for index, row in enumerate(heldout_oracle_rows, start=1)
+    }
+    oracle_by_id = {row["canonical_id"]: row for row in heldout_oracle_rows}
+    expected_hash_rule = (
+        'C- + SHA256(UTF-8(json.dumps({"amount": amount, "coins": sorted(coins)}, '
+        'sort_keys=True, separators=(",", ":"), ensure_ascii=False)))'
+    )
+    reporting_indices: list[int] = []
+    for ordinal, canonical_id in enumerate(source_groups, start=1):
+        source_rows = source_groups[canonical_id]
+        manifest_row = manifest_by_id[canonical_id]
+        first = source_rows[0]
+        raw_ids = [row["input_id"] for row in source_rows]
+        raw_hashes = [row["record_sha256"] for row in source_rows]
+        raw_positions = [raw_position_by_id[raw_id] for raw_id in raw_ids]
+        raw_roles = [
+            row["rule_params"].get("ordering", "singleton")
+            for row in source_rows
+        ]
+        pair_ids = (
+            [source_rows[0]["rule_params"]["pair_id"]]
+            if len(source_rows) == 2 else []
+        )
+        coins_sorted = sorted(first["coins"])
+        canonical_payload = {"amount": first["amount"], "coins": coins_sorted}
+        canonical_compact_json = _canonical_json_bytes(canonical_payload).decode("utf-8")
+        canonical_payload_sha256 = _sha256(canonical_compact_json.encode("utf-8"))
+        oracle_position = oracle_position_by_id[canonical_id]
+        oracle = oracle_by_id[canonical_id]
+
+        comparisons = {
+            "canonical_payload": manifest_row.get("canonical_payload") == canonical_payload,
+            "canonical_payload_compact_json": manifest_row.get("canonical_payload_compact_json") == canonical_compact_json,
+            "canonical_payload_sha256": manifest_row.get("canonical_payload_sha256") == canonical_payload_sha256,
+            "canonical_id_hash_rule": manifest_row.get("canonical_id_hash_rule") == expected_hash_rule,
+            "canonical_ordinal": manifest_row.get("bank_first_canonical_ordinal_1based") == ordinal,
+            "first_raw_position": manifest_row.get("bank_first_raw_array_position_1based") == min(raw_positions),
+            "raw_positions": manifest_row.get("raw_bank_array_positions_1based") == raw_positions,
+            "raw_ids": manifest_row.get("raw_input_ids") == raw_ids,
+            "raw_roles": manifest_row.get("raw_ordering_roles") == raw_roles,
+            "raw_hashes": manifest_row.get("raw_record_sha256s") == raw_hashes,
+            "raw_row_count": manifest_row.get("raw_row_count") == len(source_rows),
+            "pair_ids": manifest_row.get("pair_ids") == pair_ids,
+            "stratum": manifest_row.get("stratum") == first["stratum"],
+            "rule_id": manifest_row.get("rule_id") == first["rule_id"],
+            "amount": manifest_row.get("amount") == first["amount"],
+            "coins_sorted": manifest_row.get("coins_sorted") == coins_sorted,
+            "oracle_position": manifest_row.get("oracle_array_position_1based") == oracle_position,
+            "oracle_answer": manifest_row.get("oracle_answer_integer") == oracle["oracle_answer"],
+            "oracle_not_binary_label": manifest_row.get("oracle_answer_is_binary_label") is False,
+        }
+        failed = [name for name, matched in comparisons.items() if not matched]
+        _require(not failed,
+                 f"{canonical_id}: B1 manifest/source/oracle join mismatch in {failed}")
+
+        reporting_index = manifest_row.get("B1_identity_reporting_index")
+        _require(type(reporting_index) is int and 1 <= reporting_index <= 78,
+                 f"{canonical_id}: invalid B1 identity reporting index")
+        reporting_indices.append(reporting_index)
+
+    _require(set(reporting_indices) == set(range(1, 79)) and len(set(reporting_indices)) == 78,
+             "B1 identity reporting indices must cover 1..78 exactly once")
+
+    counts = manifest.get("counts", {})
+    _require(
+        isinstance(counts, Mapping)
+        and counts.get("raw_bank_records") == 80
+        and counts.get("unique_raw_input_ids") == 80
+        and counts.get("canonical_ids") == 78
+        and counts.get("oracle_rows") == 78
+        and counts.get("canonical_groups_singleton") == 76
+        and counts.get("canonical_groups_pair") == 2,
+        "B1 manifest summary counts differ from the pinned source archive",
+    )
+    h6_status = manifest.get("h6_measurement_status")
+    _require(
+        isinstance(h6_status, Mapping)
+        and h6_status.get("status") == "OWNER DECISION REQUIRED / NOT SELECTED",
+        "B1 manifest no longer records H6 as unselected",
+    )
+    return {
+        "status": "PASS",
+        "manifest_canonical_rows": 78,
+        "raw_presentation_joins": 80,
+        "raw_record_hashes_matched": 80,
+        "oracle_rows_joined": 78,
+        "canonical_payloads_recomputed": 78,
+        "identity_reporting_indices_unique": 78,
+        "h6_outcome_selection": "NOT SELECTED",
+        "all_canonical_rows_joined_to_raw_and_oracle": True,
+    }
+
+
+def verify_source_archive(
+    archive_path: str | Path,
+    manifest_path: str | Path | None = None,
+) -> dict[str, Any]:
     path = Path(archive_path)
+    if manifest_path is None:
+        manifest_path = (
+            Path(__file__).resolve().parents[1]
+            / "reviews" / "analytical-validity-2026-11-18"
+            / "B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
+        )
+    manifest_file = Path(manifest_path)
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     raw_zip = path.read_bytes()
     actual_zip_sha = _sha256(raw_zip)
     _require(len(raw_zip) == PINNED_ARCHIVE_SIZE, f"archive size {len(raw_zip)} != pinned {PINNED_ARCHIVE_SIZE}")
@@ -388,6 +522,7 @@ def verify_source_archive(archive_path: str | Path) -> dict[str, Any]:
         diagnostic_result = _validate_bank(
             "D", diagnostic, diagnostic_oracle, _sha256(diagnostic_oracle_raw)
         )
+        manifest_result = _crosscheck_b1_manifest(manifest, heldout, heldout_oracle)
         heldout_rejections = _validate_rejection_sidecar("H", heldout_rejections_raw)
         diagnostic_rejections = _validate_rejection_sidecar("D", diagnostic_rejections_raw)
 
@@ -413,6 +548,7 @@ def verify_source_archive(archive_path: str | Path) -> dict[str, Any]:
         "member_sha256": member_hashes,
         "heldout_bank": heldout_result,
         "diagnostic_bank": diagnostic_result,
+        "b1_manifest_crosscheck": manifest_result,
         "heldout_rejections": heldout_rejections,
         "diagnostic_rejections": diagnostic_rejections,
         "cross_bank": {
@@ -432,9 +568,19 @@ def verify_source_archive(archive_path: str | Path) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="path to the pinned GitHub Actions source archive ZIP")
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=(
+            Path(__file__).resolve().parents[1]
+            / "reviews" / "analytical-validity-2026-11-18"
+            / "B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
+        ),
+        help="B1 v3 canonical identity manifest to cross-check against the held-out source bank",
+    )
     args = parser.parse_args(argv)
     try:
-        report = verify_source_archive(args.archive)
+        report = verify_source_archive(args.archive, args.manifest)
     except (OSError, zipfile.BadZipFile, KeyError, json.JSONDecodeError, SourceArchiveAuditError) as exc:
         print(json.dumps({"status": "FAIL", "error": str(exc)}, indent=2, sort_keys=True))
         return 1
