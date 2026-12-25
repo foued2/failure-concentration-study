@@ -46,6 +46,28 @@ def row(version, parent, f, u=(0,) * 8, q="Q1", z="Z1"):
     return VersionDiagnostics(version, parent, q, z, tuple(f), tuple(u))
 
 
+def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="CPYTHON_BUILTIN_INT"):
+    return {
+        "receipt_sha256": "a" * 64,
+        "worker_envelope_sha256": "b" * 64,
+        "oracle_sha256": "c" * 64,
+        "candidate_child_process_instance": "candidate-child-001",
+        "terminal_attempt_id": "attempt-001",
+        "execution_boundary_id": "boundary-001",
+        "return_type_identity": return_type_identity,
+        "return_value": return_value,
+        "oracle_value": oracle_value,
+        "candidate_execution_returned": True,
+        "child_exit_state": "NORMAL",
+        "protected_boundary_coverage_complete": True,
+        "boundary_coverage_sha256": "d" * 64,
+        "stdout_capture_complete": True,
+        "stderr_capture_complete": True,
+        "writer_handle_audit_complete": True,
+        "memory_evidence_disposition": "VERIFIED_NO_MEMORY_BUDGET_BREACH",
+    }
+
+
 def fixture_manifest():
     rows = []
     for i in range(78):
@@ -240,6 +262,7 @@ class OutcomeTests(unittest.TestCase):
         good_pass = {
             **provenance, "version_id": "v", "canonical_id": "c",
             "status": PASS, "y_value": 1,
+            "result_evidence": valid_result_evidence(),
         }
         self.assertEqual(validate_status_record(good_pass), ())
         bad_unresolved = {
@@ -253,6 +276,60 @@ class OutcomeTests(unittest.TestCase):
         )
         infra = {"version_id": "v", "canonical_id": "c", "status": "INFRASTRUCTURE_FAILURE"}
         self.assertIn("INVALID_CANONICAL_STATUS", {x.code for x in validate_status_record(infra)})
+
+    def test_pass_requires_exact_result_and_complete_boundary_capture(self):
+        provenance = {
+            "version_id": "v", "canonical_id": "c", "status": PASS,
+            "y_value": 1, "cause_code": None,
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+        }
+        valid = {**provenance, "result_evidence": valid_result_evidence()}
+        self.assertEqual(validate_status_record(valid), ())
+
+        missing_boundary = {
+            **provenance,
+            "result_evidence": {
+                **valid_result_evidence(),
+                "writer_handle_audit_complete": False,
+            },
+        }
+        self.assertIn(
+            "WRITER_HANDLE_AUDIT_COMPLETE_NOT_COMPLETE",
+            {x.code for x in validate_status_record(missing_boundary)},
+        )
+
+        incorrect_value = {
+            **provenance,
+            "result_evidence": valid_result_evidence(return_value=4, oracle_value=3),
+        }
+        self.assertIn(
+            "PASS_RETURN_DOES_NOT_MATCH_ORACLE",
+            {x.code for x in validate_status_record(incorrect_value)},
+        )
+
+    def test_result_based_failures_require_correct_result_receipt_semantics(self):
+        provenance = {
+            "version_id": "v", "canonical_id": "c", "status": FAIL, "y_value": 0,
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+        }
+        wrong = {
+            **provenance, "cause_code": "WRONG_RESULT",
+            "result_evidence": valid_result_evidence(return_value=4, oracle_value=3),
+        }
+        self.assertEqual(validate_status_record(wrong), ())
+        not_wrong = {
+            **provenance, "cause_code": "WRONG_RESULT",
+            "result_evidence": valid_result_evidence(return_value=3, oracle_value=3),
+        }
+        self.assertIn(
+            "WRONG_RESULT_VALUES_NOT_DIFFERENT_EXACT_INTS",
+            {x.code for x in validate_status_record(not_wrong)},
+        )
+        invalid_type = {
+            **provenance, "cause_code": "INVALID_RETURN_TYPE",
+            "result_evidence": valid_result_evidence(return_value=True, return_type_identity="CPYTHON_BUILTIN_BOOL"),
+        }
+        self.assertEqual(validate_status_record(invalid_type), ())
 
     def test_not_observed_retains_attempt_ledger_and_phase(self):
         record = {
@@ -372,6 +449,7 @@ class OutcomeTests(unittest.TestCase):
                 "version_id": "v1", "canonical_id": item["canonical_id"],
                 "status": PASS, "y_value": 1,
                 "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+                "result_evidence": valid_result_evidence(),
             })
         report = validate_y_coverage(manifest, {"v1": rows})
         self.assertFalse(report.analysis_ready)
@@ -432,6 +510,7 @@ class OutcomeTests(unittest.TestCase):
                 "version_id": "v1", "canonical_id": item["canonical_id"],
                 "status": PASS, "y_value": 1,
                 "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+                "result_evidence": valid_result_evidence(),
             }
             for item in manifest["rows"][:-1]
         ]
