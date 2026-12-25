@@ -69,6 +69,21 @@ CONCURRENT_EVENT_EVIDENCE_KEYS = {
     "candidate_crash_evidence", "uncaught_memory_error_evidence",
     "downstream_fault_evidence", "memory_evidence_disposition",
 }
+CONCURRENT_EVENT_EVIDENCE_KEYS_BY_CAUSE = {
+    "WRONG_RESULT": {"result_evidence"},
+    "INVALID_RETURN_TYPE": {"result_evidence"},
+    "CANDIDATE_EXCEPTION": {"candidate_exception_evidence"},
+    "CANDIDATE_CRASH": {"candidate_crash_evidence"},
+    "UNCAUGHT_MEMORY_ERROR": {"uncaught_memory_error_evidence", "memory_evidence_disposition"},
+    "WALL_TIME_LIMIT": {"resource_evidence"},
+    "MEMORY_NOTICE_LIMIT": {"resource_evidence"},
+    "OUTPUT_BYTE_LIMIT": {"resource_evidence"},
+    "ACTIVE_PROCESS_LIMIT": {"resource_evidence"},
+    "GUEST_DISK_LIMIT": {"resource_evidence"},
+    "TEMP_GROWTH_LIMIT": {"resource_evidence"},
+    "HANDLE_LIMIT": {"resource_evidence"},
+    "CANDIDATE_INDUCED_SUBSTRATE_FAULT": {"resource_evidence", "downstream_fault_evidence"},
+}
 BUILTIN_INT_IDENTITY = "CPYTHON_BUILTIN_INT"
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 EXPECTED_CANONICAL_ID_DIGEST = (
@@ -1246,6 +1261,17 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                             version_id, canonical_id,
                             "Concurrent-event wrappers may not override parent outcome identity or unapproved adjudication fields: "
                             + ",".join(sorted(unknown_wrapper_fields))
+                        ))
+                    present_evidence_fields = set(event) & CONCURRENT_EVENT_EVIDENCE_KEYS
+                    expected_evidence_fields = CONCURRENT_EVENT_EVIDENCE_KEYS_BY_CAUSE.get(event_code, set())
+                    unexpected_evidence_fields = present_evidence_fields - expected_evidence_fields
+                    if unexpected_evidence_fields:
+                        composition_invalid = True
+                        issues.append(Issue(
+                            "CONCURRENT_EVENT_EVIDENCE_FIELDS_UNEXPECTED",
+                            version_id, canonical_id,
+                            f"Cause {event_code} cannot carry unrelated nested evidence objects: "
+                            + ",".join(sorted(unexpected_evidence_fields))
                         ))
 
                     # A wrapper supplies only the event's nested evidence and
