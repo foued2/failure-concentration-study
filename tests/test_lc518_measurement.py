@@ -633,6 +633,13 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(generic_substrate_relabel)},
         )
 
+        unadopted_contract_limit = json.loads(json.dumps(generic_substrate_relabel))
+        unadopted_contract_limit["resource_evidence"]["frozen_limit_id"] = "UNADOPTED_CONTRACT_LIMIT"
+        self.assertIn(
+            "SUBSTRATE_CAUSE_NONRESOURCE_LIMIT_NOT_ADOPTED",
+            {x.code for x in validate_status_record(unadopted_contract_limit)},
+        )
+
         record["resource_evidence"]["measured_value"] = 134217728
         self.assertIn(
             "RESOURCE_BREACH_MEASUREMENT_NOT_ABOVE_LIMIT",
