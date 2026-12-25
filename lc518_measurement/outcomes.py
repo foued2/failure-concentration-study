@@ -46,6 +46,15 @@ RESOURCE_LIMIT_BY_CAUSE = {
     "HANDLE_LIMIT": "H_MAX",
 }
 ALLOWED_RESOURCE_LIMIT_IDS = set(RESOURCE_LIMIT_BY_CAUSE.values())
+RESOURCE_UNITS_BY_LIMIT = {
+    "T_WALL": {"nanoseconds", "milliseconds", "seconds"},
+    "M_NOTICE": {"bytes"},
+    "B_OUTPUT": {"bytes"},
+    "P_MAX": {"processes"},
+    "D_GUEST": {"bytes"},
+    "D_TEMP": {"bytes"},
+    "H_MAX": {"handles"},
+}
 BUILTIN_INT_IDENTITY = "CPYTHON_BUILTIN_INT"
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 EXPECTED_CANONICAL_ID_DIGEST = (
@@ -130,6 +139,12 @@ def _resource_evidence_issues(record: Mapping[str, Any]) -> list[str]:
         "candidate_attributable", "candidate_owned_resource", "frozen_limit_id",
         "limit_value", "measured_value", "units", "telemetry_source",
         "event_id", "evidence_sha256",
+        "candidate_source_sha256", "input_sha256",
+        "candidate_child_process_instance", "candidate_job_object_instance",
+        "attempt_id", "execution_boundary_id",
+        "event_code", "event_sequence", "event_monotonic_timestamp_ns",
+        "resource_scope", "supervisor_identity", "monitor_identity",
+        "resource_profile_sha256", "cause_taxonomy_sha256",
     }
     issues: list[str] = []
     missing = required - set(evidence)
@@ -144,9 +159,31 @@ def _resource_evidence_issues(record: Mapping[str, Any]) -> list[str]:
         issues.append("RESOURCE_CAUSE_FROZEN_LIMIT_ID_MISMATCH")
     elif cause_code == "CANDIDATE_INDUCED_SUBSTRATE_FAULT" and frozen_limit_id not in ALLOWED_RESOURCE_LIMIT_IDS:
         issues.append("SUBSTRATE_CAUSE_FROZEN_LIMIT_ID_INVALID")
-    for key in ("candidate_owned_resource", "frozen_limit_id", "units", "telemetry_source", "event_id"):
+    expected_units = RESOURCE_UNITS_BY_LIMIT.get(frozen_limit_id)
+    if expected_units is not None and evidence.get("units") not in expected_units:
+        issues.append("RESOURCE_EVIDENCE_UNITS_DO_NOT_MATCH_LIMIT")
+    for key in (
+        "candidate_owned_resource", "frozen_limit_id", "units", "telemetry_source",
+        "event_id", "candidate_child_process_instance", "candidate_job_object_instance",
+        "attempt_id", "execution_boundary_id", "event_code", "resource_scope",
+        "supervisor_identity", "monitor_identity",
+    ):
         if key in evidence and (not isinstance(evidence[key], str) or not evidence[key].strip()):
             issues.append(f"RESOURCE_EVIDENCE_INVALID_{key.upper()}")
+    for key in (
+        "candidate_source_sha256", "input_sha256", "resource_profile_sha256",
+        "cause_taxonomy_sha256",
+    ):
+        value = evidence.get(key)
+        if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+            issues.append(f"RESOURCE_EVIDENCE_INVALID_{key.upper()}")
+    if type(evidence.get("event_sequence")) is not int or evidence["event_sequence"] < 1:
+        issues.append("RESOURCE_EVIDENCE_EVENT_SEQUENCE_INVALID")
+    if (
+        type(evidence.get("event_monotonic_timestamp_ns")) is not int
+        or evidence["event_monotonic_timestamp_ns"] < 0
+    ):
+        issues.append("RESOURCE_EVIDENCE_EVENT_TIMESTAMP_INVALID")
     for key in ("limit_value", "measured_value"):
         if key in evidence:
             value = evidence[key]
