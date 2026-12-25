@@ -300,11 +300,12 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
             issues.append("UNCAUGHT_MEMORY_ERROR_TYPE_IDENTITY_NOT_EXACT_BUILTIN")
         for key in (
             "interpreter_identity", "thread_identity", "exception_path_type",
-            "capture_signer_public_key_fingerprint",
+            "capture_signer_public_key_fingerprint", "execution_phase",
         ):
             if not isinstance(receipt.get(key), str) or not receipt.get(key):
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_EXCEPTION_{key.upper()}_INVALID")
         for key in (
+            "candidate_source_sha256", "runtime_build_sha256",
             "native_observer_build_sha256",
             "protected_capture_attestation_sha256",
             "protected_capture_attestation_signature_sha256",
@@ -312,6 +313,14 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
             value = receipt.get(key)
             if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_EXCEPTION_{key.upper()}_INVALID")
+        allowed_memory_exception_paths = {
+            "DIRECT_INVOCATION", "MODULE_IMPORT", "TRACE_PROFILE_HOOK",
+            "FINALIZER_DEL", "THREADING_THREAD", "LOW_LEVEL_THREAD", "ATEXIT",
+        }
+        if receipt.get("exception_path_type") not in allowed_memory_exception_paths:
+            issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_PATH_TYPE_INVALID")
+        if receipt.get("execution_phase") != evidence.get("execution_phase"):
+            issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_PHASE_BINDING_FAILED")
         if receipt.get("capture_dispatch_point") not in PROTECTED_CAPTURE_DISPATCH_POINTS:
             issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_CAPTURE_DISPATCH_POINT_INVALID")
         if receipt.get("capture_before_python_hook") is not True:
@@ -325,9 +334,16 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
             expected = evidence.get(key)
             if receipt.get(key) != expected or refusal.get(key) != expected:
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_SAME_{key.upper()}_BINDING_FAILED")
-        for key in ("candidate_interpreter_identity", "thread_identity"):
-            if receipt.get(key) != evidence.get(key):
+        for key in (
+            "candidate_interpreter_identity", "thread_identity",
+        ):
+            receipt_key = "interpreter_identity" if key == "candidate_interpreter_identity" else key
+            if receipt.get(receipt_key) != evidence.get(key):
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_EXCEPTION_{key.upper()}_BINDING_FAILED")
+        if receipt.get("candidate_source_sha256") != evidence.get("candidate_source_sha256"):
+            issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_SOURCE_SHA256_BINDING_FAILED")
+        if receipt.get("runtime_build_sha256") != evidence.get("runtime_build_sha256"):
+            issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_RUNTIME_BUILD_BINDING_FAILED")
         if receipt.get("execution_boundary_id") != refusal.get("execution_boundary_id"):
             issues.append("UNCAUGHT_MEMORY_ERROR_BOUNDARY_ID_MISMATCH")
         if (
