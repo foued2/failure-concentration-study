@@ -1,0 +1,298 @@
+from __future__ import annotations
+
+from fractions import Fraction
+from itertools import product
+import json
+from pathlib import Path
+import unittest
+
+from lc518_measurement.concentration import (
+    ConcentrationInputError,
+    apply_allocation,
+    concentration_envelope,
+    observed_concentration,
+)
+from lc518_measurement.support import (
+    SupportInputError,
+    VersionDiagnostics,
+    audit_b1_support,
+)
+from lc518_measurement.outcomes import (
+    FAIL,
+    NOT_OBSERVED,
+    PASS,
+    UNRESOLVED,
+    _manifest_roster,
+    classify_verified_exact_int_return,
+    validate_status_record,
+    validate_y_coverage,
+)
+
+
+def brute_bounds(f, u):
+    values = []
+    for x in product(*(range(ui + 1) for ui in u)):
+        value = apply_allocation(f, x)
+        if value is not None:
+            values.append((value, x))
+    if not values:
+        return None
+    return min(v for v, _ in values), max(v for v, _ in values)
+
+
+def row(version, parent, f, u=(0,) * 8, q="Q1", z="Z1"):
+    return VersionDiagnostics(version, parent, q, z, tuple(f), tuple(u))
+
+
+def fixture_manifest():
+    rows = []
+    for i in range(78):
+        pair_ids = ["H6-P01"] if i == 76 else (["H6-P02"] if i == 77 else [])
+        raw_input_ids = (
+            ["H057", "H058"] if i == 76
+            else (["H059", "H060"] if i == 77 else [f"H{i+1:03d}"])
+        )
+        rows.append({
+            "canonical_id": f"C-{i:064x}",
+            "raw_input_ids": raw_input_ids,
+            "pair_ids": pair_ids,
+            "stratum": "H6" if pair_ids else "H1",
+        })
+    return {"rows": rows}
+
+
+class ConcentrationTests(unittest.TestCase):
+    def test_observed_exact_and_zero_convention(self):
+        self.assertEqual(observed_concentration([3, 1, 0, 0, 0, 0, 0, 0]), Fraction(3, 4))
+        self.assertIsNone(observed_concentration([0] * 8))
+
+    def test_exact_type_and_shape_validation(self):
+        with self.assertRaises(ConcentrationInputError):
+            observed_concentration([True] + [0] * 7)
+        with self.assertRaises(ConcentrationInputError):
+            observed_concentration([0] * 7)
+
+    def test_envelope_matches_full_cartesian_oracle_on_small_grids(self):
+        cases = [
+            ((0,) * 8, (1,) * 8),
+            ((2, 0, 1, 0, 0, 0, 0, 0), (1, 2, 0, 0, 0, 0, 0, 0)),
+            ((1, 1, 0, 0, 0, 0, 0, 0), (2, 1, 1, 0, 0, 0, 0, 0)),
+            ((0, 3, 0, 0, 0, 0, 0, 0), (0, 0, 2, 1, 0, 0, 0, 0)),
+            ((1, 0, 0, 0, 0, 0, 0, 0), (0, 2, 2, 0, 0, 0, 0, 0)),
+        ]
+        for f, u in cases:
+            expected = brute_bounds(f, u)
+            got = concentration_envelope(f, u)
+            if expected is None:
+                self.assertIsNone(got)
+            else:
+                self.assertIsNotNone(got)
+                self.assertEqual((got.lower, got.upper), expected)
+                self.assertEqual(apply_allocation(f, got.lower_witness), got.lower)
+                self.assertEqual(apply_allocation(f, got.upper_witness), got.upper)
+
+    def test_envelope_exhaustive_two_strata_count_grid(self):
+        # Exhaust every f1,f2,u1,u2 in {0,1,2}: 81 vectors; the oracle checks
+        # every unresolved allocation for each vector.
+        for f1, f2, u1, u2 in product(range(3), repeat=4):
+            f = (f1, f2, 0, 0, 0, 0, 0, 0)
+            u = (u1, u2, 0, 0, 0, 0, 0, 0)
+            expected = brute_bounds(f, u)
+            got = concentration_envelope(f, u)
+            if expected is None:
+                self.assertIsNone(got)
+            else:
+                self.assertIsNotNone(got)
+                self.assertEqual((got.lower, got.upper), expected, (f, u))
+
+    def test_envelope_none_when_no_possible_failure(self):
+        self.assertIsNone(concentration_envelope([0] * 8, [0] * 8))
+
+
+class SupportTests(unittest.TestCase):
+    @staticmethod
+    def design_rows():
+        full = (2, 0, 0, 0, 0, 0, 0, 0)   # k=2, C_D=1
+        split = (1, 1, 0, 0, 0, 0, 0, 0)  # k=2, C_D=1/2
+        return [
+            row("v1", "P1", full), row("v2", "P2", full),
+            row("v3", "P3", split), row("v4", "P4", split),
+        ]
+
+    def test_b1_cell_and_lopo_estimability(self):
+        audit = audit_b1_support(self.design_rows())
+        self.assertEqual(len(audit.cells), 1)
+        self.assertTrue(audit.cells[0].eligible)
+        self.assertEqual((audit.cells[0].parent_count, audit.cells[0].concentration_count), (4, 2))
+        self.assertEqual(audit.scored_parent_ids, ("P1", "P2", "P3", "P4"))
+        self.assertTrue(all(fold.scored for fold in audit.folds))
+        self.assertTrue(all(fc.estimable for fold in audit.folds for fc in fold.fold_cells))
+
+    def test_exclusion_when_held_out_parent_removes_within_train_variation(self):
+        f1 = (2, 0, 0, 0, 0, 0, 0, 0)
+        f2 = (1, 1, 0, 0, 0, 0, 0, 0)
+        audit = audit_b1_support([
+            row("a", "P1", f1), row("b", "P2", f2), row("c", "P3", f2)
+        ])
+        by_parent = {fold.held_out_parent: fold for fold in audit.folds}
+        self.assertFalse(by_parent["P1"].scored)
+        self.assertIn("FEWER_THAN_2_TRAINING_C_D_VALUES", by_parent["P1"].fold_cells[0].reasons)
+        self.assertEqual(by_parent["P1"].test_version_ids, ())
+
+    def test_full_population_support_failures(self):
+        same = (2, 0, 0, 0, 0, 0, 0, 0)
+        audit = audit_b1_support([row("a", "P1", same), row("b", "P2", same)])
+        self.assertFalse(audit.cells[0].eligible)
+        self.assertIn("FEWER_THAN_3_DISTINCT_PARENTS", audit.cells[0].reasons)
+        self.assertIn("FEWER_THAN_2_DISTINCT_C_D_VALUES", audit.cells[0].reasons)
+
+    def test_audit_key_excludes_support_magnitudes_but_tracks_decisions(self):
+        rows = [
+            row("v1", "P1", (4, 0, 0, 0, 0, 0, 0, 0)),
+            row("v2", "P2", (4, 0, 0, 0, 0, 0, 0, 0)),
+            row("v3", "P3", (2, 2, 0, 0, 0, 0, 0, 0)),
+            row("v4", "P4", (2, 2, 0, 0, 0, 0, 0, 0)),
+        ]
+        changed_dispersion = [
+            row("v1", "P1", (4, 0, 0, 0, 0, 0, 0, 0)),
+            row("v2", "P2", (4, 0, 0, 0, 0, 0, 0, 0)),
+            row("v3", "P3", (3, 1, 0, 0, 0, 0, 0, 0)),
+            row("v4", "P4", (3, 1, 0, 0, 0, 0, 0, 0)),
+        ]
+        first = audit_b1_support(rows)
+        second = audit_b1_support(changed_dispersion)
+        self.assertNotEqual(
+            first.folds[0].fold_cells[0].within_cell_sum_squares,
+            second.folds[0].fold_cells[0].within_cell_sum_squares,
+        )
+        self.assertEqual(first.audit_key, second.audit_key)
+        self.assertEqual(first.audit_key_sha256, second.audit_key_sha256)
+
+    def test_mapping_rejects_outcome_fields(self):
+        with self.assertRaises(SupportInputError):
+            VersionDiagnostics.from_mapping({
+                "version_id": "v", "parent_id": "p", "q_id": "q", "z_id": "z",
+                "failures": [0] * 8, "unresolved": [0] * 8, "Y": 1,
+            })
+
+
+class OutcomeTests(unittest.TestCase):
+    def test_exact_int_return_contract_rejects_bool_and_non_int(self):
+        self.assertEqual(
+            classify_verified_exact_int_return(3, 3, trusted_receipt_prevalidated=True)["status"],
+            PASS,
+        )
+        self.assertEqual(
+            classify_verified_exact_int_return(4, 3, trusted_receipt_prevalidated=True)["cause_code"],
+            "WRONG_RESULT",
+        )
+        self.assertEqual(
+            classify_verified_exact_int_return(True, 1, trusted_receipt_prevalidated=True)["cause_code"],
+            "INVALID_RETURN_TYPE",
+        )
+        with self.assertRaisesRegex(ValueError, "UNVERIFIED_RECEIPT"):
+            classify_verified_exact_int_return(3, 3, trusted_receipt_prevalidated=False)
+
+    def test_status_mapping_and_unresolved_restriction(self):
+        provenance = {
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+        }
+        good_pass = {
+            **provenance, "version_id": "v", "canonical_id": "c",
+            "status": PASS, "y_value": 1,
+        }
+        self.assertEqual(validate_status_record(good_pass), ())
+        bad_unresolved = {
+            **provenance, "version_id": "v", "canonical_id": "c",
+            "status": UNRESOLVED, "cause_code": "ARBITRARY_REASON", "y_value": None,
+            "adjudication_evidence_sha256": "a" * 64,
+        }
+        self.assertIn(
+            "UNRESOLVED_CAUSE_NOT_PERMITTED",
+            {x.code for x in validate_status_record(bad_unresolved)},
+        )
+        infra = {"version_id": "v", "canonical_id": "c", "status": "INFRASTRUCTURE_FAILURE"}
+        self.assertIn("INVALID_CANONICAL_STATUS", {x.code for x in validate_status_record(infra)})
+
+    def test_not_observed_retains_attempt_ledger_and_phase(self):
+        record = {
+            "version_id": "v", "canonical_id": "c", "status": NOT_OBSERVED,
+            "y_value": None, "infrastructure_phase": "PRE_RELEASE",
+            "reason_code": "RETRY_BUDGET_EXHAUSTED",
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 2, "attempt_limit": 2,
+        }
+        self.assertEqual(validate_status_record(record), ())
+
+    def test_resource_fail_needs_direct_telemetry_shape(self):
+        record = {
+            "version_id": "v", "canonical_id": "c", "status": FAIL,
+            "cause_code": "MEMORY_BUDGET_LIMIT", "y_value": 0,
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+            "resource_evidence": {
+                "candidate_attributable": True,
+                "candidate_owned_resource": "candidate-child-job",
+                "frozen_limit_id": "MEMORY_COMMIT_LIMIT",
+                "limit_value": 134217728,
+                "measured_value": 134250000,
+                "units": "bytes",
+                "telemetry_source": "trusted-job-object-monitor",
+                "event_id": "evt-001",
+                "evidence_sha256": "b" * 64,
+            },
+        }
+        self.assertEqual(validate_status_record(record), ())
+        del record["resource_evidence"]
+        self.assertIn(
+            "RESOURCE_FAIL_MISSING_TELEMETRY_EVIDENCE",
+            {x.code for x in validate_status_record(record)},
+        )
+
+    def test_fixed_78_coverage_hard_blocks_unadopted_h6(self):
+        manifest = fixture_manifest()
+        rows = []
+        for item in manifest["rows"]:
+            rows.append({
+                "version_id": "v1", "canonical_id": item["canonical_id"],
+                "status": PASS, "y_value": 1,
+                "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+            })
+        report = validate_y_coverage(manifest, {"v1": rows})
+        self.assertFalse(report.analysis_ready)
+        self.assertEqual(report.common_identity_count, 78)
+        self.assertEqual(report.h6_pair_count, 2)
+        self.assertIn("H6_POLICY_NOT_ADOPTED", {x.code for x in report.issues})
+        self.assertFalse(report.as_dict()["y_matrix_created"])
+
+    def test_live_repository_manifest_pin_when_available(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        manifest_path = (
+            repo_root / "reviews" / "analytical-validity-2026-11-18"
+            / "B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
+        )
+        if not manifest_path.is_file():
+            self.skipTest("live 78-ID manifest is only present when tests run from the repository")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        expected_ids, paired_ids, issues = _manifest_roster(manifest)
+        self.assertEqual(len(expected_ids), 78)
+        self.assertEqual(len(paired_ids), 2)
+        self.assertEqual(issues, [])
+
+    def test_missing_identity_and_duplicate_are_reported(self):
+        manifest = fixture_manifest()
+        rows = [
+            {
+                "version_id": "v1", "canonical_id": item["canonical_id"],
+                "status": PASS, "y_value": 1,
+                "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+            }
+            for item in manifest["rows"][:-1]
+        ]
+        rows.append(dict(rows[0]))
+        report = validate_y_coverage(manifest, {"v1": rows})
+        codes = {x.code for x in report.issues}
+        self.assertIn("DUPLICATE_CANONICAL_OUTCOME", codes)
+        self.assertIn("CANONICAL_OUTCOME_MISSING", codes)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
