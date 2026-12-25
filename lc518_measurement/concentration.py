@@ -141,6 +141,12 @@ def apply_allocation(
     """Evaluate C_D for one explicit unresolved-to-FAIL allocation."""
     f = _counts(failures, "failures")
     x = _counts(unresolved_as_failures, "unresolved_as_failures")
+    for i, (failure_count, allocated_count) in enumerate(zip(f, x)):
+        if failure_count + allocated_count > RECORDS_PER_STRATUM:
+            raise ConcentrationInputError(
+                f"failures[{i}] + unresolved_as_failures[{i}] cannot exceed "
+                f"{RECORDS_PER_STRATUM} diagnostic records"
+            )
     final = tuple(fi + xi for fi, xi in zip(f, x))
     total = sum(final)
     if total == 0:
