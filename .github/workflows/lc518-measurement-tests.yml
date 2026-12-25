@@ -7,6 +7,7 @@ on:
       - gpt/lc518-protected-boundary-coverage-2026-12-25
     paths:
       - "lc518_measurement/**"
+      - "reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
       - "tests/test_lc518_measurement.py"
       - ".github/workflows/lc518-measurement-tests.yml"
       - "pyproject.toml"
@@ -125,6 +126,9 @@ jobs:
               ),
               "oracle-not-a-Y-label": lambda m: m["rows"][0].__setitem__(
                   "oracle_answer_is_binary_label", True
+              ),
+              "oracle-answer-integer": lambda m: m["rows"][0].__setitem__(
+                  "oracle_answer_integer", m["rows"][0]["oracle_answer_integer"] + 1
               ),
           }
 
