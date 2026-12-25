@@ -48,7 +48,6 @@ RESOURCE_LIMIT_BY_CAUSE = {
 RESOURCE_CAUSE_BY_LIMIT = {
     limit_id: cause_code for cause_code, limit_id in RESOURCE_LIMIT_BY_CAUSE.items()
 }
-ALLOWED_RESOURCE_LIMIT_IDS = set(RESOURCE_LIMIT_BY_CAUSE.values())
 # Stage 2 §2.4/§10 currently names only specific resource limits. No separate
 # non-resource contract-limit taxonomy has been adopted for the generic
 # CANDIDATE_INDUCED_SUBSTRATE_FAULT cause; keep this set empty/fail-closed.
