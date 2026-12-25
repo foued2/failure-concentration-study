@@ -90,6 +90,8 @@
         "stratum": "D6"
       }
     ],
+    "explicit_count_vector_enumeration_matches_subset": true,
+    "explicit_count_vector_enumeration_row_count": 52,
     "independent_dp_methods_agree": true,
     "oracle_1d_dp_matches_all_rows": true,
     "oracle_2d_dp_matches_all_rows": true,
@@ -159,6 +161,8 @@
         "stratum": "H6"
       }
     ],
+    "explicit_count_vector_enumeration_matches_subset": true,
+    "explicit_count_vector_enumeration_row_count": 59,
     "independent_dp_methods_agree": true,
     "oracle_1d_dp_matches_all_rows": true,
     "oracle_2d_dp_matches_all_rows": true,
@@ -206,37 +210,25 @@
   "status": "PASS",
   "verification_provenance": {
     "github_repository": "foued2/failure-concentration-study",
-    "branch": "gpt/lc518-core-measurement-support-y-validators-2026-12-25",
-    "tested_commit_sha": "91b028414ea39a460372849bacaf041476161022",
-    "workflow_run_id": 51797250578,
-    "workflow_run_url": "https://github.com/foued2/failure-concentration-study/actions/runs/51797250578",
-    "archive_audit_job_id": 160132044389,
-    "unit_test_job_id": 160132044652,
+    "branch": "gpt/lc518-protected-boundary-coverage-2026-12-25",
+    "tested_head_commit": "87c6ff457ba94572bda50f10652506ff77229c72",
+    "child_pull_request": 46,
+    "workflow_run_id": 51799928039,
+    "workflow_run_url": "https://github.com/foued2/failure-concentration-study/actions/runs/51799928039",
+    "job_id": 160140555440,
     "verifier_path": "lc518_measurement/verify_source_archive.py",
     "manifest_path": "reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json",
     "manifest_git_blob_sha1": "4d2dfe3cf103f210c63b1e9476edf9b9fecfd131",
     "source_archive_artifact_id": 13210063805,
     "source_archive_workflow_run_id": 41591572358,
+    "unit_test_job_id": 160140555770,
+    "unit_test_count": 34,
+    "concentration_validation": {
+      "exhaustive_two_active_strata_vectors": 2025,
+      "randomized_eight_strata_vectors": 200,
+      "unresolved_allocations_checked": "every feasible allocation for each retained vector"
+    },
     "verification_type": "read-only historical source-bank, rejection-sidecar, manifest-join and oracle-integrity audit",
-    "negative_manifest_tests": {
-      "result": "PASS",
-      "cases": [
-        "raw-input-to-position: C-0937b3095d549b0eb17e20821a02a3d4e8a072d2956eeca7c570436d5c772233: B1 manifest/source/oracle join mismatch in ['raw_ids']",
-        "canonical-payload: C-0937b3095d549b0eb17e20821a02a3d4e8a072d2956eeca7c570436d5c772233: B1 manifest/source/oracle join mismatch in ['canonical_payload']",
-        "H6-raw-order: H6-P01: H6 metadata raw-order arrays differ from source bank",
-        "source-archive-pin: B1 manifest source-archive identity differs from the pinned GitHub artifact",
-        "oracle-not-a-Y-label: C-0937b3095d549b0eb17e20821a02a3d4e8a072d2956eeca7c570436d5c772233: B1 manifest/source/oracle join mismatch in ['oracle_not_binary_label']"
-      ],
-      "expected_count": 5,
-      "rejected_count": 5
-    },
-    "unit_tests": {
-      "result": "PASS",
-      "summary": [
-        "2026-12-25T14:08:35.0461921Z Ran 31 tests in 0.220s",
-        "2026-12-25T14:08:35.0462265Z OK"
-      ]
-    },
-    "interpretation_limit": "Verifies historical input/oracle provenance and structural joins only; it is not candidate evaluation, Y coding, or scientific inference."
+    "interpretation_limit": "Verifies historical input/oracle provenance and structural joins only; it is not candidate evaluation, Y coding, a solver-population census, or scientific inference."
   }
 }
