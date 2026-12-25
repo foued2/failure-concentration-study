@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import hashlib
+import json
 import math
 import re
 from typing import Any, Mapping, Sequence
@@ -347,11 +348,6 @@ def _manifest_roster(
     paired_ids: set[str] = set()
     all_raw_ids: list[str] = []
     stratum_counts: dict[str, int] = {}
-    expected_raw_to_pair = {
-        raw_id: (pair_id, canonical_id, raw_ids)
-        for pair_id, (canonical_id, raw_ids) in EXPECTED_H6_PAIRS.items()
-        for raw_id in raw_ids
-    }
     all_raw_positions: list[int] = []
     expected_hash_rule = (
         'C- + SHA256(UTF-8(json.dumps({"amount": amount, "coins": sorted(coins)}, '
