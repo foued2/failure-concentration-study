@@ -5,6 +5,7 @@ from itertools import product
 import random
 import copy
 import json
+import hashlib
 import math
 from pathlib import Path
 import unittest
@@ -160,15 +161,28 @@ def valid_event_ordering_evidence(events):
     earliest_ids = sorted(
         event_id for event_id, timestamp in timestamps.items() if timestamp == earliest
     )
-    return {
+    payload = {
         "method": "TIED_EARLIEST_MONOTONIC_TIMESTAMP",
         "event_ids": event_ids,
         "event_sequences": sequences,
         "event_monotonic_timestamps_ns": timestamps,
         "earliest_timestamp_ns": earliest,
         "earliest_event_ids": earliest_ids,
-        "evidence_sha256": "e" * 64,
     }
+    canonical = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
+    return {
+        **payload,
+        "evidence_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+    }
+
+
+def attach_event_ordering_evidence(record, events):
+    evidence = valid_event_ordering_evidence(events)
+    record["event_ordering_evidence"] = evidence
+    record["event_ordering_evidence_sha256"] = evidence["evidence_sha256"]
+    return record
 
 
 def fixture_manifest():
@@ -876,11 +890,10 @@ class OutcomeTests(unittest.TestCase):
                 "candidate_exception_evidence": exception_evidence,
             },
         ]
-        record = {
+        record = attach_event_ordering_evidence({
             **common,
             "concurrent_events": events,
-            "event_ordering_evidence": valid_event_ordering_evidence(events),
-        }
+        }, events)
         self.assertEqual(validate_status_record(record), ())
 
         wrong_wrapper_id = json.loads(json.dumps(record))
@@ -970,8 +983,8 @@ class OutcomeTests(unittest.TestCase):
         second_event["event_id"] = "exception-2"
         second_event["evidence_sha256"] = "3" * 64
         second_event["event_sequence"] = second_receipt["event_sequence"]
-        duplicate_ledger_sequence["event_ordering_evidence"] = valid_event_ordering_evidence(
-            duplicate_ledger_sequence["concurrent_events"]
+        attach_event_ordering_evidence(
+            duplicate_ledger_sequence, duplicate_ledger_sequence["concurrent_events"]
         )
         self.assertIn(
             "MULTIPLE_CAUSES_EVENT_SEQUENCES_NOT_DISTINCT",
@@ -983,9 +996,7 @@ class OutcomeTests(unittest.TestCase):
         resolvable_order = json.loads(json.dumps(record))
         resolvable_order["concurrent_events"][1]["event_monotonic_timestamp_ns"] += 1
         resolvable_order["concurrent_events"][1]["candidate_exception_evidence"]["event_monotonic_timestamp_ns"] += 1
-        resolvable_order["event_ordering_evidence"] = valid_event_ordering_evidence(
-            resolvable_order["concurrent_events"]
-        )
+        attach_event_ordering_evidence(resolvable_order, resolvable_order["concurrent_events"])
         self.assertIn(
             "MULTIPLE_CAUSES_ORDERING_RESOLVABLE",
             {x.code for x in validate_status_record(resolvable_order)},
@@ -994,8 +1005,8 @@ class OutcomeTests(unittest.TestCase):
         ledger_time_regression = json.loads(json.dumps(record))
         ledger_time_regression["concurrent_events"][0]["event_monotonic_timestamp_ns"] += 1
         ledger_time_regression["concurrent_events"][0]["result_evidence"]["event_monotonic_timestamp_ns"] += 1
-        ledger_time_regression["event_ordering_evidence"] = valid_event_ordering_evidence(
-            ledger_time_regression["concurrent_events"]
+        attach_event_ordering_evidence(
+            ledger_time_regression, ledger_time_regression["concurrent_events"]
         )
         self.assertIn(
             "MULTIPLE_CAUSES_LEDGER_TIMESTAMP_REGRESSION",
@@ -1014,8 +1025,8 @@ class OutcomeTests(unittest.TestCase):
         bool_sequence_snapshot = json.loads(json.dumps(record))
         bool_sequence_snapshot["concurrent_events"][0]["event_sequence"] = 1
         bool_sequence_snapshot["concurrent_events"][0]["result_evidence"]["event_sequence"] = 1
-        bool_sequence_snapshot["event_ordering_evidence"] = valid_event_ordering_evidence(
-            bool_sequence_snapshot["concurrent_events"]
+        attach_event_ordering_evidence(
+            bool_sequence_snapshot, bool_sequence_snapshot["concurrent_events"]
         )
         bool_sequence_snapshot["event_ordering_evidence"]["event_sequences"]["result-event-001"] = True
         self.assertIn(
@@ -1031,8 +1042,8 @@ class OutcomeTests(unittest.TestCase):
                 else "candidate_exception_evidence"
             )
             event[nested_key]["event_monotonic_timestamp_ns"] = 1
-        bool_timestamp_snapshot["event_ordering_evidence"] = valid_event_ordering_evidence(
-            bool_timestamp_snapshot["concurrent_events"]
+        attach_event_ordering_evidence(
+            bool_timestamp_snapshot, bool_timestamp_snapshot["concurrent_events"]
         )
         bool_timestamp_snapshot["event_ordering_evidence"]["earliest_timestamp_ns"] = True
         self.assertIn(
@@ -1119,11 +1130,10 @@ class OutcomeTests(unittest.TestCase):
                 "input_sha256": evidence["input_sha256"],
                 "candidate_exception_evidence": evidence,
             })
-        repeated_cause_different_events = {
+        repeated_cause_different_events = attach_event_ordering_evidence({
             **common,
             "concurrent_events": repeated_events,
-            "event_ordering_evidence": valid_event_ordering_evidence(repeated_events),
-        }
+        }, repeated_events)
         self.assertEqual(validate_status_record(repeated_cause_different_events), ())
 
     def test_fixed_78_coverage_hard_blocks_unadopted_h6(self):
