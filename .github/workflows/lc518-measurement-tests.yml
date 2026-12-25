@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: lc518-measurement-${{ github.ref }}
@@ -50,3 +51,42 @@ jobs:
 
       - name: Run LC518 deterministic tests
         run: python -m unittest discover -s tests -p "test_lc518_measurement.py" -v
+
+  source-archive-audit:
+    name: Pinned historical bank and oracle audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONHASHSEED: "0"
+
+    steps:
+      - name: Checkout exact audit commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Python minor version
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - name: Download exact historical GitHub Actions artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/lc518-b1-source-archive.zip"
+          curl --fail --location --silent --show-error \
+            --retry 3 --retry-all-errors \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/foued2/failure-concentration-study/actions/artifacts/13210063805/zip" \
+            --output "$archive"
+          test "$(stat -c%s "$archive")" -eq 75523
+          file "$archive"
+
+      - name: Recompute source identities and all stored oracle answers
+        run: |
+          python -m lc518_measurement.verify_source_archive \
+            "$RUNNER_TEMP/lc518-b1-source-archive.zip"
