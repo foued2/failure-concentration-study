@@ -904,6 +904,23 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(wrong_wrapper_boundary)},
         )
 
+        # Closed wrapper schema: parent canonical/version/ledger/attempt
+        # identity cannot be shadowed by event-local keys.
+        for parent_key, forged_value in (
+            ("canonical_id", "other-canonical"),
+            ("version_id", "other-version"),
+            ("attempt_ledger_sha256", "f" * 64),
+            ("attempt_count", 2),
+            ("attempt_limit", 99),
+        ):
+            forged_parent_identity = json.loads(json.dumps(record))
+            forged_parent_identity["concurrent_events"][0][parent_key] = forged_value
+            self.assertIn(
+                "CONCURRENT_EVENT_WRAPPER_FIELDS_UNRECOGNIZED",
+                {x.code for x in validate_status_record(forged_parent_identity)},
+                parent_key,
+            )
+
         # Two distinct wrapper IDs must not make one nested receipt look like
         # two independent events.
         reused_nested_receipt = json.loads(json.dumps(record))
