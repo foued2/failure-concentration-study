@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 from itertools import product
+import random
 import json
 from pathlib import Path
 import unittest
@@ -105,6 +106,33 @@ class ConcentrationTests(unittest.TestCase):
                 self.assertIsNotNone(got)
                 self.assertEqual((got.lower, got.upper), expected, (f, u))
 
+    def test_envelope_matches_full_eight_stratum_brute_force_randomized(self):
+        # Each case checks the analytic envelope against every unresolved
+        # allocation across all eight strata, with a fixed seed for repeatability.
+        rng = random.Random(20261225)
+        checked = 0
+        while checked < 48:
+            f = tuple(rng.randint(0, 6) for _ in range(8))
+            u = tuple(rng.randint(0, min(2, 8 - fi)) for fi in f)
+            if __import__("math").prod(ui + 1 for ui in u) > 7000:
+                continue
+            expected = brute_bounds(f, u)
+            got = concentration_envelope(f, u)
+            if expected is None:
+                self.assertIsNone(got)
+            else:
+                self.assertIsNotNone(got)
+                self.assertEqual((got.lower, got.upper), expected, (f, u))
+                self.assertEqual(apply_allocation(f, got.lower_witness), got.lower)
+                self.assertEqual(apply_allocation(f, got.upper_witness), got.upper)
+            checked += 1
+
+    def test_stratum_capacity_and_joint_failure_unresolved_capacity(self):
+        with self.assertRaises(ConcentrationInputError):
+            observed_concentration([9, 0, 0, 0, 0, 0, 0, 0])
+        with self.assertRaises(ConcentrationInputError):
+            concentration_envelope([8, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0])
+
     def test_envelope_none_when_no_possible_failure(self):
         self.assertIsNone(concentration_envelope([0] * 8, [0] * 8))
 
@@ -181,6 +209,10 @@ class SupportTests(unittest.TestCase):
                 "version_id": "v", "parent_id": "p", "q_id": "q", "z_id": "z",
                 "failures": [0] * 8, "unresolved": [0] * 8, "Y": 1,
             })
+
+    def test_support_rows_reject_impossible_per_stratum_counts(self):
+        with self.assertRaises(SupportInputError):
+            row("v", "P", (8, 0, 0, 0, 0, 0, 0, 0), (1, 0, 0, 0, 0, 0, 0, 0))
 
 
 class OutcomeTests(unittest.TestCase):
