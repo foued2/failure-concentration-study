@@ -309,6 +309,7 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
             "native_observer_build_sha256",
             "protected_capture_attestation_sha256",
             "protected_capture_attestation_signature_sha256",
+            "exception_path_attestation_sha256",
         ):
             value = receipt.get(key)
             if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
@@ -545,7 +546,7 @@ def _result_evidence_issues(
         return ["RESULT_EVIDENCE_MISSING"]
     required = {
         "receipt_sha256", "worker_envelope_sha256", "oracle_sha256",
-        "source_sha256", "input_sha256", "runtime_build_sha256",
+        "source_sha256", "candidate_source_sha256", "input_sha256", "runtime_build_sha256",
         "adapter_build_sha256", "worker_build_sha256",
         "candidate_child_process_instance", "candidate_job_object_instance",
         "candidate_interpreter_identity", "terminal_attempt_id", "return_value",
@@ -558,7 +559,7 @@ def _result_evidence_issues(
         issues.append("RESULT_EVIDENCE_FIELDS_MISSING:" + ",".join(sorted(missing)))
     for key in (
         "receipt_sha256", "worker_envelope_sha256", "oracle_sha256",
-        "source_sha256", "input_sha256", "runtime_build_sha256",
+        "source_sha256", "candidate_source_sha256", "input_sha256", "runtime_build_sha256",
         "adapter_build_sha256", "worker_build_sha256",
     ):
         value = evidence.get(key)
@@ -576,6 +577,8 @@ def _result_evidence_issues(
         issues.append("CANDIDATE_CHILD_EXIT_NOT_NORMAL")
     if type(evidence.get("oracle_value")) is not int:
         issues.append("RESULT_EVIDENCE_ORACLE_VALUE_INVALID")
+    if evidence.get("candidate_source_sha256") != evidence.get("source_sha256"):
+        issues.append("RESULT_EVIDENCE_CANDIDATE_SOURCE_HASH_BINDING_FAILED")
     return_type = evidence.get("return_type_identity")
     if not isinstance(return_type, str) or not return_type:
         issues.append("RESULT_EVIDENCE_RETURN_TYPE_IDENTITY_INVALID")
@@ -685,7 +688,7 @@ def _candidate_exception_issues(record: Mapping[str, Any]) -> list[str]:
         "execution_phase", "thread_identity", "exception_path_type",
         "capture_dispatch_point", "capture_before_python_hook",
         "native_observer_build_sha256", "protected_capture_attestation_sha256",
-        "protected_capture_attestation_signature_sha256",
+        "protected_capture_attestation_signature_sha256", "exception_path_attestation_sha256",
         "capture_signer_public_key_fingerprint",
         "event_sequence", "event_monotonic_timestamp_ns", "exception_type_identity",
     }
@@ -697,7 +700,7 @@ def _candidate_exception_issues(record: Mapping[str, Any]) -> list[str]:
         "receipt_sha256", "signature_sha256", "runtime_build_sha256",
         "source_sha256", "input_sha256", "native_observer_build_sha256",
         "protected_capture_attestation_sha256",
-        "protected_capture_attestation_signature_sha256",
+        "protected_capture_attestation_signature_sha256", "exception_path_attestation_sha256",
     ):
         value = evidence.get(key)
         if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
