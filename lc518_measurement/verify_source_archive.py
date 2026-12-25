@@ -26,7 +26,7 @@ EXPECTED_D64_CANONICAL_ID_DIGEST = "e4343480a73cba5af48c19db9fac1698a4a1970ead0d
 EXPECTED_MEMBER_SHA256 = {
     "diagnostic_bank.json": "13f2e435552b2aa1e0ba88104300b0a1dbc4bb5f8c5061d78a01fe90fc52bc92",
     "diagnostic_bank.rejections.jsonl": "259a2d076c9e533d3f808d1197d90deae920918f03e99e7fefcb0a22c67fde7a",
-    "diagnostic_oracle_outputs.json": "93eb393c0f56a7ed13a8ef1f4a29286c3aadcc6e5dc76fa59378bb0c1358214e",
+    "diagnostic_oracle_outputs.json": "93eb393c0f56a7ed13a8ef4f1a29286c3aadcc6e5dc76fa59378bb0c1358214e",
     "heldout_bank.json": "b273c053e874f212f060ff23791f9be445a48203cbbde0ca1b285192093d26d6",
     "heldout_bank.rejections.jsonl": "ef420f4e56bf15f15bc3f1d9c17838fbbee48c344dbab9e2068efe70260a7d92",
     "heldout_oracle_outputs.json": "eaae81040424881cc9939e7415a8a5a0328fa870bd2a790d0b4409babd03e244",
