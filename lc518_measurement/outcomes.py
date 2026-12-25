@@ -319,8 +319,8 @@ def _oracle_conflict_issues(record: Mapping[str, Any]) -> list[str]:
     if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
         issues.append("ORACLE_CONFLICT_ADJUDICATION_HASH_INVALID")
     oracle_records = evidence.get("oracle_records")
-    if not isinstance(oracle_records, list) or len(oracle_records) < 2:
-        issues.append("ORACLE_CONFLICT_REQUIRES_TWO_RECORDS")
+    if not isinstance(oracle_records, list) or len(oracle_records) != 2:
+        issues.append("ORACLE_CONFLICT_REQUIRES_EXACTLY_TWO_RECORDS")
         return issues
 
     source_ids: list[str] = []
@@ -361,6 +361,14 @@ def _oracle_conflict_issues(record: Mapping[str, Any]) -> list[str]:
         issues.append("ORACLE_CONFLICT_SOURCE_IDS_NOT_DISTINCT")
     if len(answers) != len(oracle_records) or len(set(answers)) < 2:
         issues.append("ORACLE_CONFLICT_ANSWERS_NOT_CONFLICTING")
+    result_evidence = record.get("result_evidence")
+    if isinstance(result_evidence, Mapping):
+        candidate_value = result_evidence.get("return_value")
+        reported_oracle_value = result_evidence.get("oracle_value")
+        if type(candidate_value) is not int or candidate_value not in answers:
+            issues.append("ORACLE_CONFLICT_CANDIDATE_VALUE_MATCHES_NEITHER_ORACLE")
+        if type(reported_oracle_value) is not int or reported_oracle_value not in answers:
+            issues.append("ORACLE_CONFLICT_REPORTED_VALUE_NOT_IN_SOURCE_RECORDS")
     return issues
 
 
