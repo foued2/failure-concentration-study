@@ -89,4 +89,5 @@ jobs:
       - name: Recompute source identities and all stored oracle answers
         run: |
           python -m lc518_measurement.verify_source_archive \
-            "$RUNNER_TEMP/lc518-b1-source-archive.zip"
+            "$RUNNER_TEMP/lc518-b1-source-archive.zip" \
+            --manifest reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json
