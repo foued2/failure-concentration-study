@@ -235,7 +235,7 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
         "attempt_id", "execution_boundary_id", "event_sequence",
         "event_monotonic_timestamp_ns",
         "exception_receipt", "m_hard_refusal", "causal_link_sha256",
-        "causal_link_verified",
+        "causal_link_verified", "causal_link",
     }
     issues: list[str] = []
     missing = required - set(evidence)
@@ -328,6 +328,70 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
             issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_NOT_CAPTURED_BEFORE_HOOK")
         if refusal.get("limit_id") != "M_HARD":
             issues.append("UNCAUGHT_MEMORY_ERROR_REFUSAL_NOT_M_HARD")
+        if refusal.get("candidate_attributable") is not True:
+            issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_NOT_CANDIDATE_ATTRIBUTABLE")
+        if refusal.get("resource_scope") != "CANDIDATE_JOB_MEMORY":
+            issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_RESOURCE_SCOPE_INVALID")
+        if refusal.get("refusal_kind") != "JOB_OBJECT_MEMORY_ALLOCATION_REFUSAL":
+            issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_REFUSAL_KIND_INVALID")
+        for key in ("telemetry_source", "event_code", "supervisor_identity", "monitor_identity"):
+            if not isinstance(refusal.get(key), str) or not refusal.get(key):
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_M_HARD_{key.upper()}_INVALID")
+        for key in ("resource_profile_sha256", "cause_taxonomy_sha256"):
+            value = refusal.get(key)
+            if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_M_HARD_{key.upper()}_INVALID")
+        numeric_fields = (
+            "m_hard_limit_bytes", "job_commit_before_refusal_bytes",
+            "allocation_incremental_commit_bytes", "projected_job_commit_bytes",
+        )
+        for key in numeric_fields:
+            value = refusal.get(key)
+            if type(value) is not int or value < 0:
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_M_HARD_{key.upper()}_INVALID")
+        if all(type(refusal.get(key)) is int for key in numeric_fields):
+            if refusal["m_hard_limit_bytes"] <= 0:
+                issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_LIMIT_NOT_POSITIVE")
+            if refusal["allocation_incremental_commit_bytes"] <= 0:
+                issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_ALLOCATION_NOT_POSITIVE")
+            if refusal["projected_job_commit_bytes"] != (
+                refusal["job_commit_before_refusal_bytes"]
+                + refusal["allocation_incremental_commit_bytes"]
+            ):
+                issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_PROJECTED_COMMIT_ARITHMETIC_MISMATCH")
+            if refusal["projected_job_commit_bytes"] <= refusal["m_hard_limit_bytes"]:
+                issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_PROJECTED_COMMIT_NOT_OVER_LIMIT")
+        causal_link = evidence.get("causal_link")
+        if not isinstance(causal_link, Mapping):
+            issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_RECORD_MISSING")
+        else:
+            causal_required = {
+                "m_hard_refusal_event_id", "terminal_exception_event_id",
+                "allocation_request_id", "causal_relation",
+                "candidate_child_process_instance", "candidate_job_object_instance",
+                "attempt_id", "execution_boundary_id", "evidence_sha256",
+            }
+            causal_missing = causal_required - set(causal_link)
+            if causal_missing:
+                issues.append(
+                    "UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_FIELDS_MISSING:"
+                    + ",".join(sorted(causal_missing))
+                )
+            if isinstance(refusal, Mapping) and causal_link.get("m_hard_refusal_event_id") != refusal.get("event_id"):
+                issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_REFUSAL_EVENT_MISMATCH")
+            if isinstance(receipt, Mapping) and causal_link.get("terminal_exception_event_id") != receipt.get("event_id"):
+                issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_EXCEPTION_EVENT_MISMATCH")
+            if causal_link.get("causal_relation") != "REFUSED_ALLOCATION_CAUSED_TERMINAL_MEMORYERROR":
+                issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_RELATION_INVALID")
+            for key in (
+                "candidate_child_process_instance", "candidate_job_object_instance",
+                "attempt_id", "execution_boundary_id",
+            ):
+                if causal_link.get(key) != evidence.get(key):
+                    issues.append(f"UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_{key.upper()}_BINDING_FAILED")
+            causal_digest = causal_link.get("evidence_sha256")
+            if not isinstance(causal_digest, str) or not SHA256_RE.fullmatch(causal_digest):
+                issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_RECORD_HASH_INVALID")
         for key in (
             "execution_boundary_id", "candidate_child_process_instance",
             "candidate_job_object_instance", "attempt_id",
