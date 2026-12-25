@@ -20,16 +20,19 @@ UNRESOLVED = "UNRESOLVED"
 NOT_OBSERVED = "NOT_OBSERVED"
 VALID_STATUSES = {PASS, FAIL, UNRESOLVED, NOT_OBSERVED}
 
+# These names follow the closed Stage 2 v3 §10 cause-code vocabulary.
+# CPU_TIME_LIMIT is intentionally excluded until a separate CPU ceiling is adopted.
 FAIL_CAUSES = {
     "WRONG_RESULT", "INVALID_RETURN_TYPE", "CANDIDATE_EXCEPTION", "CANDIDATE_CRASH",
-    "WALL_TIME_LIMIT", "MEMORY_BUDGET_LIMIT", "OUTPUT_BYTE_LIMIT",
-    "PROCESS_COUNT_LIMIT", "GUEST_DISK_TEMP_LIMIT", "HANDLE_COUNT_LIMIT",
-    "CANDIDATE_INDUCED_SUBSTRATE_FAULT",
+    "WALL_TIME_LIMIT", "MEMORY_NOTICE_LIMIT", "UNCAUGHT_MEMORY_ERROR",
+    "OUTPUT_BYTE_LIMIT", "ACTIVE_PROCESS_LIMIT", "GUEST_DISK_LIMIT",
+    "TEMP_GROWTH_LIMIT", "HANDLE_LIMIT", "CANDIDATE_INDUCED_SUBSTRATE_FAULT",
+    "MULTIPLE_SIMULTANEOUS_CAUSES",
 }
 RESOURCE_CAUSES = {
-    "WALL_TIME_LIMIT", "MEMORY_BUDGET_LIMIT", "OUTPUT_BYTE_LIMIT",
-    "PROCESS_COUNT_LIMIT", "GUEST_DISK_TEMP_LIMIT", "HANDLE_COUNT_LIMIT",
-    "CANDIDATE_INDUCED_SUBSTRATE_FAULT",
+    "WALL_TIME_LIMIT", "MEMORY_NOTICE_LIMIT", "OUTPUT_BYTE_LIMIT",
+    "ACTIVE_PROCESS_LIMIT", "GUEST_DISK_LIMIT", "TEMP_GROWTH_LIMIT",
+    "HANDLE_LIMIT", "CANDIDATE_INDUCED_SUBSTRATE_FAULT",
 }
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 EXPECTED_CANONICAL_ID_DIGEST = (
@@ -135,6 +138,14 @@ def _resource_evidence_issues(record: Mapping[str, Any]) -> list[str]:
     digest = evidence.get("evidence_sha256")
     if digest is not None and (not isinstance(digest, str) or not SHA256_RE.fullmatch(digest)):
         issues.append("RESOURCE_EVIDENCE_INVALID_SHA256")
+    limit_value = evidence.get("limit_value")
+    measured_value = evidence.get("measured_value")
+    if (
+        (type(limit_value) is int or (type(limit_value) is float and math.isfinite(limit_value)))
+        and (type(measured_value) is int or (type(measured_value) is float and math.isfinite(measured_value)))
+        and measured_value <= limit_value
+    ):
+        issues.append("RESOURCE_BREACH_MEASUREMENT_NOT_ABOVE_LIMIT")
 
     if record.get("cause_code") == "CANDIDATE_INDUCED_SUBSTRATE_FAULT":
         downstream = record.get("downstream_fault_evidence")
@@ -148,6 +159,65 @@ def _resource_evidence_issues(record: Mapping[str, Any]) -> list[str]:
             dsha = downstream.get("evidence_sha256")
             if not isinstance(dsha, str) or not SHA256_RE.fullmatch(dsha):
                 issues.append("SUBSTRATE_CAUSE_INVALID_DOWNSTREAM_SHA256")
+    return issues
+
+
+def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
+    """Check the required same-attempt, same-child, same-boundary evidence shape.
+
+    This is structural validation only. It does not authenticate signatures,
+    telemetry, the runtime's type identity, or the causal analysis.
+    """
+    evidence = record.get("uncaught_memory_error_evidence")
+    if not isinstance(evidence, Mapping):
+        return ["UNCAUGHT_MEMORY_ERROR_EVIDENCE_MISSING"]
+    required = {
+        "runtime_build_sha256", "execution_phase", "candidate_child_process_instance",
+        "attempt_id", "execution_boundary_id", "exception_receipt",
+        "m_hard_refusal", "causal_link_sha256",
+    }
+    issues: list[str] = []
+    missing = required - set(evidence)
+    if missing:
+        issues.append("UNCAUGHT_MEMORY_ERROR_FIELDS_MISSING:" + ",".join(sorted(missing)))
+    runtime_hash = evidence.get("runtime_build_sha256")
+    if not isinstance(runtime_hash, str) or not SHA256_RE.fullmatch(runtime_hash):
+        issues.append("UNCAUGHT_MEMORY_ERROR_RUNTIME_HASH_INVALID")
+    if evidence.get("execution_phase") not in ("CANDIDATE_MODULE_LOAD", "CANDIDATE_ENTRYPOINT"):
+        issues.append("UNCAUGHT_MEMORY_ERROR_PHASE_INVALID")
+    for key in ("candidate_child_process_instance", "attempt_id", "execution_boundary_id"):
+        if not isinstance(evidence.get(key), str) or not evidence.get(key):
+            issues.append(f"UNCAUGHT_MEMORY_ERROR_{key.upper()}_INVALID")
+    causal_hash = evidence.get("causal_link_sha256")
+    if not isinstance(causal_hash, str) or not SHA256_RE.fullmatch(causal_hash):
+        issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_HASH_INVALID")
+
+    receipt = evidence.get("exception_receipt")
+    refusal = evidence.get("m_hard_refusal")
+    if not isinstance(receipt, Mapping):
+        issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_RECEIPT_MISSING")
+    if not isinstance(refusal, Mapping):
+        issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_REFUSAL_MISSING")
+    if isinstance(receipt, Mapping) and isinstance(refusal, Mapping):
+        for label, event in (("EXCEPTION", receipt), ("M_HARD", refusal)):
+            for key in ("event_id", "evidence_sha256", "signature_sha256",
+                        "execution_boundary_id", "candidate_child_process_instance", "attempt_id"):
+                if not isinstance(event.get(key), str) or not event.get(key):
+                    issues.append(f"UNCAUGHT_MEMORY_ERROR_{label}_{key.upper()}_INVALID")
+            for key in ("evidence_sha256", "signature_sha256"):
+                value = event.get(key)
+                if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+                    issues.append(f"UNCAUGHT_MEMORY_ERROR_{label}_{key.upper()}_INVALID")
+        if receipt.get("exception_type_identity") != "CPYTHON_BUILTIN_MEMORYERROR":
+            issues.append("UNCAUGHT_MEMORY_ERROR_TYPE_IDENTITY_NOT_EXACT_BUILTIN")
+        if refusal.get("limit_id") != "M_HARD":
+            issues.append("UNCAUGHT_MEMORY_ERROR_REFUSAL_NOT_M_HARD")
+        for key in ("execution_boundary_id", "candidate_child_process_instance", "attempt_id"):
+            expected = evidence.get(key)
+            if receipt.get(key) != expected or refusal.get(key) != expected:
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_SAME_{key.upper()}_BINDING_FAILED")
+        if receipt.get("execution_boundary_id") != refusal.get("execution_boundary_id"):
+            issues.append("UNCAUGHT_MEMORY_ERROR_BOUNDARY_ID_MISMATCH")
     return issues
 
 
@@ -209,6 +279,27 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
             for code in _resource_evidence_issues(record):
                 issues.append(Issue(code, version_id, canonical_id,
                                     "Resource FAIL requires structurally complete direct candidate-attributable telemetry evidence."))
+        elif cause == "UNCAUGHT_MEMORY_ERROR":
+            if record.get("memory_evidence_disposition") != "VERIFIED_HARD_LIMIT":
+                issues.append(Issue(
+                    "UNCAUGHT_MEMORY_ERROR_M_HARD_DISPOSITION_MISSING", version_id, canonical_id,
+                    "UNCAUGHT_MEMORY_ERROR requires the independently adjudicated VERIFIED_HARD_LIMIT memory disposition."
+                ))
+            for code in _uncaught_memory_error_issues(record):
+                issues.append(Issue(code, version_id, canonical_id,
+                                    "Special MemoryError cause requires exact built-in type identity and same-child/attempt/boundary M_hard causal evidence."))
+        elif cause == "MULTIPLE_SIMULTANEOUS_CAUSES":
+            concurrent = record.get("concurrent_cause_codes")
+            if (
+                not isinstance(concurrent, list)
+                or len(concurrent) < 2
+                or any(not isinstance(x, str) or x not in (FAIL_CAUSES - {"MULTIPLE_SIMULTANEOUS_CAUSES"}) for x in concurrent)
+                or len(set(concurrent)) != len(concurrent)
+            ):
+                issues.append(Issue(
+                    "MULTIPLE_CAUSES_COMPOSITION_INVALID", version_id, canonical_id,
+                    "MULTIPLE_SIMULTANEOUS_CAUSES requires at least two distinct verified cause codes."
+                ))
     elif status == UNRESOLVED:
         if y_value is not None:
             issues.append(Issue("UNRESOLVED_MUST_HAVE_NO_Y", version_id, canonical_id, "UNRESOLVED has no binary Y value."))
