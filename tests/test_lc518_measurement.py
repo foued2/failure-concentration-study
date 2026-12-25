@@ -394,6 +394,37 @@ class OutcomeTests(unittest.TestCase):
         self.assertEqual(len(paired_ids), 2)
         self.assertEqual(issues, [])
 
+    def test_live_manifest_detects_payload_and_raw_mapping_tampering(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        manifest_path = (
+            repo_root / "reviews" / "analytical-validity-2026-11-18"
+            / "B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
+        )
+        if not manifest_path.is_file():
+            self.skipTest("live 78-ID manifest is only present when tests run from the repository")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+        raw_tamper = json.loads(json.dumps(manifest))
+        raw_tamper["rows"][0]["raw_input_ids"][0] = "H080"
+        _, _, raw_issues = _manifest_roster(raw_tamper)
+        raw_codes = {x.code for x in raw_issues}
+        self.assertIn("MANIFEST_RAW_ID_POSITION_MISMATCH", raw_codes)
+        self.assertIn("MANIFEST_RAW_ID_SET_MISMATCH", raw_codes)
+
+        payload_tamper = json.loads(json.dumps(manifest))
+        payload_tamper["rows"][0]["canonical_payload"]["amount"] += 1
+        _, _, payload_issues = _manifest_roster(payload_tamper)
+        payload_codes = {x.code for x in payload_issues}
+        self.assertIn("MANIFEST_CANONICAL_ID_PAYLOAD_MISMATCH", payload_codes)
+        self.assertIn("MANIFEST_CANONICAL_PAYLOAD_HASH_MISMATCH", payload_codes)
+
+        pair_tamper = json.loads(json.dumps(manifest))
+        pair_tamper["h6_measurement_status"]["pairs"].append(
+            json.loads(json.dumps(pair_tamper["h6_measurement_status"]["pairs"][0]))
+        )
+        _, _, pair_issues = _manifest_roster(pair_tamper)
+        self.assertIn("MANIFEST_H6_PAIR_IDENTITIES_MISMATCH", {x.code for x in pair_issues})
+
     def test_missing_identity_and_duplicate_are_reported(self):
         manifest = fixture_manifest()
         rows = [
