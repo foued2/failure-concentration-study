@@ -255,7 +255,7 @@ def _result_evidence_issues(
         return ["RESULT_EVIDENCE_MISSING"]
     required = {
         "receipt_sha256", "worker_envelope_sha256", "oracle_sha256",
-        "candidate_child_process_instance", "terminal_attempt_id",
+        "candidate_child_process_instance", "terminal_attempt_id", "return_value",
         "execution_boundary_id", "return_type_identity", "candidate_execution_returned",
         "child_exit_state", "oracle_value",
     }
@@ -402,20 +402,14 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                                 "PASS requires an exact matching return receipt and complete protected execution-boundary evidence."))
         result = record.get("result_evidence")
         if isinstance(result, Mapping):
-            if result.get("return_type_identity") != BUILTIN_INT_IDENTITY:
-                issues.append(Issue("PASS_RETURN_TYPE_NOT_EXACT_BUILTIN_INT", version_id, canonical_id,
-                                    "PASS requires an exact built-in integer return; bool is not accepted."))
             if (
-                type(result.get("return_value")) is int
-                and type(result.get("oracle_value")) is int
-                and result.get("return_value") != result.get("oracle_value")
+                result.get("return_type_identity") != BUILTIN_INT_IDENTITY
+                or type(result.get("return_value")) is not int
+                or type(result.get("oracle_value")) is not int
+                or result.get("return_value") != result.get("oracle_value")
             ):
                 issues.append(Issue("PASS_RETURN_DOES_NOT_MATCH_ORACLE", version_id, canonical_id,
-                                    "PASS requires exact equality between candidate result and verified oracle value."))
-            elif type(result.get("return_value")) is int and type(result.get("oracle_value")) is int:
-                if result.get("return_value") != result.get("oracle_value"):
-                    issues.append(Issue("PASS_RETURN_DOES_NOT_MATCH_ORACLE", version_id, canonical_id,
-                                        "PASS requires exact equality between candidate result and verified oracle value."))
+                                    "PASS requires an exact built-in integer return equal to the verified oracle value."))
     elif status == FAIL:
         if type(y_value) is not int or y_value != 0:
             issues.append(Issue("FAIL_Y_MUST_EQUAL_0", version_id, canonical_id, "FAIL requires exact integer y_value=0."))
