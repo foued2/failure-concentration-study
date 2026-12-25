@@ -118,11 +118,14 @@ def valid_protected_exception_capture():
     }
 
 
-def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="CPYTHON_BUILTIN_INT"):
+def valid_result_evidence(
+    return_value=3, oracle_value=3, return_type_identity="CPYTHON_BUILTIN_INT",
+    oracle_sha256="c" * 64,
+):
     return {
         "receipt_sha256": "a" * 64,
         "worker_envelope_sha256": "b" * 64,
-        "oracle_sha256": "c" * 64,
+        "oracle_sha256": oracle_sha256,
         "source_sha256": "d" * 64,
         "candidate_source_sha256": "d" * 64,
         "input_sha256": "e" * 64,
@@ -748,6 +751,7 @@ class OutcomeTests(unittest.TestCase):
 
     def test_y_coverage_binds_result_receipts_to_verified_archive_answers(self):
         manifest, verified_mapping, manifest_bytes = pinned_manifest_and_verified_oracle_mapping()
+        oracle_sha256 = verified_mapping["oracle_member_sha256"]
         rows = []
         for item in manifest["rows"]:
             answer = verified_mapping["records"][item["canonical_id"]]["answer"]
@@ -755,13 +759,14 @@ class OutcomeTests(unittest.TestCase):
                 "version_id": "v1", "canonical_id": item["canonical_id"],
                 "status": PASS, "y_value": 1, "cause_code": None,
                 "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 1,
-                "result_evidence": valid_result_evidence(return_value=answer, oracle_value=answer),
+                "result_evidence": valid_result_evidence(return_value=answer, oracle_value=answer, oracle_sha256=oracle_sha256),
             })
 
         first_id = manifest["rows"][0]["canonical_id"]
         correct_answer = verified_mapping["records"][first_id]["answer"]
         rows[0]["result_evidence"] = valid_result_evidence(
-            return_value=correct_answer + 1, oracle_value=correct_answer + 1
+            return_value=correct_answer + 1, oracle_value=correct_answer + 1,
+            oracle_sha256=oracle_sha256,
         )
         report = validate_y_coverage(
             manifest, {"v1": rows}, verified_mapping, manifest_bytes=manifest_bytes
@@ -770,6 +775,7 @@ class OutcomeTests(unittest.TestCase):
 
     def test_y_coverage_requires_exact_verified_oracle_mapping_bindings(self):
         manifest, mapping, manifest_bytes = pinned_manifest_and_verified_oracle_mapping()
+        oracle_sha256 = mapping["oracle_member_sha256"]
         outcomes = {"v1": []}
         for row in manifest["rows"]:
             answer = mapping["records"][row["canonical_id"]]["answer"]
@@ -779,7 +785,8 @@ class OutcomeTests(unittest.TestCase):
                 "attempt_ledger_sha256": "a" * 64,
                 "attempt_count": 1, "attempt_limit": 1,
                 "result_evidence": valid_result_evidence(
-                    return_value=answer, oracle_value=answer
+                    return_value=answer, oracle_value=answer,
+                    oracle_sha256=oracle_sha256,
                 ),
             })
 
@@ -808,6 +815,17 @@ class OutcomeTests(unittest.TestCase):
         self.assertIn(
             "MANIFEST_ORACLE_ANSWER_MISMATCH_VERIFIED:" + tampered["rows"][0]["canonical_id"],
             stale_codes,
+        )
+
+        # A result receipt cannot name a different oracle member.
+        bad_receipt_outcomes = copy.deepcopy(outcomes)
+        bad_receipt_outcomes["v1"][0]["result_evidence"]["oracle_sha256"] = "f" * 64
+        bad_receipt = validate_y_coverage(
+            manifest, bad_receipt_outcomes, mapping, manifest_bytes=manifest_bytes
+        )
+        self.assertIn(
+            "OUTCOME_ORACLE_ARTIFACT_DIGEST_MISMATCH",
+            {x.code for x in bad_receipt.issues},
         )
 
         # Recomputing a self-reported digest cannot bless a fabricated mapping.
