@@ -857,6 +857,8 @@ class OutcomeTests(unittest.TestCase):
                 "attempt_id": result_evidence["terminal_attempt_id"],
                 "candidate_child_process_instance": result_evidence["candidate_child_process_instance"],
                 "candidate_job_object_instance": result_evidence["candidate_job_object_instance"],
+                "candidate_source_sha256": result_evidence["candidate_source_sha256"],
+                "input_sha256": result_evidence["input_sha256"],
                 "result_evidence": result_evidence,
             },
             {
@@ -869,6 +871,8 @@ class OutcomeTests(unittest.TestCase):
                 "attempt_id": exception_evidence["attempt_id"],
                 "candidate_child_process_instance": exception_evidence["candidate_child_process_instance"],
                 "candidate_job_object_instance": exception_evidence["candidate_job_object_instance"],
+                "candidate_source_sha256": exception_evidence["source_sha256"],
+                "input_sha256": exception_evidence["input_sha256"],
                 "candidate_exception_evidence": exception_evidence,
             },
         ]
@@ -907,6 +911,13 @@ class OutcomeTests(unittest.TestCase):
         self.assertIn(
             "CONCURRENT_EVENT_EVENT_ID_BINDING_FAILED",
             {x.code for x in validate_status_record(reused_nested_receipt)},
+        )
+
+        mixed_source_input = json.loads(json.dumps(record))
+        mixed_source_input["concurrent_events"][1]["candidate_source_sha256"] = "0" * 64
+        self.assertIn(
+            "CONCURRENT_EVENT_CANDIDATE_SOURCE_SHA256_BINDING_FAILED",
+            {x.code for x in validate_status_record(mixed_source_input)},
         )
 
         # A one-nanosecond strict ordering identifies the earliest qualifying
@@ -982,6 +993,8 @@ class OutcomeTests(unittest.TestCase):
                 "attempt_id": evidence["attempt_id"],
                 "candidate_child_process_instance": evidence["candidate_child_process_instance"],
                 "candidate_job_object_instance": evidence["candidate_job_object_instance"],
+                "candidate_source_sha256": evidence["source_sha256"],
+                "input_sha256": evidence["input_sha256"],
                 "candidate_exception_evidence": evidence,
             })
         repeated_cause_different_events = {
