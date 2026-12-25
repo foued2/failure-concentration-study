@@ -505,6 +505,19 @@ class OutcomeTests(unittest.TestCase):
         self.assertIn("MANIFEST_CANONICAL_ID_PAYLOAD_MISMATCH", payload_codes)
         self.assertIn("MANIFEST_CANONICAL_PAYLOAD_HASH_MISMATCH", payload_codes)
 
+        oracle_tamper = json.loads(json.dumps(manifest))
+        oracle_tamper["rows"][0]["oracle_answer_is_binary_label"] = True
+        oracle_tamper["rows"][0]["oracle_array_position_1based"] = 78
+        _, _, oracle_issues = _manifest_roster(oracle_tamper)
+        oracle_codes = {x.code for x in oracle_issues}
+        self.assertIn("MANIFEST_ORACLE_ANSWER_MISLABELED_AS_Y", oracle_codes)
+        self.assertIn("MANIFEST_ORACLE_POSITION_CANONICAL_ORDINAL_MISMATCH", oracle_codes)
+
+        pair_content_tamper = json.loads(json.dumps(manifest))
+        pair_content_tamper["h6_measurement_status"]["pairs"][0]["raw_orders"][0][0] += 1
+        _, _, pair_content_issues = _manifest_roster(pair_content_tamper)
+        self.assertIn("MANIFEST_H6_RAW_ORDERS_INVALID", {x.code for x in pair_content_issues})
+
         pair_tamper = json.loads(json.dumps(manifest))
         pair_tamper["h6_measurement_status"]["pairs"].append(
             json.loads(json.dumps(pair_tamper["h6_measurement_status"]["pairs"][0]))
