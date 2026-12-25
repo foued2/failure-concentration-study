@@ -249,29 +249,74 @@ def _manifest_roster(
     rows = manifest["rows"]
     ids: list[str] = []
     paired_ids: set[str] = set()
+    all_raw_ids: list[str] = []
+    stratum_counts: dict[str, int] = {}
+    expected_raw_to_pair = {
+        raw_id: (pair_id, canonical_id, raw_ids)
+        for pair_id, (canonical_id, raw_ids) in EXPECTED_H6_PAIRS.items()
+        for raw_id in raw_ids
+    }
     for row in rows:
         if not isinstance(row, Mapping) or not isinstance(row.get("canonical_id"), str):
             issues.append(Issue("MANIFEST_ROW_ID_INVALID", None, None, "Every manifest row requires canonical_id."))
             continue
-        ids.append(row["canonical_id"])
+        canonical_id = row["canonical_id"]
+        ids.append(canonical_id)
         raw_ids = row.get("raw_input_ids", [])
+        stratum = row.get("stratum")
+        if not isinstance(stratum, str) or not stratum:
+            issues.append(Issue("MANIFEST_ROW_STRATUM_INVALID", None, canonical_id, "Every canonical row requires a stratum."))
+        else:
+            stratum_counts[stratum] = stratum_counts.get(stratum, 0) + 1
         if not isinstance(raw_ids, list) or any(not isinstance(x, str) or not x for x in raw_ids):
             issues.append(Issue(
-                "MANIFEST_RAW_INPUT_IDS_INVALID", None, row["canonical_id"],
+                "MANIFEST_RAW_INPUT_IDS_INVALID", None, canonical_id,
                 "raw_input_ids must be an array of non-empty strings."
             ))
-        elif len(raw_ids) > 1:
-            paired_ids.add(row["canonical_id"])
-            if len(raw_ids) != 2:
-                issues.append(Issue(
-                    "MANIFEST_PAIR_SIZE_INVALID", None, row["canonical_id"],
-                    "Each fixed H6 pair must contain exactly two raw presentations."
-                ))
+            continue
+        all_raw_ids.extend(raw_ids)
+        if row.get("raw_row_count") != len(raw_ids):
+            issues.append(Issue("MANIFEST_RAW_ROW_COUNT_MISMATCH", None, canonical_id,
+                                "raw_row_count must equal the number of raw_input_ids."))
+        if len(raw_ids) == 2:
+            paired_ids.add(canonical_id)
+            matches = [
+                (pair_id, expected_cid, expected_raw)
+                for pair_id, (expected_cid, expected_raw) in EXPECTED_H6_PAIRS.items()
+                if expected_cid == canonical_id and expected_raw == raw_ids
+            ]
+            if not matches:
+                issues.append(Issue("MANIFEST_UNEXPECTED_PAIRED_IDENTITY", None, canonical_id,
+                                    "Only the two pinned H6 canonical identities may have two raw presentations."))
+            else:
+                pair_id = matches[0][0]
+                if stratum != "H6":
+                    issues.append(Issue("MANIFEST_H6_PAIR_WRONG_STRATUM", None, canonical_id,
+                                        "Both paired canonical identities must remain in H6."))
+                if row.get("raw_ordering_roles") != ["original", "permutation"]:
+                    issues.append(Issue("MANIFEST_H6_ROLES_MISMATCH", None, canonical_id,
+                                        "H6 raw presentation roles must be [original, permutation]."))
+                if row.get("pair_ids") != [pair_id]:
+                    issues.append(Issue("MANIFEST_H6_PAIR_ID_MISMATCH", None, canonical_id,
+                                        "The paired row must carry its exact H6 pair ID."))
+        elif len(raw_ids) != 1:
+            issues.append(Issue("MANIFEST_RAW_PRESENTATION_COUNT_INVALID", None, canonical_id,
+                                "Every identity must have one raw presentation, except the two pinned H6 pairs."))
+        elif row.get("raw_ordering_roles") != ["singleton"] or row.get("pair_ids") != []:
+            issues.append(Issue("MANIFEST_SINGLETON_METADATA_MISMATCH", None, canonical_id,
+                                "Singleton identities must carry singleton role and no pair IDs."))
 
     if len(ids) != len(set(ids)):
         issues.append(Issue("MANIFEST_DUPLICATE_CANONICAL_IDS", None, None, "Manifest canonical_id values must be unique."))
     if len(rows) != 78 or len(set(ids)) != 78:
         issues.append(Issue("MANIFEST_NOT_FIXED_78", None, None, "B1 v1.7 requires exactly 78 unique canonical identities."))
+    if len(all_raw_ids) != 80 or len(set(all_raw_ids)) != 80:
+        issues.append(Issue("MANIFEST_RAW_ID_SET_MISMATCH", None, None,
+                            "The accepted source has 80 unique raw presentations for 78 canonical identities."))
+    expected_strata = {"H1": 12, "H2": 12, "H3": 8, "H4": 8, "H5": 10, "H6": 8, "H7": 8, "H8": 12}
+    if stratum_counts != expected_strata:
+        issues.append(Issue("MANIFEST_CANONICAL_STRATUM_COUNTS_MISMATCH", None, None,
+                            "Canonical identity counts by H1-H8 differ from the accepted manifest."))
 
     sorted_id_text = "\n".join(sorted(set(ids))) + "\n"
     actual_digest = hashlib.sha256(sorted_id_text.encode("utf-8")).hexdigest()
@@ -287,10 +332,17 @@ def _manifest_roster(
         or counts.get("canonical_ids") != 78
         or counts.get("canonical_groups_pair") != 2
         or counts.get("canonical_groups_singleton") != 76
+        or counts.get("raw_bank_records") != 80
+        or counts.get("unique_raw_input_ids") != 80
+        or counts.get("stratum_canonical_identity_counts") != expected_strata
+        or counts.get("stratum_raw_record_counts") != {
+            "H1": 12, "H2": 12, "H3": 8, "H4": 8,
+            "H5": 10, "H6": 10, "H7": 8, "H8": 12
+        }
     ):
         issues.append(Issue(
             "MANIFEST_COUNTS_MISMATCH", None, None,
-            "Manifest must report 78 IDs: 76 singleton and two paired groups."
+            "Manifest must report the pinned 80-raw/78-canonical, 76-singleton/2-pair counts and H1-H8 strata counts."
         ))
     if len(paired_ids) != 2:
         issues.append(Issue(
@@ -308,6 +360,11 @@ def _manifest_roster(
         issues.append(Issue(
             "MANIFEST_H6_PAIR_IDENTITIES_MISMATCH", None, None,
             "The H6 pair IDs and raw presentation identities differ from the accepted manifest."
+        ))
+    if not isinstance(h6, Mapping) or h6.get("status") != "OWNER DECISION REQUIRED / NOT SELECTED":
+        issues.append(Issue(
+            "MANIFEST_H6_STATUS_NOT_PINNED", None, None,
+            "This validator pins the live manifest state in which H6 outcome selection remains unadjudicated."
         ))
     row_pair_ids = {
         row.get("canonical_id"): row.get("raw_input_ids")
