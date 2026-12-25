@@ -749,6 +749,13 @@ class OutcomeTests(unittest.TestCase):
         )
         record["uncaught_memory_error_evidence"]["causal_link"]["terminal_exception_event_id"] = "exception-1"
 
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["job_commit_before_refusal_bytes"] = 134220000
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_M_HARD_PRE_REFUSAL_COMMIT_ALREADY_OVER_LIMIT",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["uncaught_memory_error_evidence"]["m_hard_refusal"]["job_commit_before_refusal_bytes"] = 134210000
+
         record["uncaught_memory_error_evidence"]["m_hard_refusal"]["projected_job_commit_bytes"] = 134217728
         self.assertIn(
             "UNCAUGHT_MEMORY_ERROR_M_HARD_PROJECTED_COMMIT_NOT_OVER_LIMIT",
