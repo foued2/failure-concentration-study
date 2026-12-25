@@ -297,6 +297,73 @@ def _result_evidence_issues(
     return issues
 
 
+def _oracle_conflict_issues(record: Mapping[str, Any]) -> list[str]:
+    """Require two independently pinned, conflicting oracle records for UNRESOLVED."""
+    evidence = record.get("oracle_conflict_evidence")
+    if not isinstance(evidence, Mapping):
+        return ["ORACLE_CONFLICT_EVIDENCE_MISSING"]
+    required = {
+        "canonical_id", "pre_pinned_before_execution",
+        "adjudication_record_sha256", "oracle_records",
+    }
+    issues: list[str] = []
+    missing = required - set(evidence)
+    if missing:
+        issues.append("ORACLE_CONFLICT_FIELDS_MISSING:" + ",".join(sorted(missing)))
+    canonical_id = record.get("canonical_id")
+    if evidence.get("canonical_id") != canonical_id:
+        issues.append("ORACLE_CONFLICT_CANONICAL_ID_MISMATCH")
+    if evidence.get("pre_pinned_before_execution") is not True:
+        issues.append("ORACLE_CONFLICT_NOT_PREPINNED")
+    digest = evidence.get("adjudication_record_sha256")
+    if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+        issues.append("ORACLE_CONFLICT_ADJUDICATION_HASH_INVALID")
+    oracle_records = evidence.get("oracle_records")
+    if not isinstance(oracle_records, list) or len(oracle_records) < 2:
+        issues.append("ORACLE_CONFLICT_REQUIRES_TWO_RECORDS")
+        return issues
+
+    source_ids: list[str] = []
+    answers: list[int] = []
+    for index, oracle_record in enumerate(oracle_records):
+        if not isinstance(oracle_record, Mapping):
+            issues.append(f"ORACLE_CONFLICT_RECORD_{index}_NOT_OBJECT")
+            continue
+        required_record_fields = {
+            "source_id", "canonical_id", "answer_value",
+            "oracle_sha256", "pre_pinned_before_execution",
+        }
+        missing_record_fields = required_record_fields - set(oracle_record)
+        if missing_record_fields:
+            issues.append(
+                f"ORACLE_CONFLICT_RECORD_{index}_FIELDS_MISSING:"
+                + ",".join(sorted(missing_record_fields))
+            )
+        source_id = oracle_record.get("source_id")
+        if not isinstance(source_id, str) or not source_id:
+            issues.append(f"ORACLE_CONFLICT_RECORD_{index}_SOURCE_ID_INVALID")
+        else:
+            source_ids.append(source_id)
+        if oracle_record.get("canonical_id") != canonical_id:
+            issues.append(f"ORACLE_CONFLICT_RECORD_{index}_CANONICAL_ID_MISMATCH")
+        answer = oracle_record.get("answer_value")
+        if type(answer) is not int:
+            issues.append(f"ORACLE_CONFLICT_RECORD_{index}_ANSWER_INVALID")
+        else:
+            answers.append(answer)
+        oracle_hash = oracle_record.get("oracle_sha256")
+        if not isinstance(oracle_hash, str) or not SHA256_RE.fullmatch(oracle_hash):
+            issues.append(f"ORACLE_CONFLICT_RECORD_{index}_HASH_INVALID")
+        if oracle_record.get("pre_pinned_before_execution") is not True:
+            issues.append(f"ORACLE_CONFLICT_RECORD_{index}_NOT_PREPINNED")
+
+    if len(source_ids) != len(set(source_ids)):
+        issues.append("ORACLE_CONFLICT_SOURCE_IDS_NOT_DISTINCT")
+    if len(answers) != len(oracle_records) or len(set(answers)) < 2:
+        issues.append("ORACLE_CONFLICT_ANSWERS_NOT_CONFLICTING")
+    return issues
+
+
 def _candidate_exception_issues(record: Mapping[str, Any]) -> list[str]:
     evidence = record.get("candidate_exception_evidence")
     if not isinstance(evidence, Mapping):
@@ -536,6 +603,11 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
             issues.append(Issue(
                 "UNRESOLVED_EVIDENCE_MISSING_OR_INVALID", version_id, canonical_id,
                 "UNRESOLVED requires a SHA-256 reference to the supervisor adjudication evidence."
+            ))
+        for code in _oracle_conflict_issues(record):
+            issues.append(Issue(
+                code, version_id, canonical_id,
+                "UNRESOLVED requires two distinct, pre-pinned, integrity-referenced authoritative oracle records that conflict for this canonical identity."
             ))
     elif status == NOT_OBSERVED:
         if y_value is not None:
@@ -861,6 +933,12 @@ def validate_y_coverage(
     pre-collapsed H6 rows.
     """
     expected_ids, paired_ids, issues = _manifest_roster(manifest)
+    manifest_oracle_values = {
+        row.get("canonical_id"): row.get("oracle_answer_integer")
+        for row in manifest.get("rows", [])
+        if isinstance(row, Mapping) and isinstance(row.get("canonical_id"), str)
+        and type(row.get("oracle_answer_integer")) is int
+    } if isinstance(manifest, Mapping) and isinstance(manifest.get("rows"), list) else {}
     row_counts: dict[str, int] = {}
     seen_sets: dict[str, set[str]] = {}
 
@@ -893,6 +971,46 @@ def validate_y_coverage(
                     "Row version_id must equal its containing version key."
                 ))
             issues.extend(validate_status_record(record))
+            expected_oracle = manifest_oracle_values.get(cid) if isinstance(cid, str) else None
+            status = record.get("status")
+            cause = record.get("cause_code")
+            if (
+                status == PASS
+                or (status == FAIL and cause in {"WRONG_RESULT", "INVALID_RETURN_TYPE"})
+            ):
+                result_evidence = record.get("result_evidence")
+                if isinstance(result_evidence, Mapping) and type(expected_oracle) is int:
+                    if result_evidence.get("oracle_value") != expected_oracle:
+                        issues.append(Issue(
+                            "OUTCOME_ORACLE_VALUE_MISMATCH", version_id,
+                            cid if isinstance(cid, str) else None,
+                            "Result-based PASS/FAIL must compare against the pinned manifest oracle answer for this canonical_id."
+                        ))
+            elif status == UNRESOLVED:
+                conflict = record.get("oracle_conflict_evidence")
+                result_evidence = record.get("result_evidence")
+                if isinstance(conflict, Mapping) and isinstance(conflict.get("oracle_records"), list):
+                    conflict_answers = {
+                        item.get("answer_value")
+                        for item in conflict["oracle_records"]
+                        if isinstance(item, Mapping) and type(item.get("answer_value")) is int
+                    }
+                    if type(expected_oracle) is int and expected_oracle not in conflict_answers:
+                        issues.append(Issue(
+                            "UNRESOLVED_ORACLE_CONFLICT_NOT_ANCHORED_TO_MANIFEST",
+                            version_id, cid if isinstance(cid, str) else None,
+                            "At least one pre-pinned conflicting oracle record must match the accepted manifest answer."
+                        ))
+                    if (
+                        isinstance(result_evidence, Mapping)
+                        and type(result_evidence.get("oracle_value")) is int
+                        and result_evidence.get("oracle_value") not in conflict_answers
+                    ):
+                        issues.append(Issue(
+                            "UNRESOLVED_RESULT_ORACLE_VALUE_NOT_IN_CONFLICT",
+                            version_id, cid if isinstance(cid, str) else None,
+                            "The result receipt's oracle value must be one of the two conflicting authoritative answers."
+                        ))
             if record.get("status") in (UNRESOLVED, NOT_OBSERVED):
                 incomplete_ids.append(cid if isinstance(cid, str) else "<missing-canonical-id>")
 
