@@ -5,6 +5,7 @@ from itertools import product
 import random
 import copy
 import json
+import math
 from pathlib import Path
 import unittest
 
@@ -99,6 +100,10 @@ class ConcentrationTests(unittest.TestCase):
             observed_concentration([True] + [0] * 7)
         with self.assertRaises(ConcentrationInputError):
             observed_concentration([0] * 7)
+        with self.assertRaises(ConcentrationInputError):
+            observed_concentration(None)
+        with self.assertRaises(ConcentrationInputError):
+            observed_concentration({0, 1, 2, 3, 4, 5, 6, 7})
 
     def test_envelope_matches_full_cartesian_oracle_on_small_grids(self):
         cases = [
@@ -144,13 +149,14 @@ class ConcentrationTests(unittest.TestCase):
 
     def test_envelope_matches_full_eight_stratum_brute_force_randomized(self):
         # Each case checks the analytic envelope against every unresolved
-        # allocation across all eight strata, with a fixed seed for repeatability.
+        # allocation across all eight strata. Failure/unresolved totals may
+        # reach the full eight-record capacity in any stratum.
         rng = random.Random(20261225)
         checked = 0
-        while checked < 48:
-            f = tuple(rng.randint(0, 6) for _ in range(8))
-            u = tuple(rng.randint(0, min(2, 8 - fi)) for fi in f)
-            if __import__("math").prod(ui + 1 for ui in u) > 7000:
+        while checked < 200:
+            f = tuple(rng.randint(0, 8) for _ in range(8))
+            u = tuple(rng.randint(0, min(3, 8 - fi)) for fi in f)
+            if math.prod(ui + 1 for ui in u) > 16000:
                 continue
             expected = brute_bounds(f, u)
             got = concentration_envelope(f, u)
