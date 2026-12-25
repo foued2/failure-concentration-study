@@ -1005,6 +1005,12 @@ def _concurrent_event_binding_issues(
         "candidate_job_object_instance": nested.get("candidate_job_object_instance"),
         "candidate_source_sha256": nested_source_hash,
         "input_sha256": nested.get("input_sha256"),
+        "runtime_build_sha256": nested.get("runtime_build_sha256"),
+        "candidate_interpreter_identity": (
+            nested.get("candidate_interpreter_identity")
+            if nested.get("candidate_interpreter_identity") is not None
+            else nested.get("interpreter_identity")
+        ),
     }
     return issues, identity
 
@@ -1377,15 +1383,43 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                             identity.get("execution_boundary_id"),
                             identity.get("candidate_source_sha256"),
                             identity.get("input_sha256"),
+                            identity.get("runtime_build_sha256"),
+                            identity.get("candidate_interpreter_identity"),
                         )
                         if common_context is None:
                             common_context = context
-                        elif context != common_context:
-                            composition_invalid = True
-                            event_issues.append(Issue(
-                                "CONCURRENT_EVENTS_CONTEXT_MISMATCH", version_id, canonical_id,
-                                "All concurrent events for one canonical invocation must share the attempt, candidate process, Job Object and execution boundary."
-                            ))
+                        else:
+                            base_context_mismatch = context[:6] != common_context[:6]
+                            runtime_mismatch = (
+                                context[6] is not None
+                                and common_context[6] is not None
+                                and context[6] != common_context[6]
+                            )
+                            interpreter_mismatch = (
+                                context[7] is not None
+                                and common_context[7] is not None
+                                and context[7] != common_context[7]
+                            )
+                            if base_context_mismatch or runtime_mismatch or interpreter_mismatch:
+                                composition_invalid = True
+                                event_issues.append(Issue(
+                                    "CONCURRENT_EVENTS_CONTEXT_MISMATCH", version_id, canonical_id,
+                                    "Concurrent events must share the same attempt, candidate process, Job Object, execution boundary, source, input, runtime build and (when identified) interpreter. Thread identity may differ."
+                                ))
+                            if runtime_mismatch:
+                                event_issues.append(Issue(
+                                    "CONCURRENT_EVENTS_RUNTIME_BUILD_MISMATCH", version_id, canonical_id,
+                                    "Concurrent event receipts identify different runtime builds for one candidate invocation."
+                                ))
+                            if interpreter_mismatch:
+                                event_issues.append(Issue(
+                                    "CONCURRENT_EVENTS_INTERPRETER_IDENTITY_MISMATCH", version_id, canonical_id,
+                                    "Concurrent event receipts identify different Python interpreters for one candidate invocation."
+                                ))
+                            common_context = tuple(
+                                previous if previous is not None else current_value
+                                for previous, current_value in zip(common_context, context)
+                            )
                     if event_issues:
                         composition_invalid = True
                         for item in event_issues:
