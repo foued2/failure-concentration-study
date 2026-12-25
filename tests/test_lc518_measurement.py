@@ -166,6 +166,10 @@ class ConcentrationTests(unittest.TestCase):
         self.assertEqual((envelope.lower, envelope.upper), (Fraction(1, 8), Fraction(1, 1)))
         self.assertIsNone(apply_allocation([0] * 8, [0] * 8))
 
+    def test_explicit_allocation_cannot_exceed_stratum_capacity(self):
+        with self.assertRaises(ConcentrationInputError):
+            apply_allocation([8, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0])
+
 
 class SupportTests(unittest.TestCase):
     @staticmethod
@@ -368,6 +372,11 @@ class OutcomeTests(unittest.TestCase):
         self.assertIn("FAIL_CAUSE_INVALID", {x.code for x in validate_status_record(record)})
         record["cause_code"] = "ACTIVE_PROCESS_LIMIT"
         record["resource_evidence"]["frozen_limit_id"] = "ACTIVE_PROCESS_LIMIT"
+        self.assertIn(
+            "RESOURCE_CAUSE_FROZEN_LIMIT_ID_MISMATCH",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["resource_evidence"]["frozen_limit_id"] = "P_MAX"
         self.assertEqual(validate_status_record(record), ())
         del record["resource_evidence"]
         self.assertIn(
