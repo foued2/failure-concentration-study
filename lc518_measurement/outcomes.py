@@ -92,6 +92,7 @@ CONCURRENT_EVENT_EVIDENCE_KEYS_BY_CAUSE = {
 }
 BUILTIN_INT_IDENTITY = "CPYTHON_BUILTIN_INT"
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+EXPECTED_SOURCE_ARCHIVE_SHA256 = "6e6d60c1cb703ed80c1d4fc8191ad764a81b3c06517caeff9db15bf52db2bbe2"
 EXPECTED_CANONICAL_ID_DIGEST = (
     "01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd"
 )
@@ -2119,9 +2120,138 @@ def _manifest_roster(
     return set(ids), paired_ids, issues
 
 
+def _verified_oracle_mapping_issues(
+    manifest: Mapping[str, Any],
+    verified_oracle_mapping: Mapping[str, Any] | None,
+    manifest_bytes: bytes | None,
+) -> tuple[list[str], dict[str, int]]:
+    """Validate the separate source-verified oracle map and its exact input bindings.
+
+    SHA-256 values establish byte/content identity, not producer authenticity.
+    This function checks the mapping's structural and digest bindings; the map
+    must be supplied by a successful verify_source_archive() result.
+    """
+    issues: list[str] = []
+    if not isinstance(verified_oracle_mapping, Mapping):
+        return ["VERIFIED_ORACLE_MAPPING_MISSING"], {}
+    if not isinstance(manifest_bytes, bytes):
+        issues.append("VERIFIED_ORACLE_MANIFEST_BYTES_MISSING")
+        return issues, {}
+
+    try:
+        parsed_manifest = json.loads(manifest_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        issues.append("VERIFIED_ORACLE_MANIFEST_BYTES_INVALID")
+        return issues, {}
+    if parsed_manifest != dict(manifest):
+        issues.append("VERIFIED_ORACLE_MANIFEST_OBJECT_BYTES_MISMATCH")
+
+    actual_manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+    if verified_oracle_mapping.get("manifest_sha256") != actual_manifest_sha256:
+        issues.append("VERIFIED_ORACLE_MANIFEST_DIGEST_MISMATCH")
+    if verified_oracle_mapping.get("archive_sha256") != EXPECTED_SOURCE_ARCHIVE_SHA256:
+        issues.append("VERIFIED_ORACLE_ARCHIVE_DIGEST_MISMATCH")
+
+    required_top_level = {
+        "schema", "manifest_sha256", "archive_sha256",
+        "oracle_member_sha256", "records", "mapping_sha256",
+    }
+    if set(verified_oracle_mapping) != required_top_level:
+        issues.append("VERIFIED_ORACLE_MAPPING_SCHEMA_INVALID")
+    if verified_oracle_mapping.get("schema") != "LC518_VERIFIED_ORACLE_MAPPING_V1":
+        issues.append("VERIFIED_ORACLE_MAPPING_SCHEMA_INVALID")
+    for key in ("manifest_sha256", "archive_sha256", "oracle_member_sha256", "mapping_sha256"):
+        value = verified_oracle_mapping.get(key)
+        if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+            issues.append(f"VERIFIED_ORACLE_{key.upper()}_INVALID")
+
+    mapping_payload = {
+        key: value for key, value in verified_oracle_mapping.items()
+        if key != "mapping_sha256"
+    }
+    try:
+        mapping_bytes = json.dumps(
+            mapping_payload, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        ).encode("utf-8")
+        expected_mapping_sha256 = hashlib.sha256(mapping_bytes).hexdigest()
+    except (TypeError, ValueError):
+        expected_mapping_sha256 = None
+    if expected_mapping_sha256 is None or verified_oracle_mapping.get("mapping_sha256") != expected_mapping_sha256:
+        issues.append("VERIFIED_ORACLE_MAPPING_DIGEST_MISMATCH")
+
+    rows = manifest.get("rows") if isinstance(manifest, Mapping) else None
+    if not isinstance(rows, list):
+        issues.append("VERIFIED_ORACLE_MANIFEST_ROWS_INVALID")
+        return issues, {}
+    expected_ids = {
+        row.get("canonical_id")
+        for row in rows
+        if isinstance(row, Mapping) and isinstance(row.get("canonical_id"), str)
+    }
+    records = verified_oracle_mapping.get("records")
+    if not isinstance(records, Mapping):
+        issues.append("VERIFIED_ORACLE_RECORDS_MISSING_OR_INVALID")
+        return issues, {}
+    if set(records) != expected_ids:
+        issues.append("VERIFIED_ORACLE_CANONICAL_ID_SET_MISMATCH")
+
+    manifest_answers = {
+        row.get("canonical_id"): row.get("oracle_answer_integer")
+        for row in rows if isinstance(row, Mapping)
+    }
+    verified_answers: dict[str, int] = {}
+    required_record_keys = {
+        "canonical_id", "answer", "source_input_ids",
+        "source_record_sha256s", "canonical_payload_sha256",
+        "oracle_record_sha256",
+    }
+    for canonical_id, item in records.items():
+        if not isinstance(canonical_id, str) or not isinstance(item, Mapping):
+            issues.append("VERIFIED_ORACLE_RECORD_INVALID")
+            continue
+        if set(item) != required_record_keys:
+            issues.append(f"VERIFIED_ORACLE_RECORD_SCHEMA_INVALID:{canonical_id}")
+        if item.get("canonical_id") != canonical_id:
+            issues.append(f"VERIFIED_ORACLE_RECORD_ID_MISMATCH:{canonical_id}")
+        answer = item.get("answer")
+        if type(answer) is not int or answer < 0:
+            issues.append(f"VERIFIED_ORACLE_ANSWER_INVALID:{canonical_id}")
+            continue
+        raw_ids = item.get("source_input_ids")
+        raw_hashes = item.get("source_record_sha256s")
+        if (
+            not isinstance(raw_ids, list) or not raw_ids
+            or any(not isinstance(value, str) or not value for value in raw_ids)
+            or len(raw_ids) != len(set(raw_ids))
+        ):
+            issues.append(f"VERIFIED_ORACLE_SOURCE_INPUT_IDS_INVALID:{canonical_id}")
+        if (
+            not isinstance(raw_hashes, list) or not raw_hashes
+            or any(not isinstance(value, str) or not SHA256_RE.fullmatch(value) for value in raw_hashes)
+            or (isinstance(raw_ids, list) and len(raw_hashes) != len(raw_ids))
+        ):
+            issues.append(f"VERIFIED_ORACLE_SOURCE_RECORD_HASHES_INVALID:{canonical_id}")
+        for key in ("canonical_payload_sha256", "oracle_record_sha256"):
+            value = item.get(key)
+            if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+                issues.append(f"VERIFIED_ORACLE_{key.upper()}_INVALID:{canonical_id}")
+        manifest_answer = manifest_answers.get(canonical_id)
+        if type(manifest_answer) is not int or manifest_answer != answer:
+            issues.append(f"MANIFEST_ORACLE_ANSWER_MISMATCH_VERIFIED:{canonical_id}")
+        verified_answers[canonical_id] = answer
+
+    if issues:
+        return issues, {}
+    return [], verified_answers
+
+
 def validate_y_coverage(
     manifest: Mapping[str, Any],
     outcomes_by_version: Mapping[str, Sequence[Mapping[str, Any]]],
+    verified_oracle_mapping: Mapping[str, Any] | None = None,
+    *,
+    manifest_bytes: bytes | None = None,
 ) -> OutcomeValidation:
     """Validate fixed-78 coverage; deliberately never creates a Y matrix.
 
@@ -2131,12 +2261,14 @@ def validate_y_coverage(
     pre-collapsed H6 rows.
     """
     expected_ids, paired_ids, issues = _manifest_roster(manifest)
-    manifest_oracle_values = {
-        row.get("canonical_id"): row.get("oracle_answer_integer")
-        for row in manifest.get("rows", [])
-        if isinstance(row, Mapping) and isinstance(row.get("canonical_id"), str)
-        and type(row.get("oracle_answer_integer")) is int
-    } if isinstance(manifest, Mapping) and isinstance(manifest.get("rows"), list) else {}
+    oracle_mapping_issues, verified_oracle_values = _verified_oracle_mapping_issues(
+        manifest, verified_oracle_mapping, manifest_bytes
+    )
+    for code in oracle_mapping_issues:
+        issues.append(Issue(
+            code, None, None,
+            "Y adjudication requires a source-archive-verified oracle mapping bound to the exact manifest bytes and pinned source archive."
+        ))
     row_counts: dict[str, int] = {}
     seen_sets: dict[str, set[str]] = {}
 
@@ -2169,7 +2301,7 @@ def validate_y_coverage(
                     "Row version_id must equal its containing version key."
                 ))
             issues.extend(validate_status_record(record))
-            expected_oracle = manifest_oracle_values.get(cid) if isinstance(cid, str) else None
+            expected_oracle = verified_oracle_values.get(cid) if isinstance(cid, str) else None
             status = record.get("status")
             cause = record.get("cause_code")
             if (
@@ -2182,7 +2314,7 @@ def validate_y_coverage(
                         issues.append(Issue(
                             "OUTCOME_ORACLE_VALUE_MISMATCH", version_id,
                             cid if isinstance(cid, str) else None,
-                            "Result-based PASS/FAIL must compare against the pinned manifest oracle answer for this canonical_id."
+                            "Result-based PASS/FAIL must compare against the independently source-verified oracle answer for this canonical_id."
                         ))
             elif status == UNRESOLVED:
                 conflict = record.get("oracle_conflict_evidence")
@@ -2197,7 +2329,7 @@ def validate_y_coverage(
                         issues.append(Issue(
                             "UNRESOLVED_ORACLE_CONFLICT_NOT_ANCHORED_TO_MANIFEST",
                             version_id, cid if isinstance(cid, str) else None,
-                            "At least one pre-pinned conflicting oracle record must match the accepted manifest answer."
+                            "At least one pre-pinned conflicting oracle record must match the independently source-verified archive answer."
                         ))
                     if (
                         isinstance(result_evidence, Mapping)
