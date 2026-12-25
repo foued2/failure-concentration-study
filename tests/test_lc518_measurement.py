@@ -74,6 +74,38 @@ def valid_protected_exception_capture():
         "subinterpreter_denial_attestation_sha256": "7" * 64,
         "subinterpreter_denial_signature_sha256": "8" * 64,
         "subinterpreter_signer_public_key_fingerprint": "supervisor-key-fingerprint",
+        "additional_interpreter_state_routes_inventory_sha256": "9" * 64,
+        "subinterpreter_routes": {
+            "concurrent.interpreters.create": {
+                "presence": "PRESENT", "disposition": "DENIED",
+                "evidence_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            },
+            "_interpreters.create": {
+                "presence": "PRESENT", "disposition": "DENIED",
+                "evidence_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            },
+            "concurrent.futures.InterpreterPoolExecutor": {
+                "presence": "PRESENT", "disposition": "DENIED",
+                "evidence_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            },
+            "_xxsubinterpreters.create": {
+                "presence": "PRESENT", "disposition": "DENIED",
+                "evidence_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            },
+            "Py_NewInterpreter": {
+                "presence": "PRESENT", "disposition": "DENIED",
+                "evidence_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            },
+            "Py_NewInterpreterFromConfig": {
+                "presence": "PRESENT", "disposition": "DENIED",
+                "evidence_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            },
+            "PyInterpreterState_New": {
+                "presence": "PRESENT", "disposition": "DENIED",
+                "evidence_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            }
+        },
+        "additional_interpreter_state_routes": [],
         "interpreter_instances": [{
             "interpreter_identity": "main-interpreter-001",
             "path_coverage": {name: True for name in paths},
@@ -442,6 +474,16 @@ class OutcomeTests(unittest.TestCase):
         self.assertIn(
             "PROTECTED_EXCEPTION_CAPTURE_SUBINTERPRETERS_NOT_PROVEN_DENIED",
             {x.code for x in validate_status_record(unproven_subinterpreter_denial)},
+        )
+
+        unblocked_native_route = {
+            **provenance,
+            "result_evidence": valid_result_evidence(),
+        }
+        unblocked_native_route["result_evidence"]["protected_exception_capture"]["subinterpreter_routes"]["PyInterpreterState_New"]["disposition"] = "AVAILABLE"
+        self.assertIn(
+            "SUBINTERPRETER_ROUTE_PYINTERPRETERSTATE_NEW_NOT_CLOSED",
+            {x.code for x in validate_status_record(unblocked_native_route)},
         )
 
         incorrect_value = {
