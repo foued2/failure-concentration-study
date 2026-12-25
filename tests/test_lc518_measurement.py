@@ -265,12 +265,12 @@ class OutcomeTests(unittest.TestCase):
     def test_resource_fail_needs_direct_telemetry_shape(self):
         record = {
             "version_id": "v", "canonical_id": "c", "status": FAIL,
-            "cause_code": "MEMORY_BUDGET_LIMIT", "y_value": 0,
+            "cause_code": "MEMORY_NOTICE_LIMIT", "y_value": 0,
             "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
             "resource_evidence": {
                 "candidate_attributable": True,
                 "candidate_owned_resource": "candidate-child-job",
-                "frozen_limit_id": "MEMORY_COMMIT_LIMIT",
+                "frozen_limit_id": "M_NOTICE",
                 "limit_value": 134217728,
                 "measured_value": 134250000,
                 "units": "bytes",
@@ -280,9 +280,78 @@ class OutcomeTests(unittest.TestCase):
             },
         }
         self.assertEqual(validate_status_record(record), ())
+        record["resource_evidence"]["measured_value"] = 134217728
+        self.assertIn(
+            "RESOURCE_BREACH_MEASUREMENT_NOT_ABOVE_LIMIT",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["resource_evidence"]["measured_value"] = 134250000
+        record["cause_code"] = "MEMORY_BUDGET_LIMIT"
+        self.assertIn("FAIL_CAUSE_INVALID", {x.code for x in validate_status_record(record)})
+        record["cause_code"] = "ACTIVE_PROCESS_LIMIT"
+        record["resource_evidence"]["frozen_limit_id"] = "ACTIVE_PROCESS_LIMIT"
+        self.assertEqual(validate_status_record(record), ())
         del record["resource_evidence"]
         self.assertIn(
             "RESOURCE_FAIL_MISSING_TELEMETRY_EVIDENCE",
+            {x.code for x in validate_status_record(record)},
+        )
+
+    def test_uncaught_memory_error_requires_exact_same_boundary_refusal(self):
+        provenance = {
+            "version_id": "v", "canonical_id": "c", "status": FAIL,
+            "cause_code": "UNCAUGHT_MEMORY_ERROR", "y_value": 0,
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+            "memory_evidence_disposition": "VERIFIED_HARD_LIMIT",
+        }
+        common = {
+            "execution_boundary_id": "boundary-001",
+            "candidate_child_process_instance": "child-instance-001",
+            "attempt_id": "attempt-001",
+        }
+        record = {
+            **provenance,
+            "uncaught_memory_error_evidence": {
+                **common,
+                "runtime_build_sha256": "a" * 64,
+                "execution_phase": "CANDIDATE_ENTRYPOINT",
+                "causal_link_sha256": "c" * 64,
+                "exception_receipt": {
+                    **common, "event_id": "exception-1",
+                    "evidence_sha256": "d" * 64, "signature_sha256": "e" * 64,
+                    "exception_type_identity": "CPYTHON_BUILTIN_MEMORYERROR",
+                },
+                "m_hard_refusal": {
+                    **common, "event_id": "refusal-1",
+                    "evidence_sha256": "f" * 64, "signature_sha256": "1" * 64,
+                    "limit_id": "M_HARD",
+                },
+            },
+        }
+        self.assertEqual(validate_status_record(record), ())
+        record["uncaught_memory_error_evidence"]["exception_receipt"]["execution_boundary_id"] = "other-boundary"
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_SAME_EXECUTION_BOUNDARY_ID_BINDING_FAILED",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["uncaught_memory_error_evidence"]["exception_receipt"]["execution_boundary_id"] = "boundary-001"
+        record["uncaught_memory_error_evidence"]["exception_receipt"]["exception_type_identity"] = "USER_DEFINED_MEMORYERROR"
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_TYPE_IDENTITY_NOT_EXACT_BUILTIN",
+            {x.code for x in validate_status_record(record)},
+        )
+
+    def test_multiple_simultaneous_causes_requires_event_composition(self):
+        record = {
+            "version_id": "v", "canonical_id": "c", "status": FAIL,
+            "cause_code": "MULTIPLE_SIMULTANEOUS_CAUSES", "y_value": 0,
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 1,
+            "concurrent_cause_codes": ["WRONG_RESULT", "CANDIDATE_EXCEPTION"],
+        }
+        self.assertEqual(validate_status_record(record), ())
+        record["concurrent_cause_codes"] = ["WRONG_RESULT"]
+        self.assertIn(
+            "MULTIPLE_CAUSES_COMPOSITION_INVALID",
             {x.code for x in validate_status_record(record)},
         )
 
