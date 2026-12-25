@@ -229,7 +229,8 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
     if not isinstance(evidence, Mapping):
         return ["UNCAUGHT_MEMORY_ERROR_EVIDENCE_MISSING"]
     required = {
-        "runtime_build_sha256", "candidate_source_sha256", "execution_phase",
+        "runtime_build_sha256", "candidate_source_sha256", "input_sha256",
+        "resource_profile_sha256", "cause_taxonomy_sha256", "execution_phase",
         "candidate_child_process_instance", "candidate_job_object_instance",
         "candidate_interpreter_identity", "thread_identity",
         "attempt_id", "execution_boundary_id", "event_sequence",
@@ -253,7 +254,10 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
     ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
             issues.append(f"UNCAUGHT_MEMORY_ERROR_{key.upper()}_INVALID")
-    for key in ("candidate_source_sha256",):
+    for key in (
+        "candidate_source_sha256", "input_sha256",
+        "resource_profile_sha256", "cause_taxonomy_sha256",
+    ):
         value = evidence.get(key)
         if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
             issues.append(f"UNCAUGHT_MEMORY_ERROR_{key.upper()}_INVALID")
@@ -305,7 +309,7 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
             if not isinstance(receipt.get(key), str) or not receipt.get(key):
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_EXCEPTION_{key.upper()}_INVALID")
         for key in (
-            "candidate_source_sha256", "runtime_build_sha256",
+            "candidate_source_sha256", "input_sha256", "runtime_build_sha256",
             "native_observer_build_sha256",
             "protected_capture_attestation_sha256",
             "protected_capture_attestation_signature_sha256",
@@ -337,7 +341,10 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
         for key in ("telemetry_source", "event_code", "supervisor_identity", "monitor_identity"):
             if not isinstance(refusal.get(key), str) or not refusal.get(key):
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_M_HARD_{key.upper()}_INVALID")
-        for key in ("resource_profile_sha256", "cause_taxonomy_sha256"):
+        for key in (
+            "candidate_source_sha256", "input_sha256",
+            "resource_profile_sha256", "cause_taxonomy_sha256",
+        ):
             value = refusal.get(key)
             if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_M_HARD_{key.upper()}_INVALID")
@@ -405,8 +412,12 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
             receipt_key = "interpreter_identity" if key == "candidate_interpreter_identity" else key
             if receipt.get(receipt_key) != evidence.get(key):
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_EXCEPTION_{key.upper()}_BINDING_FAILED")
-        if receipt.get("candidate_source_sha256") != evidence.get("candidate_source_sha256"):
-            issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_SOURCE_SHA256_BINDING_FAILED")
+        for key in ("candidate_source_sha256", "input_sha256"):
+            if receipt.get(key) != evidence.get(key) or refusal.get(key) != evidence.get(key):
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_{key.upper()}_BINDING_FAILED")
+        for key in ("resource_profile_sha256", "cause_taxonomy_sha256"):
+            if refusal.get(key) != evidence.get(key):
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_{key.upper()}_BINDING_FAILED")
         if receipt.get("runtime_build_sha256") != evidence.get("runtime_build_sha256"):
             issues.append("UNCAUGHT_MEMORY_ERROR_EXCEPTION_RUNTIME_BUILD_BINDING_FAILED")
         if receipt.get("execution_boundary_id") != refusal.get("execution_boundary_id"):
