@@ -51,6 +51,7 @@ class ConcentrationEnvelope:
     upper: Fraction
     lower_witness: tuple[int, ...]
     upper_witness: tuple[int, ...]
+    zero_failure_possible: bool
 
 
 def concentration_envelope(
@@ -119,6 +120,7 @@ def concentration_envelope(
         upper=upper,
         lower_witness=lower_witness,
         upper_witness=upper_witness,
+        zero_failure_possible=(k == 0),
     )
 
 
