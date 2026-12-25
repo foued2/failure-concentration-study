@@ -933,6 +933,20 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(wrong_wrapper_digest)},
         )
 
+        # Result receipts are keyed by receipt_sha256. An injected alias must
+        # not shadow the designated digest used for wrapper binding.
+        digest_alias = json.loads(json.dumps(record))
+        digest_alias["concurrent_events"][0]["result_evidence"]["evidence_sha256"] = "f" * 64
+        digest_alias["concurrent_events"][0]["evidence_sha256"] = "f" * 64
+        self.assertIn(
+            "CONCURRENT_EVENT_NESTED_DIGEST_ALIAS_PRESENT",
+            {x.code for x in validate_status_record(digest_alias)},
+        )
+        self.assertIn(
+            "CONCURRENT_EVENT_EVIDENCE_SHA256_BINDING_FAILED",
+            {x.code for x in validate_status_record(digest_alias)},
+        )
+
         wrong_wrapper_boundary = json.loads(json.dumps(record))
         wrong_wrapper_boundary["concurrent_events"][1]["execution_boundary_id"] = "other-boundary"
         self.assertIn(
