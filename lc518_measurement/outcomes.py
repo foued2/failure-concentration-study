@@ -447,25 +447,74 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                 issues.append(Issue(code, version_id, canonical_id,
                                     "Candidate crash FAIL requires process-instance and termination evidence."))
         elif cause == "UNCAUGHT_MEMORY_ERROR":
-            if record.get("memory_evidence_disposition") not in ("VERIFIED_HARD_LIMIT", "VERIFIED_NOTICE_LIMIT"):
+            if record.get("memory_evidence_disposition") != "VERIFIED_HARD_LIMIT":
                 issues.append(Issue(
                     "UNCAUGHT_MEMORY_ERROR_M_HARD_DISPOSITION_MISSING", version_id, canonical_id,
-                    "UNCAUGHT_MEMORY_ERROR requires an applicable VERIFIED_HARD_LIMIT or higher-precedence VERIFIED_NOTICE_LIMIT memory disposition."
+                    "UNCAUGHT_MEMORY_ERROR is valid only with VERIFIED_HARD_LIMIT; a verified M_notice crossing has primary cause MEMORY_NOTICE_LIMIT."
                 ))
             for code in _uncaught_memory_error_issues(record):
                 issues.append(Issue(code, version_id, canonical_id,
                                     "Special MemoryError cause requires exact built-in type identity and same-child/attempt/boundary M_hard causal evidence."))
         elif cause == "MULTIPLE_SIMULTANEOUS_CAUSES":
-            concurrent = record.get("concurrent_cause_codes")
-            if (
-                not isinstance(concurrent, list)
-                or len(concurrent) < 2
-                or any(not isinstance(x, str) or x not in (FAIL_CAUSES - {"MULTIPLE_SIMULTANEOUS_CAUSES"}) for x in concurrent)
-                or len(set(concurrent)) != len(concurrent)
-            ):
+            concurrent = record.get("concurrent_events")
+            event_codes = []
+            composition_invalid = (
+                not isinstance(concurrent, list) or len(concurrent) < 2
+            )
+            if isinstance(concurrent, list):
+                for event in concurrent:
+                    if not isinstance(event, Mapping):
+                        composition_invalid = True
+                        continue
+                    event_code = event.get("cause_code")
+                    if (
+                        not isinstance(event_code, str)
+                        or event_code not in (FAIL_CAUSES - {"MULTIPLE_SIMULTANEOUS_CAUSES"})
+                    ):
+                        composition_invalid = True
+                        continue
+                    event_codes.append(event_code)
+                    if (
+                        not isinstance(event.get("event_id"), str) or not event.get("event_id")
+                        or not isinstance(event.get("evidence_sha256"), str)
+                        or not SHA256_RE.fullmatch(event.get("evidence_sha256", ""))
+                        or not isinstance(event.get("execution_boundary_id"), str)
+                        or not event.get("execution_boundary_id")
+                    ):
+                        composition_invalid = True
+                        continue
+
+                    # Validate each concurrent event through the ordinary
+                    # single-cause path, using its own evidence fields.
+                    event_record = dict(record)
+                    event_record.update(event)
+                    event_record["status"] = FAIL
+                    event_record["y_value"] = 0
+                    event_record["cause_code"] = event_code
+                    event_record.pop("concurrent_events", None)
+                    event_issues = validate_status_record(event_record)
+                    event_issues = [
+                        item for item in event_issues
+                        if item.code not in {
+                            "MISSING_VERSION_ID", "MISSING_CANONICAL_ID",
+                            "ATTEMPT_LEDGER_HASH_INVALID", "ATTEMPT_ACCOUNTING_INVALID",
+                            "ATTEMPTS_EXCEED_LIMIT",
+                        }
+                    ]
+                    if event_issues:
+                        composition_invalid = True
+                        for item in event_issues:
+                            issues.append(Issue(
+                                "CONCURRENT_EVENT_" + item.code,
+                                version_id, canonical_id,
+                                f"Concurrent event {event_code} is not independently valid: {item.message}"
+                            ))
+            if len(event_codes) != len(set(event_codes)):
+                composition_invalid = True
+            if composition_invalid:
                 issues.append(Issue(
                     "MULTIPLE_CAUSES_COMPOSITION_INVALID", version_id, canonical_id,
-                    "MULTIPLE_SIMULTANEOUS_CAUSES requires at least two distinct verified cause codes."
+                    "MULTIPLE_SIMULTANEOUS_CAUSES requires at least two distinct, individually evidence-valid concurrent_events."
                 ))
     elif status == UNRESOLVED:
         if y_value is not None:
@@ -602,10 +651,14 @@ def _manifest_roster(
                 issues.append(Issue("MANIFEST_CANONICAL_HASH_RULE_MISMATCH", None, canonical_id,
                                     "Canonical ID hash rule text differs from the adopted identity definition."))
 
-        if not isinstance(raw_ids, list) or any(not isinstance(x, str) or not x for x in raw_ids):
+        if (
+            not isinstance(raw_ids, list)
+            or not raw_ids
+            or any(not isinstance(x, str) or not x for x in raw_ids)
+        ):
             issues.append(Issue(
                 "MANIFEST_RAW_INPUT_IDS_INVALID", None, canonical_id,
-                "raw_input_ids must be an array of non-empty strings."
+                "raw_input_ids must be a non-empty array of non-empty strings."
             ))
             continue
         if (
