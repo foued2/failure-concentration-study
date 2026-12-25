@@ -992,6 +992,16 @@ def _concurrent_ordering_evidence_issues(
     if issues:
         return issues
 
+    ledger_ordered = sorted(
+        event_identities, key=lambda identity: identity["event_sequence"]
+    )
+    if any(
+        later["event_monotonic_timestamp_ns"] < earlier["event_monotonic_timestamp_ns"]
+        for earlier, later in zip(ledger_ordered, ledger_ordered[1:])
+    ):
+        issues.append("MULTIPLE_CAUSES_LEDGER_TIMESTAMP_REGRESSION")
+        return issues
+
     earliest_timestamp = min(timestamps)
     earliest_ids = sorted(
         identity["event_id"]
