@@ -975,12 +975,15 @@ class OutcomeTests(unittest.TestCase):
         )
 
         duplicate_event_digest = json.loads(json.dumps(record))
-        reused_receipt = duplicate_event_digest["concurrent_events"][1]["candidate_exception_evidence"]
+        reused_wrapper = json.loads(json.dumps(duplicate_event_digest["concurrent_events"][1]))
+        reused_receipt = reused_wrapper["candidate_exception_evidence"]
         reused_receipt["event_id"] = "exception-2"
         reused_receipt["event_sequence"] = 12
-        reused_wrapper = duplicate_event_digest["concurrent_events"][1]
         reused_wrapper["event_id"] = "exception-2"
         reused_wrapper["event_sequence"] = 12
+        # Keep the original receipt_sha256 while changing the event identity:
+        # a distinct wrapper and sequence must not make one receipt digest two events.
+        duplicate_event_digest["concurrent_events"].append(reused_wrapper)
         attach_event_ordering_evidence(
             duplicate_event_digest, duplicate_event_digest["concurrent_events"]
         )
