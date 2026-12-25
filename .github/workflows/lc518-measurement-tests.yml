@@ -1,0 +1,52 @@
+name: LC518 measurement validators
+
+on:
+  push:
+    branches:
+      - gpt/lc518-core-measurement-support-y-validators-2026-12-25
+    paths:
+      - "lc518_measurement/**"
+      - "tests/test_lc518_measurement.py"
+      - ".github/workflows/lc518-measurement-tests.yml"
+      - "pyproject.toml"
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "lc518_measurement/**"
+      - "tests/test_lc518_measurement.py"
+      - ".github/workflows/lc518-measurement-tests.yml"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lc518-measurement-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  unit-tests:
+    name: Python 3.14 deterministic validator suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONHASHSEED: "0"
+
+    steps:
+      - name: Checkout exact test commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Python minor version
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - name: Compile package and tests
+        run: python -m compileall -q lc518_measurement tests/test_lc518_measurement.py
+
+      - name: Run LC518 deterministic tests
+        run: python -m unittest discover -s tests -p "test_lc518_measurement.py" -v
