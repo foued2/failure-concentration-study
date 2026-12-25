@@ -10,6 +10,7 @@ import argparse
 from collections import Counter, defaultdict
 import hashlib
 import json
+import re
 from pathlib import Path
 import zipfile
 from typing import Any, Iterable, Mapping
@@ -174,6 +175,67 @@ def _validate_pair_groups(
     return summary
 
 
+def _validate_rejection_sidecar(prefix: str, raw_jsonl: bytes) -> dict[str, Any]:
+    """Validate the pinned rejection-attempt sidecar without treating attempts as records."""
+    expected_bank = "diagnostic" if prefix == "D" else "heldout"
+    allowed_reason_strata = (
+        {"GCD_DIVIDES_AMOUNT": "D3", "D5_GREEDY_EQUALS_MINIMUM": "D5"}
+        if prefix == "D"
+        else {"H2_ORACLE_BELOW_TWO": "H2"}
+    )
+    rows: list[dict[str, Any]] = []
+    for line_number, line in enumerate(raw_jsonl.splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise SourceArchiveAuditError(
+                f"{prefix} rejection sidecar line {line_number} is invalid JSON"
+            ) from exc
+        _require(
+            isinstance(row, dict)
+            and set(row) == {"attempt", "bank", "candidate_id", "reason", "stratum"},
+            f"{prefix} rejection sidecar line {line_number} has an unexpected schema",
+        )
+        _require(row["bank"] == expected_bank,
+                 f"{prefix} rejection sidecar line {line_number} names the wrong bank")
+        _require(type(row["attempt"]) is int and row["attempt"] >= 1,
+                 f"{prefix} rejection sidecar line {line_number} has an invalid attempt number")
+        _require(
+            isinstance(row["candidate_id"], str)
+            and re.fullmatch(rf"{prefix}[0-9]{{3}}", row["candidate_id"]) is not None,
+            f"{prefix} rejection sidecar line {line_number} has an invalid candidate_id",
+        )
+        expected_stratum = allowed_reason_strata.get(row["reason"])
+        _require(
+            expected_stratum is not None and row["stratum"] == expected_stratum,
+            f"{prefix} rejection sidecar line {line_number} has an unrecognized reason/stratum pair",
+        )
+        rows.append(row)
+
+    by_candidate: dict[str, list[int]] = defaultdict(list)
+    for row in rows:
+        by_candidate[row["candidate_id"]].append(row["attempt"])
+    for candidate_id, attempts in by_candidate.items():
+        _require(
+            len(attempts) == len(set(attempts)),
+            f"{candidate_id}: duplicate rejection attempt number",
+        )
+        _require(
+            sorted(attempts) == list(range(1, len(attempts) + 1)),
+            f"{candidate_id}: rejection attempt numbers are not contiguous from 1",
+        )
+
+    return {
+        "rejection_attempt_count": len(rows),
+        "unique_rejected_candidate_count": len(by_candidate),
+        "reason_counts": dict(sorted(Counter(row["reason"] for row in rows).items())),
+        "stratum_counts": dict(sorted(Counter(row["stratum"] for row in rows).items())),
+        "attempts_contiguous_per_candidate": True,
+    }
+
+
 def _validate_bank(
     prefix: str,
     records: list[dict[str, Any]],
@@ -310,8 +372,10 @@ def verify_source_archive(archive_path: str | Path) -> dict[str, Any]:
 
         heldout_raw = archive.read("bank/heldout_bank.json")
         heldout_oracle_raw = archive.read("bank/heldout_oracle_outputs.json")
+        heldout_rejections_raw = archive.read("bank/heldout_bank.rejections.jsonl")
         diagnostic_raw = archive.read("bank/diagnostic_bank.json")
         diagnostic_oracle_raw = archive.read("bank/diagnostic_oracle_outputs.json")
+        diagnostic_rejections_raw = archive.read("bank/diagnostic_bank.rejections.jsonl")
         report = json.loads(archive.read("bank/canonical_disjointness_report.json"))
         heldout = json.loads(heldout_raw)
         heldout_oracle = json.loads(heldout_oracle_raw)
@@ -324,6 +388,8 @@ def verify_source_archive(archive_path: str | Path) -> dict[str, Any]:
         diagnostic_result = _validate_bank(
             "D", diagnostic, diagnostic_oracle, _sha256(diagnostic_oracle_raw)
         )
+        heldout_rejections = _validate_rejection_sidecar("H", heldout_rejections_raw)
+        diagnostic_rejections = _validate_rejection_sidecar("D", diagnostic_rejections_raw)
 
         heldout_ids = {r["canonical_id"] for r in heldout}
         diagnostic_ids = {r["canonical_id"] for r in diagnostic}
@@ -347,6 +413,8 @@ def verify_source_archive(archive_path: str | Path) -> dict[str, Any]:
         "member_sha256": member_hashes,
         "heldout_bank": heldout_result,
         "diagnostic_bank": diagnostic_result,
+        "heldout_rejections": heldout_rejections,
+        "diagnostic_rejections": diagnostic_rejections,
         "cross_bank": {
             "canonical_overlap_count": len(overlap),
             "canonical_overlap": overlap,
