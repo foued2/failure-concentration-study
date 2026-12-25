@@ -675,6 +675,7 @@ class OutcomeTests(unittest.TestCase):
                     "native_observer_build_sha256": "f" * 64,
                     "protected_capture_attestation_sha256": "1" * 64,
                     "protected_capture_attestation_signature_sha256": "2" * 64,
+                    "exception_path_attestation_sha256": "3" * 64,
                     "capture_signer_public_key_fingerprint": "supervisor-key-fingerprint",
                     "event_sequence": 13, "event_monotonic_timestamp_ns": 123456700,
                     "exception_type_identity": "CPYTHON_BUILTIN_MEMORYERROR",
@@ -722,6 +723,8 @@ class OutcomeTests(unittest.TestCase):
             "version_id": "v", "canonical_id": "c", "status": FAIL, "y_value": 0,
             "cause_code": "MULTIPLE_SIMULTANEOUS_CAUSES",
             "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 1,
+            "event_ordering_disposition": "UNRESOLVED",
+            "event_ordering_evidence_sha256": "e" * 64,
         }
         exception_evidence = {
             "event_id": "exception-1", "receipt_sha256": "a" * 64,
@@ -774,14 +777,50 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(missing_event_evidence)},
         )
 
-        duplicate_event_code = {
+        duplicate_event_id = {
             **record,
             "concurrent_events": [record["concurrent_events"][0], record["concurrent_events"][0]],
         }
         self.assertIn(
-            "MULTIPLE_CAUSES_COMPOSITION_INVALID",
-            {x.code for x in validate_status_record(duplicate_event_code)},
+            "MULTIPLE_CAUSES_EVENT_IDS_NOT_DISTINCT",
+            {x.code for x in validate_status_record(duplicate_event_id)},
         )
+
+        # Same primary cause label is allowed for distinct, independently
+        # evidenced events when ordering cannot be resolved.
+        second_exception = dict(exception_evidence)
+        second_exception.update({
+            "event_id": "exception-2",
+            "receipt_sha256": "3" * 64,
+            "signature_sha256": "4" * 64,
+            "native_observer_build_sha256": "5" * 64,
+            "protected_capture_attestation_sha256": "6" * 64,
+            "protected_capture_attestation_signature_sha256": "7" * 64,
+            "exception_path_attestation_sha256": "8" * 64,
+            "event_sequence": 14,
+            "event_monotonic_timestamp_ns": 123456790,
+            "exception_path_type": "LOW_LEVEL_THREAD",
+        })
+        repeated_cause_different_events = {
+            **common,
+            "concurrent_events": [
+                {
+                    "cause_code": "CANDIDATE_EXCEPTION",
+                    "event_id": "exception-1",
+                    "evidence_sha256": "9" * 64,
+                    "execution_boundary_id": "boundary-1",
+                    "candidate_exception_evidence": exception_evidence,
+                },
+                {
+                    "cause_code": "CANDIDATE_EXCEPTION",
+                    "event_id": "exception-2",
+                    "evidence_sha256": "a" * 64,
+                    "execution_boundary_id": "boundary-1",
+                    "candidate_exception_evidence": second_exception,
+                },
+            ],
+        }
+        self.assertEqual(validate_status_record(repeated_cause_different_events), ())
 
     def test_fixed_78_coverage_hard_blocks_unadopted_h6(self):
         manifest = fixture_manifest()
