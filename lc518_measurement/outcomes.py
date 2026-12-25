@@ -936,9 +936,16 @@ def _concurrent_event_binding_issues(
         return ["CONCURRENT_EVENT_NESTED_RECEIPT_MISSING"], None
 
     issues: list[str] = []
-    nested_digest = nested.get("evidence_sha256")
-    if nested_digest is None:
+    if cause_code in ("WRONG_RESULT", "INVALID_RETURN_TYPE", "CANDIDATE_EXCEPTION"):
+        # These cause-specific schemas identify the signed/worker receipt by
+        # receipt_sha256. An unrelated evidence_sha256 alias must not shadow it.
         nested_digest = nested.get("receipt_sha256")
+        if "evidence_sha256" in nested:
+            issues.append("CONCURRENT_EVENT_NESTED_DIGEST_ALIAS_PRESENT")
+    else:
+        nested_digest = nested.get("evidence_sha256")
+        if "receipt_sha256" in nested:
+            issues.append("CONCURRENT_EVENT_NESTED_DIGEST_ALIAS_PRESENT")
     attempt_key = "terminal_attempt_id" if cause_code in ("WRONG_RESULT", "INVALID_RETURN_TYPE") else "attempt_id"
     identity_pairs = (
         ("event_id", "event_id"),
