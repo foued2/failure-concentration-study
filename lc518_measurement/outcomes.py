@@ -400,6 +400,8 @@ def _protected_exception_coverage_issues(
         "subinterpreter_denial_attestation_sha256",
         "subinterpreter_denial_signature_sha256",
         "subinterpreter_signer_public_key_fingerprint",
+        "subinterpreter_routes",
+        "additional_interpreter_state_routes_inventory_sha256",
         "interpreter_instances",
     }
     issues: list[str] = []
@@ -415,6 +417,7 @@ def _protected_exception_coverage_issues(
         "runtime_build_sha256", "subinterpreter_capability_inventory_sha256",
         "subinterpreter_denial_attestation_sha256",
         "subinterpreter_denial_signature_sha256",
+        "additional_interpreter_state_routes_inventory_sha256",
     ):
         value = coverage.get(key)
         if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
@@ -444,6 +447,56 @@ def _protected_exception_coverage_issues(
         issues.append("PROTECTED_EXCEPTION_CAPTURE_HOOK_RESISTANCE_NOT_ATTESTED")
     if coverage.get("candidate_subinterpreters_denied") is not True:
         issues.append("PROTECTED_EXCEPTION_CAPTURE_SUBINTERPRETERS_NOT_PROVEN_DENIED")
+
+    required_subinterpreter_routes = (
+        "concurrent.interpreters.create",
+        "_interpreters.create",
+        "concurrent.futures.InterpreterPoolExecutor",
+        "_xxsubinterpreters.create",
+        "Py_NewInterpreter",
+        "Py_NewInterpreterFromConfig",
+        "PyInterpreterState_New",
+    )
+    route_inventory = coverage.get("subinterpreter_routes")
+    if not isinstance(route_inventory, Mapping):
+        issues.append("SUBINTERPRETER_ROUTE_INVENTORY_MISSING")
+        route_inventory = {}
+    for route_name in required_subinterpreter_routes:
+        route = route_inventory.get(route_name)
+        if not isinstance(route, Mapping):
+            issues.append(f"SUBINTERPRETER_ROUTE_{route_name.upper().replace('.', '_')}_MISSING")
+            continue
+        presence = route.get("presence")
+        disposition = route.get("disposition")
+        if presence not in ("PRESENT", "ABSENT"):
+            issues.append(f"SUBINTERPRETER_ROUTE_{route_name.upper().replace('.', '_')}_PRESENCE_INVALID")
+        expected_disposition = "DENIED" if presence == "PRESENT" else "VERIFIED_ABSENT"
+        if disposition != expected_disposition:
+            issues.append(f"SUBINTERPRETER_ROUTE_{route_name.upper().replace('.', '_')}_NOT_CLOSED")
+        digest = route.get("evidence_sha256")
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            issues.append(f"SUBINTERPRETER_ROUTE_{route_name.upper().replace('.', '_')}_EVIDENCE_HASH_INVALID")
+    additional_routes = coverage.get("additional_interpreter_state_routes")
+    if not isinstance(additional_routes, list):
+        issues.append("SUBINTERPRETER_ADDITIONAL_ROUTE_INVENTORY_MISSING")
+    else:
+        seen_additional_routes: set[str] = set()
+        for index, route in enumerate(additional_routes):
+            if not isinstance(route, Mapping):
+                issues.append(f"SUBINTERPRETER_ADDITIONAL_ROUTE_{index}_NOT_OBJECT")
+                continue
+            name = route.get("route_name")
+            if not isinstance(name, str) or not name or name in required_subinterpreter_routes or name in seen_additional_routes:
+                issues.append(f"SUBINTERPRETER_ADDITIONAL_ROUTE_{index}_NAME_INVALID_OR_DUPLICATE")
+                continue
+            seen_additional_routes.add(name)
+            presence = route.get("presence")
+            expected_disposition = "DENIED" if presence == "PRESENT" else "VERIFIED_ABSENT"
+            if presence not in ("PRESENT", "ABSENT") or route.get("disposition") != expected_disposition:
+                issues.append(f"SUBINTERPRETER_ADDITIONAL_ROUTE_{index}_NOT_CLOSED")
+            digest = route.get("evidence_sha256")
+            if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+                issues.append(f"SUBINTERPRETER_ADDITIONAL_ROUTE_{index}_EVIDENCE_HASH_INVALID")
 
     instances = coverage.get("interpreter_instances")
     if not isinstance(instances, list) or len(instances) != 1:
