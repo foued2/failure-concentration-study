@@ -97,12 +97,13 @@ jobs:
           python - <<'PY'
           import copy
           import json
+          import os
           import subprocess
           import sys
           import tempfile
           from pathlib import Path
 
-          archive = Path("$RUNNER_TEMP/lc518-b1-source-archive.zip")
+          archive = Path(os.environ["RUNNER_TEMP"]) / "lc518-b1-source-archive.zip"
           manifest_path = Path(
               "reviews/analytical-validity-2026-11-18/"
               "B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
