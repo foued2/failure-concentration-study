@@ -56,7 +56,13 @@ def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="
         "receipt_sha256": "a" * 64,
         "worker_envelope_sha256": "b" * 64,
         "oracle_sha256": "c" * 64,
+        "source_sha256": "d" * 64,
+        "input_sha256": "e" * 64,
+        "runtime_build_sha256": "f" * 64,
+        "adapter_build_sha256": "1" * 64,
+        "worker_build_sha256": "2" * 64,
         "candidate_child_process_instance": "candidate-child-001",
+        "candidate_job_object_instance": "candidate-job-001",
         "terminal_attempt_id": "attempt-001",
         "execution_boundary_id": "boundary-001",
         "return_type_identity": return_type_identity,
@@ -349,6 +355,18 @@ class OutcomeTests(unittest.TestCase):
         valid = {**provenance, "result_evidence": valid_result_evidence()}
         self.assertEqual(validate_status_record(valid), ())
 
+        missing_identity = {
+            **provenance,
+            "result_evidence": {
+                **valid_result_evidence(),
+                "source_sha256": "invalid",
+            },
+        }
+        self.assertIn(
+            "RESULT_EVIDENCE_SOURCE_SHA256_INVALID",
+            {x.code for x in validate_status_record(missing_identity)},
+        )
+
         missing_boundary = {
             **provenance,
             "result_evidence": {
@@ -487,6 +505,29 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in validate_status_record(record)},
         )
 
+    def test_candidate_crash_requires_process_attempt_and_boundary_provenance(self):
+        record = {
+            "version_id": "v", "canonical_id": "c", "status": FAIL,
+            "cause_code": "CANDIDATE_CRASH", "y_value": 0,
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 1,
+            "candidate_crash_evidence": {
+                "event_id": "crash-1", "evidence_sha256": "b" * 64,
+                "source_sha256": "c" * 64, "input_sha256": "d" * 64,
+                "runtime_build_sha256": "e" * 64,
+                "candidate_job_object_instance": "job-1",
+                "candidate_child_process_instance": "child-1",
+                "attempt_id": "attempt-1", "execution_boundary_id": "boundary-1",
+                "event_sequence": 14, "event_monotonic_timestamp_ns": 123456789,
+                "exit_code": -1073741819, "termination_source": "candidate-process-crash",
+            },
+        }
+        self.assertEqual(validate_status_record(record), ())
+        del record["candidate_crash_evidence"]["candidate_job_object_instance"]
+        self.assertIn(
+            "CANDIDATE_CRASH_FIELDS_MISSING:candidate_job_object_instance",
+            {x.code for x in validate_status_record(record)},
+        )
+
     def test_uncaught_memory_error_requires_exact_same_boundary_refusal(self):
         provenance = {
             "version_id": "v", "canonical_id": "c", "status": FAIL,
@@ -551,9 +592,13 @@ class OutcomeTests(unittest.TestCase):
         exception_evidence = {
             "event_id": "exception-1", "receipt_sha256": "a" * 64,
             "signature_sha256": "b" * 64, "runtime_build_sha256": "c" * 64,
-            "source_sha256": "d" * 64, "candidate_child_process_instance": "child-1",
+            "source_sha256": "d" * 64, "input_sha256": "e" * 64,
+            "candidate_job_object_instance": "job-1",
+            "candidate_child_process_instance": "child-1",
             "attempt_id": "attempt-1", "execution_boundary_id": "boundary-1",
+            "execution_boundary_state": "OPEN",
             "execution_phase": "CANDIDATE_ENTRYPOINT", "thread_identity": "thread-1",
+            "event_sequence": 13, "event_monotonic_timestamp_ns": 123456789,
             "exception_type_identity": "CPYTHON_BUILTIN_VALUEERROR",
         }
         record = {
