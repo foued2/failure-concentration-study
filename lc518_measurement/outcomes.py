@@ -230,8 +230,10 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
         return ["UNCAUGHT_MEMORY_ERROR_EVIDENCE_MISSING"]
     required = {
         "runtime_build_sha256", "execution_phase", "candidate_child_process_instance",
-        "attempt_id", "execution_boundary_id", "exception_receipt",
-        "m_hard_refusal", "causal_link_sha256",
+        "candidate_job_object_instance", "attempt_id", "execution_boundary_id",
+        "event_sequence", "event_monotonic_timestamp_ns",
+        "exception_receipt", "m_hard_refusal", "causal_link_sha256",
+        "causal_link_verified",
     }
     issues: list[str] = []
     missing = required - set(evidence)
@@ -242,9 +244,21 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
         issues.append("UNCAUGHT_MEMORY_ERROR_RUNTIME_HASH_INVALID")
     if evidence.get("execution_phase") not in ("CANDIDATE_MODULE_LOAD", "CANDIDATE_ENTRYPOINT"):
         issues.append("UNCAUGHT_MEMORY_ERROR_PHASE_INVALID")
-    for key in ("candidate_child_process_instance", "attempt_id", "execution_boundary_id"):
+    for key in (
+        "candidate_child_process_instance", "candidate_job_object_instance",
+        "attempt_id", "execution_boundary_id",
+    ):
         if not isinstance(evidence.get(key), str) or not evidence.get(key):
             issues.append(f"UNCAUGHT_MEMORY_ERROR_{key.upper()}_INVALID")
+    if type(evidence.get("event_sequence")) is not int or evidence["event_sequence"] < 1:
+        issues.append("UNCAUGHT_MEMORY_ERROR_EVENT_SEQUENCE_INVALID")
+    if (
+        type(evidence.get("event_monotonic_timestamp_ns")) is not int
+        or evidence["event_monotonic_timestamp_ns"] < 0
+    ):
+        issues.append("UNCAUGHT_MEMORY_ERROR_EVENT_TIMESTAMP_INVALID")
+    if evidence.get("causal_link_verified") is not True:
+        issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_NOT_VERIFIED")
     causal_hash = evidence.get("causal_link_sha256")
     if not isinstance(causal_hash, str) or not SHA256_RE.fullmatch(causal_hash):
         issues.append("UNCAUGHT_MEMORY_ERROR_CAUSAL_LINK_HASH_INVALID")
@@ -257,24 +271,49 @@ def _uncaught_memory_error_issues(record: Mapping[str, Any]) -> list[str]:
         issues.append("UNCAUGHT_MEMORY_ERROR_M_HARD_REFUSAL_MISSING")
     if isinstance(receipt, Mapping) and isinstance(refusal, Mapping):
         for label, event in (("EXCEPTION", receipt), ("M_HARD", refusal)):
-            for key in ("event_id", "evidence_sha256", "signature_sha256",
-                        "execution_boundary_id", "candidate_child_process_instance", "attempt_id"):
+            for key in (
+                "event_id", "evidence_sha256", "signature_sha256",
+                "execution_boundary_id", "candidate_child_process_instance",
+                "candidate_job_object_instance", "attempt_id",
+            ):
                 if not isinstance(event.get(key), str) or not event.get(key):
                     issues.append(f"UNCAUGHT_MEMORY_ERROR_{label}_{key.upper()}_INVALID")
             for key in ("evidence_sha256", "signature_sha256"):
                 value = event.get(key)
                 if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
                     issues.append(f"UNCAUGHT_MEMORY_ERROR_{label}_{key.upper()}_INVALID")
+            if type(event.get("event_sequence")) is not int or event["event_sequence"] < 1:
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_{label}_EVENT_SEQUENCE_INVALID")
+            if (
+                type(event.get("event_monotonic_timestamp_ns")) is not int
+                or event["event_monotonic_timestamp_ns"] < 0
+            ):
+                issues.append(f"UNCAUGHT_MEMORY_ERROR_{label}_EVENT_TIMESTAMP_INVALID")
         if receipt.get("exception_type_identity") != "CPYTHON_BUILTIN_MEMORYERROR":
             issues.append("UNCAUGHT_MEMORY_ERROR_TYPE_IDENTITY_NOT_EXACT_BUILTIN")
         if refusal.get("limit_id") != "M_HARD":
             issues.append("UNCAUGHT_MEMORY_ERROR_REFUSAL_NOT_M_HARD")
-        for key in ("execution_boundary_id", "candidate_child_process_instance", "attempt_id"):
+        for key in (
+            "execution_boundary_id", "candidate_child_process_instance",
+            "candidate_job_object_instance", "attempt_id",
+        ):
             expected = evidence.get(key)
             if receipt.get(key) != expected or refusal.get(key) != expected:
                 issues.append(f"UNCAUGHT_MEMORY_ERROR_SAME_{key.upper()}_BINDING_FAILED")
         if receipt.get("execution_boundary_id") != refusal.get("execution_boundary_id"):
             issues.append("UNCAUGHT_MEMORY_ERROR_BOUNDARY_ID_MISMATCH")
+        if (
+            type(refusal.get("event_sequence")) is int
+            and type(receipt.get("event_sequence")) is int
+            and refusal["event_sequence"] > receipt["event_sequence"]
+        ):
+            issues.append("UNCAUGHT_MEMORY_ERROR_REFUSAL_AFTER_EXCEPTION_SEQUENCE")
+        if (
+            type(refusal.get("event_monotonic_timestamp_ns")) is int
+            and type(receipt.get("event_monotonic_timestamp_ns")) is int
+            and refusal["event_monotonic_timestamp_ns"] > receipt["event_monotonic_timestamp_ns"]
+        ):
+            issues.append("UNCAUGHT_MEMORY_ERROR_REFUSAL_AFTER_EXCEPTION_TIMESTAMP")
     return issues
 
 
