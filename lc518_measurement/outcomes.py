@@ -55,6 +55,20 @@ RESOURCE_UNITS_BY_LIMIT = {
     "D_TEMP": {"bytes"},
     "H_MAX": {"handles"},
 }
+CONCURRENT_EVENT_WRAPPER_KEYS = {
+    "cause_code", "event_id", "evidence_sha256", "execution_boundary_id",
+    "event_sequence", "event_monotonic_timestamp_ns", "attempt_id",
+    "candidate_child_process_instance", "candidate_job_object_instance",
+    "candidate_source_sha256", "input_sha256", "result_evidence",
+    "resource_evidence", "candidate_exception_evidence",
+    "candidate_crash_evidence", "uncaught_memory_error_evidence",
+    "downstream_fault_evidence", "memory_evidence_disposition",
+}
+CONCURRENT_EVENT_EVIDENCE_KEYS = {
+    "result_evidence", "resource_evidence", "candidate_exception_evidence",
+    "candidate_crash_evidence", "uncaught_memory_error_evidence",
+    "downstream_fault_evidence", "memory_evidence_disposition",
+}
 BUILTIN_INT_IDENTITY = "CPYTHON_BUILTIN_INT"
 SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 EXPECTED_CANONICAL_ID_DIGEST = (
@@ -1185,8 +1199,29 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                         composition_invalid = True
                         continue
 
+                    unknown_wrapper_fields = set(event) - CONCURRENT_EVENT_WRAPPER_KEYS
+                    if unknown_wrapper_fields:
+                        composition_invalid = True
+                        issues.append(Issue(
+                            "CONCURRENT_EVENT_WRAPPER_FIELDS_UNRECOGNIZED",
+                            version_id, canonical_id,
+                            "Concurrent-event wrappers may not override parent outcome identity or unapproved adjudication fields: "
+                            + ",".join(sorted(unknown_wrapper_fields))
+                        ))
+
+                    # A wrapper supplies only the event's nested evidence and
+                    # event identity. Parent version/canonical/ledger/attempt
+                    # accounting remain authoritative and cannot be replaced
+                    # by wrapper keys.
                     event_record = dict(record)
-                    event_record.update(event)
+                    for evidence_key in CONCURRENT_EVENT_EVIDENCE_KEYS:
+                        if evidence_key in event:
+                            event_record[evidence_key] = event[evidence_key]
+                    event_record["version_id"] = record.get("version_id")
+                    event_record["canonical_id"] = record.get("canonical_id")
+                    event_record["attempt_ledger_sha256"] = record.get("attempt_ledger_sha256")
+                    event_record["attempt_count"] = record.get("attempt_count")
+                    event_record["attempt_limit"] = record.get("attempt_limit")
                     event_record["status"] = FAIL
                     event_record["y_value"] = 0
                     event_record["cause_code"] = event_code
