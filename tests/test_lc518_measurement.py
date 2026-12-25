@@ -122,6 +122,7 @@ def valid_result_evidence(return_value=3, oracle_value=3, return_type_identity="
         "worker_envelope_sha256": "b" * 64,
         "oracle_sha256": "c" * 64,
         "source_sha256": "d" * 64,
+        "candidate_source_sha256": "d" * 64,
         "input_sha256": "e" * 64,
         "runtime_build_sha256": "f" * 64,
         "adapter_build_sha256": "1" * 64,
@@ -763,6 +764,15 @@ class OutcomeTests(unittest.TestCase):
             ],
         }
         self.assertEqual(validate_status_record(record), ())
+
+        ordered_but_conflicting = {
+            **record,
+            "event_ordering_disposition": "DETERMINED",
+        }
+        self.assertIn(
+            "MULTIPLE_CAUSES_ORDERING_NOT_UNRESOLVED",
+            {x.code for x in validate_status_record(ordered_but_conflicting)},
+        )
 
         missing_event_evidence = {
             **common,
