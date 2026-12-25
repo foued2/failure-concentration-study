@@ -295,7 +295,7 @@ class OutcomeTests(unittest.TestCase):
             "status": PASS, "y_value": 1,
             "result_evidence": valid_result_evidence(),
         }
-        self.assertEqual(validate_status_record(good_pass), ())
+        self.assertIn("RESOURCE_PROFILE_ID_MISSING", {x.code for x in validate_status_record(good_pass)})
         bad_unresolved = {
             **provenance, "version_id": "v", "canonical_id": "c",
             "status": UNRESOLVED, "cause_code": "ARBITRARY_REASON", "y_value": None,
@@ -353,7 +353,7 @@ class OutcomeTests(unittest.TestCase):
             "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
         }
         valid = {**provenance, "result_evidence": valid_result_evidence()}
-        self.assertEqual(validate_status_record(valid), ())
+        self.assertIn("RESOURCE_PROFILE_ID_MISSING", {x.code for x in validate_status_record(valid)})
 
         missing_identity = {
             **provenance,
@@ -387,6 +387,31 @@ class OutcomeTests(unittest.TestCase):
             "PASS_RETURN_DOES_NOT_MATCH_ORACLE",
             {x.code for x in validate_status_record(incorrect_value)},
         )
+
+    def test_pass_requires_explicit_resource_profile_and_memory_closeout_fields(self):
+        provenance = {
+            "version_id": "v", "canonical_id": "c", "status": PASS,
+            "y_value": 1, "cause_code": None,
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 2,
+        }
+        evidence = valid_result_evidence()
+        missing_profile_id = {**provenance, "result_evidence": dict(evidence)}
+        self.assertIn(
+            "RESOURCE_PROFILE_ID_MISSING",
+            {x.code for x in validate_status_record(missing_profile_id)},
+        )
+
+        for field, code in (
+            ("resource_profile_sha256", "RESOURCE_PROFILE_SHA256_MISSING_OR_INVALID"),
+            ("execution_interval", "RESOURCE_EXECUTION_INTERVAL_MISSING_OR_INVALID"),
+            ("resource_limit_evidence", "RESOURCE_LIMIT_EVIDENCE_MISSING_OR_INVALID"),
+            ("memory_closeout", "RESOURCE_MEMORY_CLOSEOUT_MISSING_OR_INVALID"),
+            ("terminal_closeout", "RESOURCE_TERMINAL_CLOSEOUT_MISSING_OR_INVALID"),
+        ):
+            changed = {**evidence}
+            changed[field] = None
+            record = {**provenance, "result_evidence": changed}
+            self.assertIn(code, {x.code for x in validate_status_record(record)})
 
     def test_y_coverage_binds_result_receipts_to_manifest_oracle_answers(self):
         manifest = fixture_manifest()
