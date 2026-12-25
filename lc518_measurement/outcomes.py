@@ -1,0 +1,424 @@
+"""Fail-closed structural validation for already-adjudicated B1 outcomes.
+
+This module does not run candidates, authenticate supervisor telemetry, perform
+bounded retries, aggregate H6 raw presentations, or create a Y matrix. Resource
+evidence checks are structural only; hashes are not verified against an
+external trust root here.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import hashlib
+import math
+import re
+from typing import Any, Mapping, Sequence
+
+PASS = "PASS"
+FAIL = "FAIL"
+UNRESOLVED = "UNRESOLVED"
+NOT_OBSERVED = "NOT_OBSERVED"
+VALID_STATUSES = {PASS, FAIL, UNRESOLVED, NOT_OBSERVED}
+
+FAIL_CAUSES = {
+    "WRONG_RESULT", "INVALID_RETURN_TYPE", "CANDIDATE_EXCEPTION", "CANDIDATE_CRASH",
+    "WALL_TIME_LIMIT", "MEMORY_BUDGET_LIMIT", "OUTPUT_BYTE_LIMIT",
+    "PROCESS_COUNT_LIMIT", "GUEST_DISK_TEMP_LIMIT", "HANDLE_COUNT_LIMIT",
+    "CANDIDATE_INDUCED_SUBSTRATE_FAULT",
+}
+RESOURCE_CAUSES = {
+    "WALL_TIME_LIMIT", "MEMORY_BUDGET_LIMIT", "OUTPUT_BYTE_LIMIT",
+    "PROCESS_COUNT_LIMIT", "GUEST_DISK_TEMP_LIMIT", "HANDLE_COUNT_LIMIT",
+    "CANDIDATE_INDUCED_SUBSTRATE_FAULT",
+}
+SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+EXPECTED_CANONICAL_ID_DIGEST = (
+    "01bb0e4c8edb2c4a0678d1b6c65c4295bdaf59c9baf2436d793f25c740c3cccd"
+)
+EXPECTED_H6_PAIRS = {
+    "H6-P01": (
+        "C-22b6be364c68bfb475d20ac4e6111547c34188805fbee30ef94405471526fc9c",
+        ["H057", "H058"],
+    ),
+    "H6-P02": (
+        "C-188a2a3c0b6404b5f4b11943eb68e1a6355f45a8d35cbb987f4cca6f3af61a92",
+        ["H059", "H060"],
+    ),
+}
+
+
+@dataclass(frozen=True)
+class Issue:
+    code: str
+    version_id: str | None
+    canonical_id: str | None
+    message: str
+
+
+@dataclass(frozen=True)
+class OutcomeValidation:
+    analysis_ready: bool
+    issues: tuple[Issue, ...]
+    version_row_counts: Mapping[str, int] = field(default_factory=dict)
+    common_identity_count: int = 0
+    h6_pair_count: int = 0
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "analysis_ready": self.analysis_ready,
+            "issues": [
+                {
+                    "code": x.code,
+                    "version_id": x.version_id,
+                    "canonical_id": x.canonical_id,
+                    "message": x.message,
+                }
+                for x in self.issues
+            ],
+            "version_row_counts": dict(self.version_row_counts),
+            "common_identity_count": self.common_identity_count,
+            "h6_pair_count": self.h6_pair_count,
+            "y_matrix_created": False,
+        }
+
+
+def classify_verified_exact_int_return(
+    return_value: Any,
+    expected_value: Any,
+    *,
+    trusted_receipt_prevalidated: bool,
+) -> dict[str, Any]:
+    """Map a prevalidated return receipt without executing or authenticating it.
+
+    The caller must already have authenticated the child receipt, the
+    source/input/oracle/runtime/process/boundary bindings, and worker envelope.
+    This function does none of that. An untrusted/missing receipt is refused,
+    not mislabeled as a candidate FAIL.
+    """
+    if trusted_receipt_prevalidated is not True:
+        raise ValueError("UNVERIFIED_RECEIPT: infrastructure/evidence adjudication required")
+    if type(expected_value) is not int:
+        raise ValueError("INVALID_ORACLE_VALUE: expected value must have exact type int")
+    if type(return_value) is not int:
+        return {"status": FAIL, "cause_code": "INVALID_RETURN_TYPE", "y_value": 0}
+    if return_value != expected_value:
+        return {"status": FAIL, "cause_code": "WRONG_RESULT", "y_value": 0}
+    return {"status": PASS, "cause_code": None, "y_value": 1}
+
+
+def _resource_evidence_issues(record: Mapping[str, Any]) -> list[str]:
+    evidence = record.get("resource_evidence")
+    if not isinstance(evidence, Mapping):
+        return ["RESOURCE_FAIL_MISSING_TELEMETRY_EVIDENCE"]
+    required = {
+        "candidate_attributable", "candidate_owned_resource", "frozen_limit_id",
+        "limit_value", "measured_value", "units", "telemetry_source",
+        "event_id", "evidence_sha256",
+    }
+    issues: list[str] = []
+    missing = required - set(evidence)
+    if missing:
+        issues.append("RESOURCE_EVIDENCE_FIELDS_MISSING:" + ",".join(sorted(missing)))
+    if evidence.get("candidate_attributable") is not True:
+        issues.append("RESOURCE_BREACH_NOT_MARKED_DIRECTLY_CANDIDATE_ATTRIBUTABLE")
+    for key in ("candidate_owned_resource", "frozen_limit_id", "units", "telemetry_source", "event_id"):
+        if key in evidence and (not isinstance(evidence[key], str) or not evidence[key].strip()):
+            issues.append(f"RESOURCE_EVIDENCE_INVALID_{key.upper()}")
+    for key in ("limit_value", "measured_value"):
+        if key in evidence:
+            value = evidence[key]
+            valid_number = type(value) is int or (
+                type(value) is float and math.isfinite(value)
+            )
+            if not valid_number:
+                issues.append(f"RESOURCE_EVIDENCE_INVALID_{key.upper()}")
+    digest = evidence.get("evidence_sha256")
+    if digest is not None and (not isinstance(digest, str) or not SHA256_RE.fullmatch(digest)):
+        issues.append("RESOURCE_EVIDENCE_INVALID_SHA256")
+
+    if record.get("cause_code") == "CANDIDATE_INDUCED_SUBSTRATE_FAULT":
+        downstream = record.get("downstream_fault_evidence")
+        if not isinstance(downstream, Mapping):
+            issues.append("SUBSTRATE_CAUSE_MISSING_DOWNSTREAM_FAULT_EVIDENCE")
+        else:
+            if not isinstance(downstream.get("fault_id"), str) or not downstream["fault_id"].strip():
+                issues.append("SUBSTRATE_CAUSE_DOWNSTREAM_FAULT_ID_INVALID")
+            if downstream.get("causal_link") is not True:
+                issues.append("SUBSTRATE_CAUSAL_LINK_NOT_ATTESTED")
+            dsha = downstream.get("evidence_sha256")
+            if not isinstance(dsha, str) or not SHA256_RE.fullmatch(dsha):
+                issues.append("SUBSTRATE_CAUSE_INVALID_DOWNSTREAM_SHA256")
+    return issues
+
+
+def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
+    """Check one already-adjudicated canonical row's status/Y/evidence structure."""
+    if not isinstance(record, Mapping):
+        return (Issue("OUTCOME_RECORD_NOT_OBJECT", None, None, "Outcome row must be an object."),)
+
+    version_id = record.get("version_id") if isinstance(record.get("version_id"), str) else None
+    canonical_id = record.get("canonical_id") if isinstance(record.get("canonical_id"), str) else None
+    status = record.get("status")
+    y_value = record.get("y_value")
+    cause = record.get("cause_code")
+    issues: list[Issue] = []
+
+    if not version_id:
+        issues.append(Issue("MISSING_VERSION_ID", None, canonical_id, "version_id is required."))
+    if not canonical_id:
+        issues.append(Issue("MISSING_CANONICAL_ID", version_id, None, "canonical_id is required."))
+
+    ledger_sha = record.get("attempt_ledger_sha256")
+    if not isinstance(ledger_sha, str) or not SHA256_RE.fullmatch(ledger_sha):
+        issues.append(Issue(
+            "ATTEMPT_LEDGER_HASH_INVALID", version_id, canonical_id,
+            "Every canonical outcome must reference its preserved raw attempt ledger by SHA-256."
+        ))
+    for key in ("attempt_count", "attempt_limit"):
+        value = record.get(key)
+        if type(value) is not int or value < 1:
+            issues.append(Issue(
+                "ATTEMPT_ACCOUNTING_INVALID", version_id, canonical_id,
+                f"Every canonical outcome requires positive exact-integer {key}."
+            ))
+    if type(record.get("attempt_count")) is int and type(record.get("attempt_limit")) is int:
+        if record["attempt_count"] > record["attempt_limit"]:
+            issues.append(Issue(
+                "ATTEMPTS_EXCEED_LIMIT", version_id, canonical_id,
+                "Attempt count cannot exceed the frozen attempt limit."
+            ))
+
+    if not isinstance(status, str) or status not in VALID_STATUSES:
+        issues.append(Issue(
+            "INVALID_CANONICAL_STATUS", version_id, canonical_id,
+            "Status must be PASS, FAIL, UNRESOLVED, or NOT_OBSERVED; raw infrastructure events must first be adjudicated."
+        ))
+        return tuple(issues)
+
+    if status == PASS:
+        if type(y_value) is not int or y_value != 1:
+            issues.append(Issue("PASS_Y_MUST_EQUAL_1", version_id, canonical_id, "PASS requires exact integer y_value=1."))
+        if cause not in (None, ""):
+            issues.append(Issue("PASS_MUST_NOT_HAVE_FAIL_CAUSE", version_id, canonical_id, "PASS cannot carry a failure cause."))
+    elif status == FAIL:
+        if type(y_value) is not int or y_value != 0:
+            issues.append(Issue("FAIL_Y_MUST_EQUAL_0", version_id, canonical_id, "FAIL requires exact integer y_value=0."))
+        if not isinstance(cause, str) or cause not in FAIL_CAUSES:
+            issues.append(Issue("FAIL_CAUSE_INVALID", version_id, canonical_id, "FAIL requires a recognized frozen cause code."))
+        elif cause in RESOURCE_CAUSES:
+            for code in _resource_evidence_issues(record):
+                issues.append(Issue(code, version_id, canonical_id,
+                                    "Resource FAIL requires structurally complete direct candidate-attributable telemetry evidence."))
+    elif status == UNRESOLVED:
+        if y_value is not None:
+            issues.append(Issue("UNRESOLVED_MUST_HAVE_NO_Y", version_id, canonical_id, "UNRESOLVED has no binary Y value."))
+        if cause != "SUPERVISOR_ADJUDICATION_AMBIGUITY":
+            issues.append(Issue(
+                "UNRESOLVED_CAUSE_NOT_PERMITTED", version_id, canonical_id,
+                "Only supervisor/oracle adjudication ambiguity may be UNRESOLVED."
+            ))
+        digest = record.get("adjudication_evidence_sha256")
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            issues.append(Issue(
+                "UNRESOLVED_EVIDENCE_MISSING_OR_INVALID", version_id, canonical_id,
+                "UNRESOLVED requires a SHA-256 reference to the supervisor adjudication evidence."
+            ))
+    elif status == NOT_OBSERVED:
+        if y_value is not None:
+            issues.append(Issue("NOT_OBSERVED_MUST_HAVE_NO_Y", version_id, canonical_id, "NOT_OBSERVED has no binary Y value."))
+        if record.get("infrastructure_phase") not in ("PRE_RELEASE", "POST_RELEASE"):
+            issues.append(Issue(
+                "NOT_OBSERVED_PHASE_INVALID", version_id, canonical_id,
+                "NOT_OBSERVED must retain PRE_RELEASE or POST_RELEASE phase."
+            ))
+        if not isinstance(record.get("reason_code"), str) or not record.get("reason_code"):
+            issues.append(Issue(
+                "NOT_OBSERVED_REASON_MISSING", version_id, canonical_id,
+                "NOT_OBSERVED must retain its terminal infrastructure/attribution reason."
+            ))
+    return tuple(issues)
+
+
+def _manifest_roster(
+    manifest: Mapping[str, Any],
+) -> tuple[set[str], set[str], list[Issue]]:
+    issues: list[Issue] = []
+    if not isinstance(manifest, Mapping) or not isinstance(manifest.get("rows"), list):
+        return set(), set(), [Issue("MANIFEST_ROWS_MISSING", None, None, "Manifest must contain a rows array.")]
+
+    rows = manifest["rows"]
+    ids: list[str] = []
+    paired_ids: set[str] = set()
+    for row in rows:
+        if not isinstance(row, Mapping) or not isinstance(row.get("canonical_id"), str):
+            issues.append(Issue("MANIFEST_ROW_ID_INVALID", None, None, "Every manifest row requires canonical_id."))
+            continue
+        ids.append(row["canonical_id"])
+        raw_ids = row.get("raw_input_ids", [])
+        if not isinstance(raw_ids, list) or any(not isinstance(x, str) or not x for x in raw_ids):
+            issues.append(Issue(
+                "MANIFEST_RAW_INPUT_IDS_INVALID", None, row["canonical_id"],
+                "raw_input_ids must be an array of non-empty strings."
+            ))
+        elif len(raw_ids) > 1:
+            paired_ids.add(row["canonical_id"])
+            if len(raw_ids) != 2:
+                issues.append(Issue(
+                    "MANIFEST_PAIR_SIZE_INVALID", None, row["canonical_id"],
+                    "Each fixed H6 pair must contain exactly two raw presentations."
+                ))
+
+    if len(ids) != len(set(ids)):
+        issues.append(Issue("MANIFEST_DUPLICATE_CANONICAL_IDS", None, None, "Manifest canonical_id values must be unique."))
+    if len(rows) != 78 or len(set(ids)) != 78:
+        issues.append(Issue("MANIFEST_NOT_FIXED_78", None, None, "B1 v1.7 requires exactly 78 unique canonical identities."))
+
+    sorted_id_text = "\n".join(sorted(set(ids))) + "\n"
+    actual_digest = hashlib.sha256(sorted_id_text.encode("utf-8")).hexdigest()
+    if actual_digest != EXPECTED_CANONICAL_ID_DIGEST:
+        issues.append(Issue(
+            "MANIFEST_CANONICAL_SET_DIGEST_MISMATCH", None, None,
+            "Canonical IDs do not match the accepted B1 78-ID set digest."
+        ))
+
+    counts = manifest.get("counts", {})
+    if (
+        not isinstance(counts, Mapping)
+        or counts.get("canonical_ids") != 78
+        or counts.get("canonical_groups_pair") != 2
+        or counts.get("canonical_groups_singleton") != 76
+    ):
+        issues.append(Issue(
+            "MANIFEST_COUNTS_MISMATCH", None, None,
+            "Manifest must report 78 IDs: 76 singleton and two paired groups."
+        ))
+    if len(paired_ids) != 2:
+        issues.append(Issue(
+            "MANIFEST_H6_PAIR_COUNT_MISMATCH", None, None,
+            "The accepted B1 manifest has exactly two paired canonical identities."
+        ))
+
+    h6 = manifest.get("h6_measurement_status", {})
+    pair_records = h6.get("pairs", []) if isinstance(h6, Mapping) else []
+    observed_pairs = {
+        p.get("pair_id"): (p.get("canonical_id"), p.get("raw_input_ids"))
+        for p in pair_records if isinstance(p, Mapping)
+    }
+    if observed_pairs != EXPECTED_H6_PAIRS:
+        issues.append(Issue(
+            "MANIFEST_H6_PAIR_IDENTITIES_MISMATCH", None, None,
+            "The H6 pair IDs and raw presentation identities differ from the accepted manifest."
+        ))
+    row_pair_ids = {
+        row.get("canonical_id"): row.get("raw_input_ids")
+        for row in rows if isinstance(row, Mapping) and row.get("canonical_id") in paired_ids
+    }
+    if any(row_pair_ids.get(cid) != raw_ids for cid, raw_ids in EXPECTED_H6_PAIRS.values()):
+        issues.append(Issue(
+            "MANIFEST_H6_ROW_MAPPING_MISMATCH", None, None,
+            "H6 pair metadata does not agree with the paired canonical rows."
+        ))
+
+    return set(ids), paired_ids, issues
+
+
+def validate_y_coverage(
+    manifest: Mapping[str, Any],
+    outcomes_by_version: Mapping[str, Sequence[Mapping[str, Any]]],
+) -> OutcomeValidation:
+    """Validate fixed-78 coverage; deliberately never creates a Y matrix.
+
+    The exact H6 canonical aggregation record is still DRAFT / NOT ADOPTED.
+    A manifest containing the two paired presentations therefore hard-fails
+    readiness with H6_POLICY_NOT_ADOPTED. This cannot be bypassed by providing
+    pre-collapsed H6 rows.
+    """
+    expected_ids, paired_ids, issues = _manifest_roster(manifest)
+    row_counts: dict[str, int] = {}
+    seen_sets: dict[str, set[str]] = {}
+
+    if not isinstance(outcomes_by_version, Mapping) or not outcomes_by_version:
+        issues.append(Issue("NO_VERSION_OUTCOMES", None, None, "At least one version outcome table is required."))
+        outcomes_by_version = {}
+
+    for version_id in sorted(outcomes_by_version, key=lambda value: str(value)):
+        records = outcomes_by_version[version_id]
+        if not isinstance(version_id, str) or not version_id:
+            issues.append(Issue("VERSION_KEY_INVALID", None, None, "Version keys must be non-empty strings."))
+            continue
+        if not isinstance(records, Sequence) or isinstance(records, (str, bytes)):
+            issues.append(Issue("VERSION_ROWS_NOT_ARRAY", version_id, None, "Each version must map to a sequence of row objects."))
+            continue
+
+        row_counts[version_id] = len(records)
+        ids: list[str] = []
+        incomplete_ids: list[str] = []
+        for record in records:
+            if not isinstance(record, Mapping):
+                issues.append(Issue("OUTCOME_RECORD_NOT_OBJECT", version_id, None, "Outcome row must be an object."))
+                continue
+            cid = record.get("canonical_id")
+            if isinstance(cid, str):
+                ids.append(cid)
+            if record.get("version_id") != version_id:
+                issues.append(Issue(
+                    "VERSION_ID_MISMATCH", version_id, cid if isinstance(cid, str) else None,
+                    "Row version_id must equal its containing version key."
+                ))
+            issues.extend(validate_status_record(record))
+            if record.get("status") in (UNRESOLVED, NOT_OBSERVED):
+                incomplete_ids.append(cid if isinstance(cid, str) else "<missing-canonical-id>")
+
+        for cid in incomplete_ids:
+            issues.append(Issue(
+                "Y_VECTOR_INCOMPLETE", version_id, cid,
+                "UNRESOLVED or NOT_OBSERVED makes the fixed 78-row binary vector incomplete."
+            ))
+        if len(ids) != len(set(ids)):
+            issues.append(Issue(
+                "DUPLICATE_CANONICAL_OUTCOME", version_id, None,
+                "Each canonical identity may appear exactly once per version."
+            ))
+        identity_set = set(ids)
+        seen_sets[version_id] = identity_set
+        for cid in sorted(expected_ids - identity_set):
+            issues.append(Issue("CANONICAL_OUTCOME_MISSING", version_id, cid, "Required canonical identity is absent."))
+        for cid in sorted(identity_set - expected_ids):
+            issues.append(Issue("CANONICAL_OUTCOME_EXTRA", version_id, cid, "Identity is not in the accepted 78-ID manifest."))
+        if len(records) != 78:
+            issues.append(Issue(
+                "VERSION_NOT_78_ROWS", version_id, None,
+                "Every scored version requires exactly 78 canonical rows."
+            ))
+        for cid in sorted(paired_ids & identity_set):
+            issues.append(Issue(
+                "H6_POLICY_NOT_ADOPTED", version_id, cid,
+                "H6 paired-presentation aggregation is DRAFT / NOT ADOPTED; full-78 readiness is blocked."
+            ))
+
+    if seen_sets:
+        common = set.intersection(*seen_sets.values())
+        if any(identity_set != common for identity_set in seen_sets.values()):
+            issues.append(Issue(
+                "COMMON_SCORED_SET_MISMATCH", None, None,
+                "All versions must contain the identical 78 canonical identity set."
+            ))
+        common_count = len(common)
+    else:
+        common_count = 0
+
+    issue_codes = {issue.code for issue in issues}
+    if paired_ids and "H6_POLICY_NOT_ADOPTED" not in issue_codes:
+        issues.append(Issue(
+            "H6_POLICY_NOT_ADOPTED", None, None,
+            "Manifest contains paired raw presentations but adopted aggregation is unavailable."
+        ))
+
+    ready = not issues and len(expected_ids) == 78 and common_count == 78
+    return OutcomeValidation(
+        analysis_ready=ready,
+        issues=tuple(issues),
+        version_row_counts=row_counts,
+        common_identity_count=common_count,
+        h6_pair_count=len(paired_ids),
+    )
