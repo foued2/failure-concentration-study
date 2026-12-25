@@ -445,12 +445,45 @@ def _crosscheck_b1_manifest(
         and counts.get("canonical_groups_pair") == 2,
         "B1 manifest summary counts differ from the pinned source archive",
     )
+    source_archive = manifest.get("source_archive")
+    _require(
+        isinstance(source_archive, Mapping)
+        and source_archive.get("size_bytes") == PINNED_ARCHIVE_SIZE
+        and source_archive.get("sha256") == PINNED_ARCHIVE_SHA256
+        and source_archive.get("artifact_sha256") == PINNED_ARCHIVE_SHA256
+        and str(source_archive.get("github_actions_run")) == str(PINNED_WORKFLOW_RUN_ID)
+        and str(source_archive.get("github_artifact_id")) == str(PINNED_ARTIFACT_ID),
+        "B1 manifest source-archive identity differs from the pinned GitHub artifact",
+    )
     h6_status = manifest.get("h6_measurement_status")
     _require(
         isinstance(h6_status, Mapping)
         and h6_status.get("status") == "OWNER DECISION REQUIRED / NOT SELECTED",
         "B1 manifest no longer records H6 as unselected",
     )
+    h6_pair_records = h6_status.get("pairs")
+    _require(isinstance(h6_pair_records, list) and len(h6_pair_records) == 2,
+             "B1 manifest must contain exactly two H6 pair metadata rows")
+    for pair_record in h6_pair_records:
+        pair_id = pair_record.get("pair_id")
+        _require(pair_id in EXPECTED_H6_CANONICAL_PAIRS,
+                 f"Unexpected H6 pair metadata ID: {pair_id!r}")
+        expected_canonical_id = EXPECTED_H6_CANONICAL_PAIRS[pair_id][0]
+        source_pair = source_groups[expected_canonical_id]
+        expected_orders = [raw["coins"] for raw in source_pair]
+        expected_raw_ids = [raw["input_id"] for raw in source_pair]
+        _require(pair_record.get("canonical_id") == expected_canonical_id,
+                 f"{pair_id}: H6 metadata canonical ID differs from source bank")
+        _require(pair_record.get("raw_input_ids") == expected_raw_ids,
+                 f"{pair_id}: H6 metadata raw input IDs differ from source bank")
+        _require(pair_record.get("roles") == ["original", "permutation"],
+                 f"{pair_id}: H6 metadata roles differ from source order")
+        _require(pair_record.get("amount") == source_pair[0]["amount"],
+                 f"{pair_id}: H6 metadata amount differs from source bank")
+        _require(pair_record.get("coins_sorted") == sorted(source_pair[0]["coins"]),
+                 f"{pair_id}: H6 metadata coin multiset differs from source bank")
+        _require(pair_record.get("raw_orders") == expected_orders,
+                 f"{pair_id}: H6 metadata raw-order arrays differ from source bank")
     return {
         "status": "PASS",
         "manifest_canonical_rows": 78,
