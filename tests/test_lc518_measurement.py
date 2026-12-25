@@ -3,6 +3,7 @@ from __future__ import annotations
 from fractions import Fraction
 from itertools import product
 import random
+import copy
 import json
 from pathlib import Path
 import unittest
@@ -338,6 +339,14 @@ class OutcomeTests(unittest.TestCase):
         record["uncaught_memory_error_evidence"]["exception_receipt"]["exception_type_identity"] = "USER_DEFINED_MEMORYERROR"
         self.assertIn(
             "UNCAUGHT_MEMORY_ERROR_TYPE_IDENTITY_NOT_EXACT_BUILTIN",
+            {x.code for x in validate_status_record(record)},
+        )
+        record["uncaught_memory_error_evidence"]["exception_receipt"]["exception_type_identity"] = "CPYTHON_BUILTIN_MEMORYERROR"
+        record["memory_evidence_disposition"] = "VERIFIED_NOTICE_LIMIT"
+        self.assertEqual(validate_status_record(record), ())
+        record["memory_evidence_disposition"] = "PEAK_COUNTER_DISCREPANCY_UNRESOLVED"
+        self.assertIn(
+            "UNCAUGHT_MEMORY_ERROR_M_HARD_DISPOSITION_MISSING",
             {x.code for x in validate_status_record(record)},
         )
 
