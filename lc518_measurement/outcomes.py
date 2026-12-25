@@ -45,7 +45,14 @@ RESOURCE_LIMIT_BY_CAUSE = {
     "TEMP_GROWTH_LIMIT": "D_TEMP",
     "HANDLE_LIMIT": "H_MAX",
 }
+RESOURCE_CAUSE_BY_LIMIT = {
+    limit_id: cause_code for cause_code, limit_id in RESOURCE_LIMIT_BY_CAUSE.items()
+}
 ALLOWED_RESOURCE_LIMIT_IDS = set(RESOURCE_LIMIT_BY_CAUSE.values())
+# Stage 2 §2.4/§10 currently names only specific resource limits. No separate
+# non-resource contract-limit taxonomy has been adopted for the generic
+# CANDIDATE_INDUCED_SUBSTRATE_FAULT cause; keep this set empty/fail-closed.
+SUBSTRATE_CAUSE_NON_RESOURCE_LIMIT_IDS: set[str] = set()
 RESOURCE_UNITS_BY_LIMIT = {
     "T_WALL": {"nanoseconds", "milliseconds", "seconds"},
     "M_NOTICE": {"bytes"},
@@ -186,8 +193,13 @@ def _resource_evidence_issues(record: Mapping[str, Any]) -> list[str]:
     frozen_limit_id = evidence.get("frozen_limit_id")
     if expected_limit is not None and frozen_limit_id != expected_limit:
         issues.append("RESOURCE_CAUSE_FROZEN_LIMIT_ID_MISMATCH")
-    elif cause_code == "CANDIDATE_INDUCED_SUBSTRATE_FAULT" and frozen_limit_id not in ALLOWED_RESOURCE_LIMIT_IDS:
-        issues.append("SUBSTRATE_CAUSE_FROZEN_LIMIT_ID_INVALID")
+    elif cause_code == "CANDIDATE_INDUCED_SUBSTRATE_FAULT":
+        if frozen_limit_id in RESOURCE_CAUSE_BY_LIMIT:
+            issues.append(
+                "SUBSTRATE_CAUSE_SPECIFIC_RESOURCE_LIMIT_REQUIRES_SPECIFIC_CAUSE_CODE"
+            )
+        elif frozen_limit_id not in SUBSTRATE_CAUSE_NON_RESOURCE_LIMIT_IDS:
+            issues.append("SUBSTRATE_CAUSE_NONRESOURCE_LIMIT_NOT_ADOPTED")
     expected_units = RESOURCE_UNITS_BY_LIMIT.get(frozen_limit_id)
     if expected_units is not None and evidence.get("units") not in expected_units:
         issues.append("RESOURCE_EVIDENCE_UNITS_DO_NOT_MATCH_LIMIT")
