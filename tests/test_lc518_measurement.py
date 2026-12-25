@@ -86,6 +86,8 @@ def fixture_manifest():
             "raw_input_ids": raw_input_ids,
             "pair_ids": pair_ids,
             "stratum": "H6" if pair_ids else "H1",
+            "oracle_answer_integer": 3,
+            "oracle_answer_is_binary_label": False,
         })
     return {"rows": rows}
 
@@ -300,6 +302,38 @@ class OutcomeTests(unittest.TestCase):
         infra = {"version_id": "v", "canonical_id": "c", "status": "INFRASTRUCTURE_FAILURE"}
         self.assertIn("INVALID_CANONICAL_STATUS", {x.code for x in validate_status_record(infra)})
 
+    def test_unresolved_requires_two_prepinned_conflicting_oracle_records(self):
+        record = {
+            "version_id": "v", "canonical_id": "c", "status": UNRESOLVED,
+            "cause_code": "SUPERVISOR_ADJUDICATION_AMBIGUITY", "y_value": None,
+            "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 1,
+            "adjudication_evidence_sha256": "b" * 64,
+            "result_evidence": valid_result_evidence(return_value=3, oracle_value=3),
+            "oracle_conflict_evidence": {
+                "canonical_id": "c",
+                "pre_pinned_before_execution": True,
+                "adjudication_record_sha256": "c" * 64,
+                "oracle_records": [
+                    {
+                        "source_id": "oracle-A", "canonical_id": "c",
+                        "answer_value": 3, "oracle_sha256": "d" * 64,
+                        "pre_pinned_before_execution": True,
+                    },
+                    {
+                        "source_id": "oracle-B", "canonical_id": "c",
+                        "answer_value": 4, "oracle_sha256": "e" * 64,
+                        "pre_pinned_before_execution": True,
+                    },
+                ],
+            },
+        }
+        self.assertEqual(validate_status_record(record), ())
+        record["oracle_conflict_evidence"]["oracle_records"][1]["answer_value"] = 3
+        self.assertIn(
+            "ORACLE_CONFLICT_ANSWERS_NOT_CONFLICTING",
+            {x.code for x in validate_status_record(record)},
+        )
+
     def test_pass_requires_exact_result_and_complete_boundary_capture(self):
         provenance = {
             "version_id": "v", "canonical_id": "c", "status": PASS,
@@ -329,6 +363,24 @@ class OutcomeTests(unittest.TestCase):
             "PASS_RETURN_DOES_NOT_MATCH_ORACLE",
             {x.code for x in validate_status_record(incorrect_value)},
         )
+
+    def test_y_coverage_binds_result_receipts_to_manifest_oracle_answers(self):
+        manifest = fixture_manifest()
+        rows = [
+            {
+                "version_id": "v1", "canonical_id": item["canonical_id"],
+                "status": PASS, "y_value": 1, "cause_code": None,
+                "attempt_ledger_sha256": "a" * 64, "attempt_count": 1, "attempt_limit": 1,
+                "result_evidence": valid_result_evidence(return_value=3, oracle_value=3),
+            }
+            for item in manifest["rows"]
+        ]
+        # The record remains locally self-consistent: it compares candidate 9
+        # with its own supplied oracle value 9. The manifest says this ID's
+        # pinned oracle answer is 3, so fixed-78 coverage must reject it.
+        rows[0]["result_evidence"] = valid_result_evidence(return_value=9, oracle_value=9)
+        report = validate_y_coverage(manifest, {"v1": rows})
+        self.assertIn("OUTCOME_ORACLE_VALUE_MISMATCH", {x.code for x in report.issues})
 
     def test_result_based_failures_require_correct_result_receipt_semantics(self):
         provenance = {
