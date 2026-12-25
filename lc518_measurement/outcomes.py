@@ -330,6 +330,11 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
     return tuple(issues)
 
 
+def _canonical_json(value: Any) -> str:
+    """Match the accepted B1 identity manifest's compact canonical JSON rule."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
 def _manifest_roster(
     manifest: Mapping[str, Any],
 ) -> tuple[set[str], set[str], list[Issue]]:
