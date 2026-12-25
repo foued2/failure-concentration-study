@@ -1397,6 +1397,17 @@ def validate_status_record(record: Mapping[str, Any]) -> tuple[Issue, ...]:
                     "MULTIPLE_CAUSES_EVENT_SEQUENCES_NOT_DISTINCT", version_id, canonical_id,
                     "Every event must occupy a unique append-only ledger sequence."
                 ))
+            event_digests = [identity.get("evidence_sha256") for identity in event_identities]
+            if (
+                any(not isinstance(digest, str) or not SHA256_RE.fullmatch(digest) for digest in event_digests)
+                or len(set(event_digests)) != len(event_digests)
+            ):
+                composition_invalid = True
+                issues.append(Issue(
+                    "MULTIPLE_CAUSES_EVENT_EVIDENCE_DIGESTS_NOT_DISTINCT",
+                    version_id, canonical_id,
+                    "Distinct concurrent events must reference distinct integrity digests for their nested evidence receipts."
+                ))
 
             ordering_issues = _concurrent_ordering_evidence_issues(record, event_identities)
             if ordering_issues:
