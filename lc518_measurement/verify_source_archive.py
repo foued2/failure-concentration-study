@@ -419,6 +419,7 @@ def _crosscheck_b1_manifest(
         'sort_keys=True, separators=(",", ":"), ensure_ascii=False)))'
     )
     reporting_indices: list[int] = []
+    verified_oracle_records: dict[str, dict[str, Any]] = {}
     for ordinal, canonical_id in enumerate(source_groups, start=1):
         source_rows = source_groups[canonical_id]
         manifest_row = manifest_by_id[canonical_id]
@@ -470,6 +471,14 @@ def _crosscheck_b1_manifest(
         _require(type(reporting_index) is int and 1 <= reporting_index <= 78,
                  f"{canonical_id}: invalid B1 identity reporting index")
         reporting_indices.append(reporting_index)
+        verified_oracle_records[canonical_id] = {
+            "canonical_id": canonical_id,
+            "answer": oracle["oracle_answer"],
+            "source_input_ids": raw_ids,
+            "source_record_sha256s": raw_hashes,
+            "canonical_payload_sha256": canonical_payload_sha256,
+            "oracle_record_sha256": _sha256(_canonical_json_bytes(oracle)),
+        }
 
     _require(set(reporting_indices) == set(range(1, 79)) and len(set(reporting_indices)) == 78,
              "B1 identity reporting indices must cover 1..78 exactly once")
@@ -534,6 +543,7 @@ def _crosscheck_b1_manifest(
         "identity_reporting_indices_unique": 78,
         "h6_outcome_selection": "NOT SELECTED",
         "all_canonical_rows_joined_to_raw_and_oracle": True,
+        "verified_oracle_records": verified_oracle_records,
     }
 
 
@@ -549,7 +559,9 @@ def verify_source_archive(
             / "B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
         )
     manifest_file = Path(manifest_path)
-    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    manifest_raw = manifest_file.read_bytes()
+    manifest_sha256 = _sha256(manifest_raw)
+    manifest = json.loads(manifest_raw.decode("utf-8"))
     raw_zip = path.read_bytes()
     actual_zip_sha = _sha256(raw_zip)
     _require(len(raw_zip) == PINNED_ARCHIVE_SIZE, f"archive size {len(raw_zip)} != pinned {PINNED_ARCHIVE_SIZE}")
@@ -610,8 +622,21 @@ def verify_source_archive(
         _require(report.get("diagnostic_record_count") == 64, "disjointness report diagnostic raw count mismatch")
         _require(report.get("diagnostic_unique_canonical_count") == 60, "disjointness report diagnostic canonical count mismatch")
 
+    verified_oracle_mapping_base = {
+        "schema": "LC518_VERIFIED_ORACLE_MAPPING_V1",
+        "manifest_sha256": manifest_sha256,
+        "archive_sha256": actual_zip_sha,
+        "oracle_member_sha256": member_hashes["heldout_oracle_outputs.json"],
+        "records": manifest_result["verified_oracle_records"],
+    }
+    verified_oracle_mapping = {
+        **verified_oracle_mapping_base,
+        "mapping_sha256": _sha256(_canonical_json_bytes(verified_oracle_mapping_base)),
+    }
+
     return {
         "status": "PASS",
+        "verified_oracle_mapping": verified_oracle_mapping,
         "archive": {
             "artifact_id": PINNED_ARTIFACT_ID,
             "workflow_run_id": PINNED_WORKFLOW_RUN_ID,

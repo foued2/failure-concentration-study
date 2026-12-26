@@ -4,16 +4,22 @@ on:
   push:
     branches:
       - gpt/lc518-core-measurement-support-y-validators-2026-12-25
+      - gpt/lc518-protected-boundary-coverage-2026-12-25
     paths:
       - "lc518_measurement/**"
+      - "reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
       - "tests/test_lc518_measurement.py"
+      - "tests/fixtures/**"
       - ".github/workflows/lc518-measurement-tests.yml"
       - "pyproject.toml"
   pull_request:
     branches:
       - master
+      - gpt/lc518-core-measurement-support-y-validators-2026-12-25
     paths:
       - "lc518_measurement/**"
+      - "reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
+      - "tests/fixtures/**"
       - "tests/test_lc518_measurement.py"
       - ".github/workflows/lc518-measurement-tests.yml"
       - "pyproject.toml"
@@ -88,9 +94,49 @@ jobs:
 
       - name: Recompute source identities and all stored oracle answers
         run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/lc518-source-archive-audit.json"
           python -m lc518_measurement.verify_source_archive \
             "$RUNNER_TEMP/lc518-b1-source-archive.zip" \
-            --manifest reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json
+            --manifest reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json \
+            > "$report"
+          cat "$report"
+
+      - name: Match verifier output to the Y oracle mapping pin
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          from lc518_measurement.outcomes import (
+              EXPECTED_B1_MANIFEST_SHA256,
+              EXPECTED_HELDOUT_ORACLE_MEMBER_SHA256,
+              EXPECTED_SOURCE_ARCHIVE_SHA256,
+              EXPECTED_VERIFIED_ORACLE_MAPPING_SHA256,
+          )
+
+          report_path = Path(os.environ["RUNNER_TEMP"]) / "lc518-source-archive-audit.json"
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          mapping = report.get("verified_oracle_mapping")
+          if not isinstance(mapping, dict):
+              raise SystemExit("source verifier did not return a verified oracle mapping")
+
+          expected = {
+              "manifest_sha256": EXPECTED_B1_MANIFEST_SHA256,
+              "archive_sha256": EXPECTED_SOURCE_ARCHIVE_SHA256,
+              "oracle_member_sha256": EXPECTED_HELDOUT_ORACLE_MEMBER_SHA256,
+              "mapping_sha256": EXPECTED_VERIFIED_ORACLE_MAPPING_SHA256,
+          }
+          for key, value in expected.items():
+              if mapping.get(key) != value:
+                  raise SystemExit(
+                      f"source verifier mapping {key} does not match the Y-validator pin"
+                  )
+          if len(mapping.get("records", {})) != 78:
+              raise SystemExit("source verifier mapping does not contain exactly 78 records")
+          print("Source-verified oracle mapping matches all four Y-validator pins.")
+          PY
 
       - name: Prove tampered manifest joins are refused
         run: |
@@ -124,6 +170,9 @@ jobs:
               "oracle-not-a-Y-label": lambda m: m["rows"][0].__setitem__(
                   "oracle_answer_is_binary_label", True
               ),
+              "oracle-answer-integer": lambda m: m["rows"][0].__setitem__(
+                  "oracle_answer_integer", m["rows"][0]["oracle_answer_integer"] + 1
+              ),
           }
 
           for name, mutate in mutations.items():
@@ -155,5 +204,5 @@ jobs:
                       raise SystemExit(f"tamper test returned malformed failure: {name}")
                   print(f"REJECTED AS EXPECTED: {name}: {failure.get('error')}")
 
-          print("All 5 manifest/archive tampering cases were rejected.")
+          print("All 6 manifest/archive tampering cases were rejected.")
           PY
