@@ -624,9 +624,11 @@ class OutcomeTests(unittest.TestCase):
 
         missing_m_notice_profile = copy.deepcopy(profile)
         del missing_m_notice_profile["limits"]["M_NOTICE"]
+        missing_m_notice_evidence = copy.deepcopy(evidence)
+        del missing_m_notice_evidence["resource_limit_evidence"]["M_NOTICE"]
         self.assertIn(
             "RESOURCE_PROFILE_M_NOTICE_REQUIRED",
-            checked_evidence(evidence, missing_m_notice_profile),
+            checked_evidence(missing_m_notice_evidence, missing_m_notice_profile),
         )
 
         for invalid_peak in (1024, 10**15):
