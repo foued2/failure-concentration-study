@@ -927,6 +927,20 @@ class OutcomeTests(unittest.TestCase):
             {x.code for x in forged_result.issues},
         )
 
+    def test_y_coverage_returns_issues_for_non_mapping_manifest_inputs(self):
+        _, mapping, _ = pinned_manifest_and_verified_oracle_mapping()
+        for malformed_manifest, manifest_bytes in (
+            (None, b"null"),
+            ([1], b"[1]"),
+        ):
+            with self.subTest(manifest=malformed_manifest):
+                report = validate_y_coverage(
+                    malformed_manifest, {}, mapping, manifest_bytes=manifest_bytes
+                )
+                codes = {issue.code for issue in report.issues}
+                self.assertIn("MANIFEST_ROWS_MISSING", codes)
+                self.assertIn("VERIFIED_ORACLE_MANIFEST_OBJECT_INVALID", codes)
+
     def test_result_based_failures_require_correct_result_receipt_semantics(self):
         provenance = {
             "version_id": "v", "canonical_id": "c", "status": FAIL, "y_value": 0,
