@@ -18,6 +18,8 @@ on:
       - gpt/lc518-core-measurement-support-y-validators-2026-12-25
     paths:
       - "lc518_measurement/**"
+      - "reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
+      - "tests/fixtures/**"
       - "tests/test_lc518_measurement.py"
       - ".github/workflows/lc518-measurement-tests.yml"
       - "pyproject.toml"
