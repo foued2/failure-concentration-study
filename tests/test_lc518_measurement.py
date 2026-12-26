@@ -783,6 +783,34 @@ class OutcomeTests(unittest.TestCase):
             checked_evidence(wrong_m_notice_units),
         )
 
+        wrong_profile_memory_units = copy.deepcopy(profile)
+        wrong_profile_memory_units["limits"]["M_NOTICE"]["units"] = "bananas"
+        self.assertIn(
+            "M_NOTICE_PROFILE_UNITS_NOT_BYTES",
+            checked_evidence(evidence, wrong_profile_memory_units),
+        )
+
+        invalid_memory_threshold = copy.deepcopy(profile)
+        invalid_memory_threshold["limits"]["M_NOTICE"]["threshold"] = 0
+        self.assertIn(
+            "M_NOTICE_PROFILE_THRESHOLD_INVALID",
+            checked_evidence(evidence, invalid_memory_threshold),
+        )
+
+        mismatched_memory_threshold = copy.deepcopy(evidence)
+        mismatched_memory_threshold["resource_limit_evidence"]["M_NOTICE"]["threshold"] = 512
+        self.assertIn(
+            "M_NOTICE_LIMIT_THRESHOLD_MISMATCH",
+            checked_evidence(mismatched_memory_threshold),
+        )
+
+        negative_memory_reading = copy.deepcopy(evidence)
+        negative_memory_reading["resource_limit_evidence"]["M_NOTICE"]["observed_value"] = -1
+        self.assertIn(
+            "M_NOTICE_LIMIT_READING_INVALID",
+            checked_evidence(negative_memory_reading),
+        )
+
         negative_wall_time = copy.deepcopy(evidence)
         negative_wall_time["resource_limit_evidence"]["T_WALL"]["observed_value"] = -1
         self.assertIn(
