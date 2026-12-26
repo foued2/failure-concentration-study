@@ -5,7 +5,7 @@
   "oracle_member_sha256": "eaae81040424881cc9939e7415a8a5a0328fa870bd2a790d0b4409babd03e244",
   "records": {
     "C-0937b3095d549b0eb17e20821a02a3d4e8a072d2956eeca7c570436d5c772233": {
-      "answer": 4,
+      "answer": 5,
       "canonical_id": "C-0937b3095d549b0eb17e20821a02a3d4e8a072d2956eeca7c570436d5c772233",
       "canonical_payload_sha256": "0937b3095d549b0eb17e20821a02a3d4e8a072d2956eeca7c570436d5c772233",
       "oracle_record_sha256": "0eaefa973db231d3be238c7a9ade3b024f0fab77f58bc0a529be4c54964445f0",
