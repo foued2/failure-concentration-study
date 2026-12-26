@@ -1,0 +1,159 @@
+name: LC518 measurement validators
+
+on:
+  push:
+    branches:
+      - gpt/lc518-core-measurement-support-y-validators-2026-12-25
+    paths:
+      - "lc518_measurement/**"
+      - "tests/test_lc518_measurement.py"
+      - ".github/workflows/lc518-measurement-tests.yml"
+      - "pyproject.toml"
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "lc518_measurement/**"
+      - "tests/test_lc518_measurement.py"
+      - ".github/workflows/lc518-measurement-tests.yml"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: lc518-measurement-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  unit-tests:
+    name: Python 3.14 deterministic validator suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONHASHSEED: "0"
+
+    steps:
+      - name: Checkout exact test commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Python minor version
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - name: Compile package and tests
+        run: python -m compileall -q lc518_measurement tests/test_lc518_measurement.py
+
+      - name: Run LC518 deterministic tests
+        run: python -m unittest discover -s tests -p "test_lc518_measurement.py" -v
+
+  source-archive-audit:
+    name: Pinned historical bank and oracle audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONHASHSEED: "0"
+
+    steps:
+      - name: Checkout exact audit commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Python minor version
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - name: Download exact historical GitHub Actions artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/lc518-b1-source-archive.zip"
+          curl --fail --location --silent --show-error \
+            --retry 3 --retry-all-errors \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/foued2/failure-concentration-study/actions/artifacts/13210063805/zip" \
+            --output "$archive"
+          test "$(stat -c%s "$archive")" -eq 75523
+          file "$archive"
+
+      - name: Recompute source identities and all stored oracle answers
+        run: |
+          python -m lc518_measurement.verify_source_archive \
+            "$RUNNER_TEMP/lc518-b1-source-archive.zip" \
+            --manifest reviews/analytical-validity-2026-11-18/B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json
+
+      - name: Prove tampered manifest joins are refused
+        run: |
+          python - <<'PY'
+          import copy
+          import json
+          import os
+          import subprocess
+          import sys
+          import tempfile
+          from pathlib import Path
+
+          archive = Path(os.environ["RUNNER_TEMP"]) / "lc518-b1-source-archive.zip"
+          manifest_path = Path(
+              "reviews/analytical-validity-2026-11-18/"
+              "B1_78_CANONICAL_ID_MANIFEST_2026-11-21_v3.json"
+          )
+          original = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+          mutations = {
+              "raw-input-to-position": lambda m: m["rows"][0]["raw_input_ids"].__setitem__(0, "H080"),
+              "canonical-payload": lambda m: m["rows"][0]["canonical_payload"].__setitem__(
+                  "amount", m["rows"][0]["canonical_payload"]["amount"] + 1
+              ),
+              "H6-raw-order": lambda m: m["h6_measurement_status"]["pairs"][0]["raw_orders"][0].__setitem__(
+                  0, m["h6_measurement_status"]["pairs"][0]["raw_orders"][0][0] + 1
+              ),
+              "source-archive-pin": lambda m: m["source_archive"].__setitem__(
+                  "sha256", "0" * 64
+              ),
+              "oracle-not-a-Y-label": lambda m: m["rows"][0].__setitem__(
+                  "oracle_answer_is_binary_label", True
+              ),
+          }
+
+          for name, mutate in mutations.items():
+              changed = copy.deepcopy(original)
+              mutate(changed)
+              with tempfile.TemporaryDirectory() as tmp:
+                  altered_manifest = Path(tmp) / "altered_manifest.json"
+                  altered_manifest.write_text(
+                      json.dumps(changed, separators=(",", ":")),
+                      encoding="utf-8",
+                  )
+                  result = subprocess.run(
+                      [
+                          sys.executable,
+                          "-m",
+                          "lc518_measurement.verify_source_archive",
+                          str(archive),
+                          "--manifest",
+                          str(altered_manifest),
+                      ],
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                  )
+                  if result.returncode == 0:
+                      raise SystemExit(f"tamper test unexpectedly passed: {name}")
+                  failure = json.loads(result.stdout)
+                  if failure.get("status") != "FAIL":
+                      raise SystemExit(f"tamper test returned malformed failure: {name}")
+                  print(f"REJECTED AS EXPECTED: {name}: {failure.get('error')}")
+
+          print("All 5 manifest/archive tampering cases were rejected.")
+          PY
