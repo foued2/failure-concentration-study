@@ -435,6 +435,17 @@ def _resource_pass_evidence_issues(
     if profile is None:
         profile_limits = {}
 
+    m_notice_profile_limit = profile_limits.get("M_NOTICE")
+    if profile is not None:
+        if not isinstance(m_notice_profile_limit, Mapping):
+            issues.append("RESOURCE_PROFILE_M_NOTICE_REQUIRED")
+        else:
+            m_notice_threshold = m_notice_profile_limit.get("threshold")
+            if type(m_notice_threshold) is not int or m_notice_threshold <= 0:
+                issues.append("M_NOTICE_PROFILE_THRESHOLD_INVALID")
+            if m_notice_profile_limit.get("units") != "bytes":
+                issues.append("M_NOTICE_PROFILE_UNITS_NOT_BYTES")
+
     limit_evidence = evidence.get("resource_limit_evidence")
     if not isinstance(limit_evidence, Mapping) or not limit_evidence:
         issues.append("RESOURCE_LIMIT_EVIDENCE_MISSING_OR_INVALID")
@@ -480,8 +491,13 @@ def _resource_pass_evidence_issues(
         )
         if not valid_threshold or not valid_observed:
             issues.append(f"RESOURCE_LIMIT_VALUE_INVALID:{limit_id}")
-        elif observed > threshold:
-            issues.append(f"RESOURCE_LIMIT_EXCEEDED:{limit_id}")
+        else:
+            if threshold < 0:
+                issues.append(f"RESOURCE_LIMIT_THRESHOLD_NEGATIVE:{limit_id}")
+            if observed < 0:
+                issues.append(f"RESOURCE_LIMIT_VALUE_NEGATIVE:{limit_id}")
+            elif observed > threshold:
+                issues.append(f"RESOURCE_LIMIT_EXCEEDED:{limit_id}")
         if not isinstance(item.get("units"), str) or not item.get("units"):
             issues.append(f"RESOURCE_LIMIT_UNITS_INVALID:{limit_id}")
         if type(item.get("coverage_complete")) is not bool or item.get("coverage_complete") is not True:
@@ -578,10 +594,46 @@ def _resource_pass_evidence_issues(
             for field_name in ("source", "job_object_handle_correlation", "units", "scope", "lifecycle_reset_state"):
                 if not isinstance(item.get(field_name), str) or not item.get(field_name).strip():
                     issues.append(f"MEMORY_CLOSEOUT_MEASUREMENT_FIELD_INVALID:{field_name}")
+            if item.get("units") != "bytes":
+                issues.append("MEMORY_CLOSEOUT_MEMORY_UNITS_NOT_BYTES")
             for field_name in ("peak_value", "current_value"):
                 value = item.get(field_name)
                 if type(value) is not int or value < 0:
                     issues.append(f"MEMORY_CLOSEOUT_MEASUREMENT_VALUE_INVALID:{field_name}")
+
+    memory_measurements = memory_closeout.get("peak_current_memory_measurements")
+    m_notice_evidence = limit_evidence.get("M_NOTICE")
+    if profile is not None:
+        if not isinstance(m_notice_evidence, Mapping):
+            issues.append("M_NOTICE_LIMIT_EVIDENCE_MISSING")
+        else:
+            if m_notice_evidence.get("units") != "bytes":
+                issues.append("M_NOTICE_LIMIT_UNITS_NOT_BYTES")
+            m_notice_reading = m_notice_evidence.get("observed_value")
+            if type(m_notice_reading) is not int or m_notice_reading < 0:
+                issues.append("M_NOTICE_LIMIT_READING_INVALID")
+            if (
+                isinstance(m_notice_profile_limit, Mapping)
+                and m_notice_evidence.get("threshold") != m_notice_profile_limit.get("threshold")
+            ):
+                issues.append("M_NOTICE_LIMIT_THRESHOLD_MISMATCH")
+
+        if isinstance(memory_measurements, Mapping):
+            peak_value = memory_measurements.get("peak_value")
+            current_value = memory_measurements.get("current_value")
+            if type(peak_value) is int and type(current_value) is int:
+                if current_value > peak_value:
+                    issues.append("MEMORY_CURRENT_ABOVE_PEAK")
+                if isinstance(m_notice_profile_limit, Mapping):
+                    m_notice_threshold = m_notice_profile_limit.get("threshold")
+                    if type(m_notice_threshold) is int and peak_value >= m_notice_threshold:
+                        issues.append("MEMORY_PEAK_AT_OR_ABOVE_M_NOTICE")
+                if (
+                    isinstance(m_notice_evidence, Mapping)
+                    and type(m_notice_evidence.get("observed_value")) is int
+                    and m_notice_evidence.get("observed_value") != peak_value
+                ):
+                    issues.append("M_NOTICE_READING_PEAK_MISMATCH")
 
     terminal = evidence.get("terminal_closeout")
     if not isinstance(terminal, Mapping):
