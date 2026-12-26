@@ -396,6 +396,7 @@ class OutcomeTests(unittest.TestCase):
             "limits": {
                 "T_WALL": {"threshold": 1000, "units": "milliseconds"},
                 "B_OUTPUT": {"threshold": 2048, "units": "bytes"},
+                "M_NOTICE": {"threshold": 1024, "units": "bytes"},
             },
         }
         profile_bytes = json.dumps(
@@ -464,6 +465,13 @@ class OutcomeTests(unittest.TestCase):
                     "observed_value": 128, "observation_start_ns": 100,
                     "observation_end_ns": 200, "coverage_complete": True,
                     "sample_count": 2, "source_id": "synthetic-output-monitor",
+                    "evidence_sha256": digest,
+                },
+                "M_NOTICE": {
+                    "limit_id": "M_NOTICE", "threshold": 1024, "units": "bytes",
+                    "observed_value": 10, "observation_start_ns": 100,
+                    "observation_end_ns": 200, "coverage_complete": True,
+                    "sample_count": 2, "source_id": "synthetic-memory-monitor",
                     "evidence_sha256": digest,
                 },
             },
@@ -601,6 +609,81 @@ class OutcomeTests(unittest.TestCase):
                 allow_synthetic_test_profile=True,
             )),
         )
+        def checked_evidence(evidence_variant, profile_variant=profile):
+            profile_bytes = json.dumps(
+                profile_variant, sort_keys=True, separators=(",", ":"),
+                ensure_ascii=False, allow_nan=False,
+            ).encode("utf-8")
+            changed = copy.deepcopy(evidence_variant)
+            changed["resource_profile_sha256"] = hashlib.sha256(profile_bytes).hexdigest()
+            return set(_resource_pass_evidence_issues(
+                changed,
+                profile_registry={"synthetic-profile": profile_variant},
+                allow_synthetic_test_profile=True,
+            ))
+
+        missing_m_notice_profile = copy.deepcopy(profile)
+        del missing_m_notice_profile["limits"]["M_NOTICE"]
+        self.assertIn(
+            "RESOURCE_PROFILE_M_NOTICE_REQUIRED",
+            checked_evidence(evidence, missing_m_notice_profile),
+        )
+
+        for invalid_peak in (1024, 10**15):
+            changed = copy.deepcopy(evidence)
+            changed["memory_closeout"]["peak_current_memory_measurements"]["peak_value"] = invalid_peak
+            changed["resource_limit_evidence"]["M_NOTICE"]["observed_value"] = invalid_peak
+            self.assertIn("MEMORY_PEAK_AT_OR_ABOVE_M_NOTICE", checked_evidence(changed))
+
+        mismatched_memory_reading = copy.deepcopy(evidence)
+        mismatched_memory_reading["resource_limit_evidence"]["M_NOTICE"]["observed_value"] = 9
+        self.assertIn(
+            "M_NOTICE_READING_PEAK_MISMATCH",
+            checked_evidence(mismatched_memory_reading),
+        )
+
+        current_above_peak = copy.deepcopy(evidence)
+        current_above_peak["memory_closeout"]["peak_current_memory_measurements"]["current_value"] = 11
+        self.assertIn(
+            "MEMORY_CURRENT_ABOVE_PEAK",
+            checked_evidence(current_above_peak),
+        )
+
+        wrong_memory_units = copy.deepcopy(evidence)
+        wrong_memory_units["memory_closeout"]["peak_current_memory_measurements"]["units"] = "bananas"
+        self.assertIn(
+            "MEMORY_CLOSEOUT_MEMORY_UNITS_NOT_BYTES",
+            checked_evidence(wrong_memory_units),
+        )
+
+        wrong_m_notice_units = copy.deepcopy(evidence)
+        wrong_m_notice_units["resource_limit_evidence"]["M_NOTICE"]["units"] = "kilobytes"
+        self.assertIn(
+            "M_NOTICE_LIMIT_UNITS_NOT_BYTES",
+            checked_evidence(wrong_m_notice_units),
+        )
+
+        negative_wall_time = copy.deepcopy(evidence)
+        negative_wall_time["resource_limit_evidence"]["T_WALL"]["observed_value"] = -1
+        self.assertIn(
+            "RESOURCE_LIMIT_VALUE_NEGATIVE:T_WALL",
+            checked_evidence(negative_wall_time),
+        )
+
+        negative_peak = copy.deepcopy(evidence)
+        negative_peak["memory_closeout"]["peak_current_memory_measurements"]["peak_value"] = -1
+        self.assertIn(
+            "MEMORY_CLOSEOUT_MEASUREMENT_VALUE_INVALID:peak_value",
+            checked_evidence(negative_peak),
+        )
+
+        negative_current = copy.deepcopy(evidence)
+        negative_current["memory_closeout"]["peak_current_memory_measurements"]["current_value"] = -1
+        self.assertIn(
+            "MEMORY_CLOSEOUT_MEASUREMENT_VALUE_INVALID:current_value",
+            checked_evidence(negative_current),
+        )
+
 
     def test_pass_requires_explicit_resource_profile_and_memory_closeout_fields(self):
         provenance = {
